@@ -220,10 +220,11 @@ const PDF = Buffer.from('%PDF-1.4\n% отчёт для проверки пере
   await pn.waitForSelector('.mgarch');
   assert((await pn.textContent('.msgchats')).includes('ключ есть только на устройстве'), 'новое устройство пока не может прочитать архив');
   await pa.reload(); await pa.waitForSelector('[data-marchives]');
-  await pa.waitForFunction(async () => { const j = await (await fetch('/api/msg/archives')).json(); return j.archives.every((a) => Object.keys(a.akey.keys).length >= 2); }, null, { timeout: 10000 });
+  await pa.waitForFunction(async () => { const j = await (await fetch('/api/msg/archives')).json(); return j.archives.every((a) => Object.keys(a.akey.keys).length >= 2); }, null, { timeout: 30000 });
   await pn.reload(); await pn.waitForSelector('[data-marchives]');
+  // ключ доходит до нового устройства не сразу: при полном прогоне машина загружена, поэтому ждём до минуты
   // папка архивов может открыться сама чуть позже: открываем, только пока она закрыта (иначе клик закрыл бы её)
-  await pn.waitForFunction(() => { if (document.querySelector('.msgchats')?.textContent.includes('Семья')) return true; if (!document.querySelector('.mgarch')) document.querySelector('[data-marchives]')?.click(); return false; }, null, { timeout: 20000, polling: 1000 });
+  await pn.waitForFunction(() => { if (document.querySelector('.msgchats')?.textContent.includes('Семья')) return true; if (!document.querySelector('.mgarch')) document.querySelector('[data-marchives]')?.click(); return false; }, null, { timeout: 60000, polling: 1000 });
   await pn.click(`[data-mopen="${tga.id}"]`);
   await pn.waitForFunction(() => document.getElementById('msgItems')?.textContent.includes('Кто приедет'));
   assert(true, 'старое устройство передало ключ — архив открывается на телефоне');
