@@ -1,0 +1,227 @@
+<title>Prompt Battle Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: технический документ для команды
+   IDEA схема транспортной сети: узлы как станции, потоки как маршруты
+   PICTURE живая карта системы, выбранный поток подсвечен маршрутом
+   COLOUR тёмно-зелёная полоса, белый, лаймово-белый, коралл для горячего пути
+   TYPE Inter Tight + Inter
+   LAYOUT заголовок и переключатель потоков сверху, карта во всю ширину, шаги потока справа; на телефоне всё в колонку */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#10201c,#e8efe9);--muted:light-dark(#56655f,#9aaba3);--line:light-dark(#d6dfda,#2a3833);--band:light-dark(#00463c,#062b25);--bandInk:#e6f5c8;--hot:#ff6f59;--node:light-dark(#f4f8f5,#15201c);--zone:light-dark(#eef4f0,#111b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;max-width:22ch}
+.lead{color:var(--bandInk);max-width:68ch;margin:0 0 22px}
+.flows{display:flex;flex-wrap:wrap;gap:8px}
+.flows button{font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;border-radius:99px;border:1px solid #ffffff55;background:transparent;color:#fff;cursor:pointer}
+.flows button:hover{border-color:#fff}
+.flows button[aria-pressed=true]{background:var(--bandInk);color:var(--band);border-color:var(--bandInk)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+@media(max-width:980px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.zones{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.zones{grid-template-columns:minmax(0,1fr);gap:14px}}
+.zone{background:var(--zone);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:760px){.zone{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.zone h3{grid-column:1/-1}}
+.zone h3{margin:0;font:600 13px Inter,sans-serif;color:var(--muted)}
+.node{position:relative;z-index:2;background:var(--node);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;transition:border-color .2s,opacity .2s}
+.node b{display:block;font-size:14px;line-height:1.25}
+.node span{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:3px}
+.node.ext{border-style:dashed}
+.dim .node{opacity:.38}
+.dim .node.on{opacity:1;border-color:var(--hot)}
+.edge{fill:none;stroke:var(--line);stroke-width:1.6}
+.edge.on{stroke:var(--hot);stroke-width:2.6}
+.dim .edge:not(.on){opacity:.35}
+.tok{fill:var(--hot)}
+@media(prefers-reduced-motion:reduce){.tok{display:none}}
+.steps h2{font:700 24px/1.15 "Inter Tight",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.steps p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.steps ol{margin:0;padding-left:22px}
+.steps li{margin-bottom:8px;font-size:15px}
+.steps li::marker{color:var(--hot);font-weight:700}
+h2.sec{font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink)}
+code{font-size:13px;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0 0 8px;padding-top:10px;border-top:3px solid var(--band)}
+.cols p{margin:0;font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none}}
+</style>
+
+<section class="band top">
+  <div class="wrap">
+    <h1>Батл держится на трёх путях: промпт, голос и фоновая обработка</h1>
+    <p class="lead">Реалтайм-шлюз держит комнаты и стрим, ядро ведёт батл и считает баллы, всё тяжёлое (судья, embeddings, витрина) уходит в очередь. Выберите поток, чтобы увидеть его маршрут.</p>
+    <div class="flows" id="flows"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap mapgrid">
+    <div class="map" id="map">
+      <svg id="wires" aria-hidden="true"></svg>
+      <div class="zones" id="zones"></div>
+    </div>
+    <aside class="steps" id="steps" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec">Что из прототипа куда переезжает</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Сейчас в прототипе</th><th>В продакшене</th><th>Таблицы schema.sql</th></tr></thead>
+        <tbody id="mapping"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec">Решения, которые влияют на масштаб</h2>
+    <div class="cols">
+      <div><h3>Комната живёт на одном узле</h3><p>Балансировщик закрепляет room_id за узлом шлюза. Таймер и стрим не прыгают между серверами, а зрители на других узлах получают события через Redis pub/sub. Узел упал: состояние комнаты восстанавливается из Redis.</p></div>
+      <div><h3>Модели за единым шлюзом</h3><p>Model gateway прячет различия провайдеров, расшифровывает BYOK-ключи из KMS только на время запроса, держит лимиты на пользователя и пишет tokens_in/out и latency в responses. Новый провайдер добавляется адаптером без правок батла.</p></div>
+      <div><h3>Код игроков не доверенный</h3><p>Автотесты идут в отдельном контейнере на каждый запуск: без сети, без прав, с лимитом CPU, памяти, процессов и времени. Ожидаемые ответы в песочницу не попадают, сравнивает сервер. В продакшене добавляется gVisor и раннеры уезжают на отдельные машины.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const ZONES = [
+  ['Клиенты', ['player','spectator']],
+  ['Вход и реалтайм', ['lb','ws','redis']],
+  ['Ядро', ['battle','model','sandbox','providers']],
+  ['Фоновые задачи', ['queue','judge','embed','showcase']],
+  ['Данные и нагрузка', ['pg','store','metrics','scaler']],
+];
+const NODES = {
+  player:{t:'Браузер игрока',d:'промпты, свой стрим, тесты'},
+  spectator:{t:'Браузер зрителя',d:'оба стрима, голос'},
+  lb:{t:'Балансировщик',d:'sticky по room_id, TLS'},
+  ws:{t:'WS-шлюз, N узлов',d:'комнаты, таймер, фан-аут'},
+  redis:{t:'Redis',d:'pub/sub, состояние комнат'},
+  battle:{t:'Battle service',d:'статусы, баллы, Elo, лиги'},
+  model:{t:'Model gateway',d:'стрим, BYOK, лимиты'},
+  sandbox:{t:'Sandbox runner',d:'автотесты в изоляции'},
+  providers:{t:'Провайдеры ИИ',d:'Anthropic и другие',ext:1},
+  queue:{t:'Очередь задач',d:'повторы, приоритеты'},
+  judge:{t:'ИИ-судья',d:'модели скрыты'},
+  embed:{t:'Embeddings и кластеры',d:'pgvector, HDBSCAN'},
+  showcase:{t:'Витрина',d:'повторный прогон, согласие'},
+  pg:{t:'PostgreSQL + pgvector',d:'батлы, дерево промптов'},
+  store:{t:'Объектное хранилище',d:'логи тестов, код'},
+  metrics:{t:'Метрики',d:'room_metrics, node_metrics'},
+  scaler:{t:'Автоскейлер',d:'узлы шлюза и раннеров'},
+};
+const EDGES = [
+  ['player','lb','prompt'],['spectator','lb','vote'],['lb','ws','prompt vote'],
+  ['ws','battle','prompt vote'],['ws','redis','prompt vote'],['battle','model','prompt'],
+  ['model','providers','prompt after'],['battle','sandbox','prompt'],['battle','pg','prompt vote'],
+  ['sandbox','store','prompt'],['battle','queue','after'],['queue','judge','after'],
+  ['queue','embed','after'],['queue','showcase','after'],['judge','model','after'],
+  ['embed','pg','after'],['showcase','sandbox','after'],['ws','metrics','load'],
+  ['metrics','scaler','load'],['scaler','ws','load'],
+];
+const FLOWS = {
+  prompt:{name:'Промпт игрока',sub:'От нажатия «Отправить» до результата тестов, обычно 2–20 секунд.',steps:[
+    'Промпт уходит по WebSocket на узел, который держит комнату.',
+    'Battle service проверяет статус и таймер, сохраняет промпт в prompts с parent_id.',
+    'Model gateway стримит ответ провайдера, токены идут обратно игроку и зрителям через Redis.',
+    'Код из ответа запускается в песочнице, результат пишется в test_runs.',
+    'Игрок видит тесты, зрители видят счётчик пройденных.']},
+  vote:{name:'Голос зрителя',sub:'Голоса скрыты до конца батла, чтобы не было стадного эффекта.',steps:[
+    'Зритель голосует за «Модель A» или «Модель B», имена моделей скрыты.',
+    'Шлюз передаёт голос в Battle service.',
+    'Первичный ключ (battle_id, voter_id) в votes пропускает только первый голос.',
+    'После фазы judging голоса становятся частью итогового балла с весом 0.3.']},
+  after:{name:'После батла',sub:'Всё, что не нужно игроку в реальном времени, идёт через очередь.',steps:[
+    'Battle service ставит задачи в очередь после статуса finished.',
+    'ИИ-судья оценивает ответы через тот же Model gateway, без названий моделей.',
+    'Промпты получают embedding, ближайший кластер обновляется; так подбираются пары.',
+    'Кандидаты в витрину повторно прогоняются в песочнице, публикуются только с согласием автора.']},
+  load:{name:'Нагрузка',sub:'Данные для дашборда загрузки и автоскейлинга.',steps:[
+    'Каждый узел шлюза раз в 5 секунд пишет срез по комнатам и по себе.',
+    'Представление platform_load_per_minute собирает общую нагрузку по минутам.',
+    'Автоскейлер добавляет узлы шлюза при росте соединений и раннеры при очереди тестов.']},
+};
+const MAPPING = [
+  ['server.js: комнаты в Map','WS-шлюз + Redis','battles, battle_participants'],
+  ['server.js: handlePrompt, finish','Battle service','prompts, responses, scores, user_ratings'],
+  ['providers.js','Model gateway с адаптерами','ai_providers, ai_models, user_provider_keys'],
+  ['sandbox/: Docker-контейнер на каждый запуск','Отдельные узлы-раннеры с gVisor','test_runs'],
+  ['голоса в памяти','Battle service + PK в БД','votes'],
+  ['GET /metrics','Сборщик метрик + автоскейлер','room_metrics, node_metrics'],
+  ['нет','Очередь: судья, embeddings, витрина','clusters, featured_entries'],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let flow = 'prompt';
+try { const h = location.hash.slice(1); if (FLOWS[h]) flow = h; } catch {}
+
+$('zones').innerHTML = ZONES.map(([name, ids]) => `<div class="zone"><h3>${name}</h3>` +
+  ids.map((id) => `<div class="node${NODES[id].ext ? ' ext' : ''}" id="n-${id}"><b>${NODES[id].t}</b><span>${NODES[id].d}</span></div>`).join('') + '</div>').join('');
+$('mapping').innerHTML = MAPPING.map((r) => `<tr><td data-l="Сейчас">${esc(r[0])}</td><td data-l="Продакшен">${esc(r[1])}</td><td data-l="Таблицы"><code>${esc(r[2])}</code></td></tr>`).join('');
+$('flows').innerHTML = Object.entries(FLOWS).map(([k, f]) => `<button type="button" data-k="${k}">${f.name}</button>`).join('');
+$('flows').onclick = (e) => { const b = e.target.closest('button'); if (b) { flow = b.dataset.k; try { history.replaceState(null, '', '#' + flow); } catch {} apply(); } };
+
+const map = $('map'), svg = $('wires');
+function anchor(r, toward) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const dx = toward.x - cx, dy = toward.y - cy;
+  if (Math.abs(dx) > r.w / 2 + 10) return { x: dx > 0 ? r.x + r.w : r.x, y: cy, h: true };
+  return { x: cx + Math.max(-r.w / 4, Math.min(r.w / 4, dx / 3)), y: dy > 0 ? r.y + r.h : r.y, h: false };
+}
+function draw() {
+  const box = map.getBoundingClientRect();
+  const R = {};
+  for (const id in NODES) { const b = $('n-' + id).getBoundingClientRect(); R[id] = { x: b.left - box.left, y: b.top - box.top, w: b.width, h: b.height }; }
+  const mid = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  svg.innerHTML = `<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker></defs>` +
+    EDGES.map(([a, b, f], i) => {
+      const p = anchor(R[a], mid(R[b])), q = anchor(R[b], mid(R[a]));
+      const k = Math.max(30, Math.hypot(q.x - p.x, q.y - p.y) / 3);
+      const c1 = p.h ? { x: p.x + Math.sign(q.x - p.x) * k, y: p.y } : { x: p.x, y: p.y + Math.sign(q.y - p.y || 1) * k };
+      const c2 = q.h ? { x: q.x + Math.sign(p.x - q.x) * k, y: q.y } : { x: q.x, y: q.y + Math.sign(p.y - q.y || 1) * k };
+      return `<path id="e${i}" class="edge" data-f="${f}" marker-end="url(#ar)" d="M${p.x} ${p.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}"/>`;
+    }).join('') + '<g id="toks"></g>';
+  apply();
+}
+function apply() {
+  document.querySelectorAll('#flows button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === flow));
+  map.classList.add('dim');
+  const on = new Set();
+  let toks = '';
+  svg.querySelectorAll('.edge').forEach((e, i) => {
+    const hit = e.dataset.f.split(' ').includes(flow);
+    e.classList.toggle('on', hit);
+    if (hit) {
+      const [a, b] = EDGES[i]; on.add(a); on.add(b);
+      toks += `<circle class="tok" r="4" opacity="0"><set attributeName="opacity" to="1" begin="${(i % 4) * 0.4}s"/><animateMotion dur="2.4s" repeatCount="indefinite" begin="${(i % 4) * 0.4}s"><mpath href="#e${i}"/></animateMotion></circle>`;
+    }
+  });
+  const g = svg.querySelector('#toks'); if (g) g.innerHTML = toks;
+  for (const id in NODES) $('n-' + id).classList.toggle('on', on.has(id));
+  const f = FLOWS[flow];
+  $('steps').innerHTML = `<h2>${f.name}</h2><p>${f.sub}</p><ol>${f.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+}
+const ro = new ResizeObserver(draw); ro.observe(map);
+draw();
+}
+</script>

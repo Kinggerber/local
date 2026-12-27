@@ -1,0 +1,437 @@
+# «Формула UZ»: меню, гараж, чемпионат, гонка, план перекрытий
+Формула UZ	Formula UZ	Formula UZ
+Формула UZ — Local	Formula UZ — Local	Formula UZ — Local
+Формула UZ · чемпионат	Formula UZ · chempionat	Formula UZ · championship
+Гонка · 3 круга	Poyga · 3 aylana	Race · 3 laps
+Гонка · 5 кругов с пит-стопом	Poyga · pit-stop bilan 5 aylana	Race · 5 laps with a pit stop
+Гараж · настройка	Garaj · sozlash	Garage · setup
+Свободная езда	Erkin haydash	Free drive
+Облёт трассы	Trassa ustidan uchish	Track flyover
+Вид сверху	Yuqoridan ko'rinish	Top view
+План перекрытий	Yo'llarni yopish rejasi	Road closure plan
+← К 3D-модели	← 3D modelga	← To the 3D model
+Приблизить	Yaqinlashtirish	Zoom in
+Отдалить	Uzoqlashtirish	Zoom out
+Весь круг	Butun aylana	Whole lap
+Готово	Tayyor	Done
+Настройка инженера	Muhandis sozlashi	Engineer's setup
+Базовая настройка	Asosiy sozlash	Baseline setup
+Старт этапа	Bosqich starti	Start the round
+Новый сезон	Yangi mavsum	New season
+Следующий этап →	Keyingi bosqich →	Next round →
+Ещё гонка	Yana poyga	Race again
+Продолжить ездить	Haydashni davom ettirish	Keep driving
+Руль	Rul	Drive
+Облёт	Uchish	Flyover
+Сверху	Yuqoridan	Top
+В боксы	Boksga	Pit in
+Погода	Ob-havo	Weather
+Перекрытия	Yopilishlar	Closures
+Меню	Menyu	Menu
+Ясно	Ochiq	Clear
+Облачно	Bulutli	Cloudy
+Дождь	Yomg'ir	Rain
+Туман	Tuman	Fog
+Закат	Quyosh botishi	Sunset
+Высокая	Yuqori	High
+Быстрая	Tez	Fast
+Норма	Me'yor	Normal
+Экономия	Tejamkor	Eco
+Атака	Hujum	Attack
+Уличная трасса	Ko'cha trassasi	Street circuit
+Уличная трасса вокруг трёх парков Ташкента	Toshkentning uchta bog'i atrofidagi ko'cha trassasi	Street circuit around three Tashkent parks
+Только существующие улицы, без единого метра новой дороги: стартовая прямая по Абдуллы Кадыри между Эко-парком и Центральным парком, узкая «монакская» секция по Махатмы Ганди и Асака, быстрая Малая кольцевая вдоль парка Ашхабад, шпилька на Элбек и обратно по Нукус. Где дома стоят близко к дороге, трасса сужается до реальной ширины улицы	Faqat mavjud ko'chalar, birorta ham metr yangi yo'lsiz: start to'g'ri chizig'i Abdulla Qodiriy ko'chasi bo'ylab Eko-bog' va Markaziy bog' orasida, Mahatma Gandi va Asaka bo'ylab tor «Monako» bo'limi, Ashxobod bog'i yonidagi tezkor Kichik halqa yo'li, Elbekdagi shpilka va Nukus bo'ylab qaytish. Uylar yo'lga yaqin joyda trassa ko'chaning haqiqiy kengligigacha torayadi	Existing streets only, not a metre of new road: the start straight on Abdulla Qodiriy between Eco Park and Central Park, a narrow “Monaco” section on Mahatma Gandhi and Asaka, the fast Small Ring Road along Ashgabat Park, a hairpin on Elbek and back along Nukus. Where houses stand close to the road, the track narrows to the real street width
+длина круга	aylana uzunligi	lap length
+поворотов	burilishlar	corners
+расчётный круг	hisoblangan aylana	predicted lap
+самое узкое место	eng tor joy	narrowest point
+длиннейшая прямая	eng uzun to'g'ri yo'l	longest straight
+макс. скорость	maks. tezlik	top speed
+сцепление при 150 км/ч	150 km/soatda tutilish	grip at 150 km/h
+ресурс шин до −20% (с учётом прижима)	shinalar resursi −20% gacha (prijimni hisobga olib)	tyre life to −20% (with downforce)
+расход за круг	aylanaga sarf	fuel per lap
+шины, которые поставят механики	mexaniklar qo'yadigan shinalar	tyres the mechanics will fit
+Гонка: 7 соперников с разным темпом, старт с решётки по огням, обгоны и контакты. В гонке на 5 кругов соперники один раз заезжают в боксы — вам тоже придётся. Сложность	Poyga: turli tezlikdagi 7 raqib, chiroqlar bo'yicha panjaradan start, quvib o'tishlar va to'qnashuvlar. 5 aylanali poygada raqiblar bir marta boksga kirishadi — sizga ham to'g'ri keladi. Qiyinlik	Race: 7 rivals with different pace, a grid start on the lights, overtakes and contact. In the 5-lap race rivals pit once — so will you. Difficulty
+Пит-стоп: шины изнашиваются примерно за три круга, и сцепление падает до −20%. Нажмите P или «В боксы», заезжайте в питлейн справа перед линией старта (ограничитель 80 км/ч) и остановитесь у жёлтой рамки своего бокса — механики сменят шины за 2–3 с	Pit-stop: shinalar taxminan uch aylanada yeyiladi va tutilish −20% gacha tushadi. P yoki «Boksga»ni bosing, start chizig'idan oldin o'ngdagi pit-leynga kiring (cheklagich 80 km/soat) va boksingizning sariq ramkasi oldida to'xtang — mexaniklar shinalarni 2–3 soniyada almashtiradi	Pit stop: tyres wear out in about three laps and grip drops by up to 20%. Press P or “Pit in”, enter the pit lane on the right before the start line (80 km/h limiter) and stop at your box's yellow frame — the mechanics change tyres in 2–3 s
+Пит-стоп: шины изнашиваются примерно за три круга, и сцепление падает до −20%. Нажмите P или «В боксы»: питлейн устроен на второй (встречной) проезжей части Сагбан	Pit-stop: shinalar taxminan uch aylanada yeyiladi va tutilish −20% gacha tushadi. P yoki «Boksga»ni bosing: pit-leyn Sagbonning ikkinchi (qarama-qarshi) qatnov qismida	Pit stop: tyres wear out in about three laps and grip drops by up to 20%. Press P or “Pit in”: the pit lane is on the second (oncoming) carriageway of Sagbon
+Управление: ← → руль, ↑ газ, ↓ тормоз, P — заехать в боксы, F — режим мотора (экономия / норма / атака), R — вернуться на трассу, C — камера, M — звук. На телефоне — кнопки на экране	Boshqaruv: ← → rul, ↑ gaz, ↓ tormoz, P — boksga kirish, F — motor rejimi (tejamkor / me'yor / hujum), R — trassaga qaytish, C — kamera, M — ovoz. Telefonda — ekrandagi tugmalar	Controls: ← → steer, ↑ throttle, ↓ brake, P — pit in, F — engine mode (eco / normal / attack), R — back to the track, C — camera, M — sound. On a phone — the on-screen buttons
+Улицы, здания, каналы, парки и отдельные деревья — данные ©	Ko'chalar, binolar, kanallar, bog'lar va alohida daraxtlar — ma'lumotlar ©	Streets, buildings, canals, parks and individual trees — data ©
+участники OpenStreetMap	OpenStreetMap ishtirokchilari	OpenStreetMap contributors
+выгрузка на 11.12.2026	11.12.2026 holatiga ko'ra	export as of 11.12.2026
+Высоты зданий без тегов в OSM оценены по типу здания; рельеф принят плоским	OSM'da tegsiz binolarning balandligi bino turiga qarab baholangan; relyef tekis deb olingan	Heights of untagged OSM buildings are estimated by building type; the terrain is taken as flat
+Время круга рассчитано для болида с боковым сцеплением до ~4,5g	Aylana vaqti ~4,5g gacha yon tutilishli bolid uchun hisoblangan	Lap time is calculated for a car with up to ~4.5g lateral grip
+# — гараж
+Гараж	Garaj	Garage
+Антикрылья	Antiqanotlar	Wings
+Давление в шинах	Shinalardagi bosim	Tyre pressure
+Дорожный просвет	Yo'l oralig'i	Ride height
+Жёсткость подвески	Osma qattiqligi	Suspension stiffness
+Передаточные числа	Uzatma sonlari	Gear ratios
+Режим мотора	Motor rejimi	Engine mode
+Тормозной баланс	Tormoz balansi	Brake balance
+Топливо на старт	Startdagi yoqilg'i	Starting fuel
+Шины на старт	Startdagi shinalar	Starting tyres
+Шины на пит-стопе	Pit-stopdagi shinalar	Pit-stop tyres
+Шины	Shinalar	Tyres
+Мягкие	Yumshoq	Soft
+Средние	O'rtacha	Medium
+Жёсткие	Qattiq	Hard
+стандарт	standart	standard
+авто	avto	auto
+больше прижима · медленнее на прямых	ko'proq prijim · to'g'ri yo'lda sekinroq	more downforce · slower on straights
+меньше прижима · выше скорость	kamroq prijim · tezlik yuqoriroq	less downforce · higher speed
+больше — запас, но тяжелее	ko'proq — zaxira, lekin og'irroq	more — a margin, but heavier
+меньше — легче, но можно не доехать	kamroq — yengilroq, lekin yetib bormasligi mumkin	less — lighter, but you may not finish
+вперёд · стабильно, но недоворот	oldinga · barqaror, lekin kam buriladi	forward · stable, but understeer
+назад · машина охотнее поворачивает	orqaga · mashina osonroq buriladi	rearward · the car turns in more eagerly
+высокое · шины живут дольше	yuqori · shinalar uzoqroq yashaydi	high · tyres last longer
+низкое · сцепление, износ выше	past · tutilish, yeyilish yuqoriroq	low · grip, more wear
+выше · спокойно по поребрикам	balandroq · bordyurlarda xotirjam	higher · calm over kerbs
+ниже · больше прижима, жёстко на поребриках	pastroq · ko'proq prijim, bordyurlarda qattiq	lower · more downforce, harsh over kerbs
+длинные · выше максималка	uzun · maksimal tezlik yuqoriroq	long · higher top speed
+короткие · быстрый разгон	qisqa · tez tezlanish	short · quick acceleration
+жёсткая · острый руль	qattiq · o'tkir rul	stiff · sharp steering
+мягкая · сцепление, бережёт шины	yumshoq · tutilish, shinalarni asraydi	soft · grip, kind to tyres
+жёсткая	qattiq	stiff
+мягкая	yumshoq	soft
+очень жёсткая	juda qattiq	very stiff
+полумягкая	yarim yumshoq	medium-soft
+атака: мощность +3%, расход +18%	hujum: quvvat +3%, sarf +18%	attack: power +3%, fuel +18%
+экономия: мощность −4%, расход −18%	tejamkor: quvvat −4%, sarf −18%	eco: power −4%, fuel −18%
+Расчёт круга идёт по реальной траектории этой трассы с учётом вашей команды. Настройка сохраняется для каждой трассы отдельно. Дозаправки нет, как в настоящей «Формуле-1»: всё топливо заливается до старта, каждые 10 кг — около 0,16 с на круге. Клавиша F в гонке переключает режим мотора	Aylana shu trassaning haqiqiy traektoriyasi bo'yicha jamoangizni hisobga olib hisoblanadi. Sozlash har bir trassa uchun alohida saqlanadi. Haqiqiy «Formula-1»dagidek yoqilg'i quyish yo'q: hamma yoqilg'i startdan oldin quyiladi, har 10 kg — aylanada taxminan 0,16 s. Poygada F tugmasi motor rejimini almashtiradi	The lap is calculated on this track's real racing line, taking your team into account. The setup is saved separately for each track. No refuelling, just like real Formula 1: all fuel goes in before the start, every 10 kg costs about 0.16 s per lap. The F key switches the engine mode during the race
+# — команды и чемпионат
+Ваша команда	Jamoangiz	Your team
+Команды и болиды	Jamoalar va bolidlar	Teams and cars
+Календарь	Taqvim	Calendar
+Личный зачёт	Shaxsiy hisob	Drivers' standings
+Кубок конструкторов	Konstruktorlar kubogi	Constructors' cup
+Очки за места 1–8: 25-18-15-12-10-8-6-4. На коротких трассах этап длиннее и с обязательной сменой шин	1–8-o'rinlar uchun ochkolar: 25-18-15-12-10-8-6-4. Qisqa trassalarda bosqich uzunroq va shinalarni majburiy almashtirish bilan	Points for places 1–8: 25-18-15-12-10-8-6-4. On short tracks the round is longer, with a mandatory tyre change
+Мотор	Motor	Engine
+Прижим	Prijim	Downforce
+Тормоза	Tormozlar	Brakes
+Ресурс шин	Shinalar resursi	Tyre life
+лидер	lider	leader
+Вы	Siz	You
+Очки сезона обнулятся — нажмите ещё раз	Mavsum ochkolari nolga tushadi — yana bir marta bosing	Season points will be reset — press again
+Точно сбросить очки?	Ochkolarni rostdan nolga tushiraymi?	Really reset the points?
+Перейти (новый сезон)	O'tish (yangi mavsum)	Switch (new season)
+Сезон завершён	Mavsum tugadi	Season over
+Сбалансированный болид без слабых мест: одинаково хорош на быстрых аллеях и в шпильках	Zaif joyi yo'q muvozanatli bolid: tez xiyobonlarda ham, shpilkalarda ham birdek yaxshi	A balanced car with no weak spots: equally good on fast avenues and in hairpins
+Максимальная прижимная сила и большое заднее антикрыло: лучший в медленных поворотах, но проигрывает на прямых	Maksimal prijim kuchi va katta orqa antiqanot: sekin burilishlarda eng yaxshisi, lekin to'g'ri yo'lda yutqazadi	Maximum downforce and a big rear wing: best in slow corners, but loses out on straights
+Самый мощный мотор и плоское антикрыло для прямых; в поворотах машина нервная и сильнее ест шины	Eng kuchli motor va to'g'ri yo'llar uchun yassi antiqanot; burilishlarda mashina asabiy va shinalarni ko'proq yeydi	The most powerful engine and a flat wing for straights; nervous in corners and harder on its tyres
+Бережёт шины и поздно тормозит: сильна в длинных гонках с пит-стопом	Shinalarni asraydi va kech tormozlaydi: pit-stopli uzun poygalarda kuchli	Kind to tyres and brakes late: strong in long races with a pit stop
+от электромотора	elektromotordan	from the electric motor
+# — гонка
+Старт	Start	Start
+Старт!	Start!	Go!
+Победа!	G'alaba!	Victory!
+Позиция	O'rin	Position
+Круг	Aylana	Lap
+Лучший круг	Eng yaxshi aylana	Best lap
+Прошлый	Oldingi	Last
+Пройдено	O'tildi	Done
+Сектор	Sektor	Sector
+Секции круга	Aylana qismlari	Lap sections
+Пит-стоп	Pit-stop	Pit stop
+Пит-стоп отменён	Pit-stop bekor qilindi	Pit stop cancelled
+Вы уже в питлейне	Siz allaqachon pit-leyndasiz	You're already in the pit lane
+Выезд на трассу	Trassaga chiqish	Rejoining the track
+Гравий	Shag'al	Gravel
+Удар о стену	Devorga urilish	Hit the wall
+Топливо закончилось	Yoqilg'i tugadi	Out of fuel
+Превышение в питлейне: штраф +5 с	Pit-leynda tezlikni oshirish: jarima +5 s	Pit-lane speeding: +5 s penalty
+Питлейн · ограничитель 80 км/ч	Pit-leyn · cheklagich 80 km/soat	Pit lane · 80 km/h limiter
+Ограничение скорости 200 км/ч	Tezlik cheklovi 200 km/soat	Speed limit 200 km/h
+Звук включён	Ovoz yoqildi	Sound on
+Звук выключен	Ovoz o'chirildi	Sound off
+Заезжаем в боксы на этом круге	Shu aylanada boksga kiramiz	Pitting this lap
+новые шины	yangi shinalar	new tyres
+Дождь: сцепление −24%, шины для мокрой трассы	Yomg'ir: tutilish −24%, ho'l trassa uchun shinalar	Rain: grip −24%, wet-weather tyres
+Туман: видимость ~300 м	Tuman: ko'rinish ~300 m	Fog: visibility ~300 m
+Ночная гонка: трасса под прожекторами	Tungi poyga: trassa projektorlar ostida	Night race: the track under floodlights
+Дождь: на старт ставятся промежуточные шины, выбор состава недоступен	Yomg'ir: startga oraliq shinalar qo'yiladi, tarkibni tanlab bo'lmaydi	Rain: intermediates are fitted for the start, compound choice is unavailable
+ещё на трассе — время оценено по оставшейся дистанции	hali trassada — vaqt qolgan masofa bo'yicha baholangan	still on track — time estimated from the remaining distance
+ВАШ БОКС	BOKSINGIZ	YOUR BOX
+справа	o'ngda	on the right
+слева	chapda	on the left
+на стартовой прямой	start to'g'ri yo'lida	on the start straight
+Загружаем карту города…	Shahar xaritasi yuklanmoqda…	Loading the city map…
+Строим город…	Shahar qurilmoqda…	Building the city…
+Не удалось загрузить данные карты	Xarita ma'lumotlarini yuklab bo'lmadi	Couldn't load the map data
+Мировые трассы	Jahon trassalari	World circuits
+Трасса в парке	Bog'dagi trassa	Park track
+Реальная трасса	Haqiqiy trassa	Real circuit
+Ворота	Darvoza	Gate
+Вход	Kirish	Entry
+Выход	Chiqish	Exit
+Въезд в пит	Pitga kirish	Pit entry
+Выезд из пит	Pitdan chiqish	Pit exit
+Вход в поворот	Burilishga kirish	Corner entry
+Выход из поворота	Burilishdan chiqish	Corner exit
+# — трассы и описания
+Интерлагос	Interlagos	Interlagos
+Лусаиль	Lusail	Lusail
+Монца	Monza	Monza
+Сильверстоун	Silverstoun	Silverstone
+Спа-Франкоршам	Spa-Frankorshan	Spa-Francorchamps
+Шпильберг	Shpilberg	Spielberg
+Хунгароринг	Xungaroring	Hungaroring
+Яс-Марина	Yas-Marina	Yas Marina
+Бразилия	Braziliya	Brazil
+Катар	Qatar	Qatar
+Италия	Italiya	Italy
+Великобритания	Buyuk Britaniya	United Kingdom
+Бельгия	Belgiya	Belgium
+Австрия	Avstriya	Austria
+Венгрия	Vengriya	Hungary
+ОАЭ	BAA	UAE
+Ташкентская обл	Toshkent vil	Tashkent Region
+постоянная трасса	doimiy trassa	permanent circuit
+по улицам	ko'chalar bo'ylab	on streets
+по улицам и в тоннеле	ko'chalar bo'ylab va tunnelda	on streets and in a tunnel
+Хазрати Имам — уличная трасса	Hazrati Imom — ko'cha trassasi	Hazrati Imam — street circuit
+Хазрати Имам: уличная трасса вокруг Центра исламской цивилизации	Hazrati Imom: Islom sivilizatsiyasi markazi atrofidagi ko'cha trassasi	Hazrati Imam: street circuit around the Centre of Islamic Civilisation
+Автодром «Шёлковый путь» — концепт	«Ipak yo'li» avtodromi — konsept	“Silk Road” racetrack — concept
+Автодром «Шёлковый путь»: концепт постоянной трассы	«Ipak yo'li» avtodromi: doimiy trassa konsepti	“Silk Road” racetrack: a permanent circuit concept
+Постоянный автодром класса FIA Grade 1 (концепт)	FIA Grade 1 toifasidagi doimiy avtodrom (konsept)	A permanent FIA Grade 1 racetrack (concept)
+Парк Афсона	Afsona bog'i	Afsona Park
+Парк Ашхабад	Ashxobod bog'i	Ashgabat Park
+Парк Гафура Гуляма	G'afur G'ulom bog'i	Gafur Gulyam Park
+Парк им. Гафура Гуляма	G'afur G'ulom bog'i	Gafur Gulyam Park
+Парк Дустлик	Do'stlik bog'i	Dustlik Park
+Парк Кадыри	Qodiriy bog'i	Kadiri Park
+Парк им. Абдуллы Кадыри	Abdulla Qodiriy bog'i	Abdulla Kadiri Park
+Парк Навои	Navoiy bog'i	Navoi Park
+Национальный парк им. Алишера Навои	Alisher Navoiy nomidagi Milliy bog'	Alisher Navoi National Park
+Парк Победы	G'alaba bog'i	Victory Park
+Центральный парк им. Алишера Навои	Alisher Navoiy nomidagi Markaziy bog'	Alisher Navoi Central Park
+Экопарк	Ekobog'	Eco Park
+Экопарк им. Бабура	Bobur nomidagi Ekobog'	Babur Eco Park
+Эко-парк им. Бабура	Bobur nomidagi Ekobog'	Babur Eco Park
+Парк «Афсона»	«Afsona» bog'i	Afsona Park
+Парк «Ташкент-Сити»	«Tashkent City» bog'i	Tashkent City Park
+Парк Ташкент-Сити	«Tashkent City» bog'i	Tashkent City Park
+Парк «Янги Узбекистан»	«Yangi O'zbekiston» bog'i	Yangi Uzbekistan Park
+Парк Янги Узбекистан	«Yangi O'zbekiston» bog'i	Yangi Uzbekistan Park
+Янги Узбекистан	Yangi O'zbekiston	Yangi Uzbekistan
+Парк им. Мукими	Muqimiy bog'i	Mukimi Park
+Парк им. Бабура	Bobur bog'i	Babur Park
+Парк им. Амира Темура	Amir Temur bog'i	Amir Temur Park
+— парковая трасса	— bog' trassasi	— park track
+Трасса проложена автоматически по аллеям вдоль границы парка в обход зданий, прудов и памятников	Trassa bog' chegarasi bo'ylab xiyobonlardan binolar, hovuzlar va yodgorliklarni aylanib avtomatik yotqizilgan	The track was laid out automatically along the avenues by the park boundary, avoiding buildings, ponds and monuments
+В парке скорость ограничена 200 км/ч, поэтому длинные передачи бесполезны	Bog'da tezlik 200 km/soat bilan cheklangan, shuning uchun uzun uzatmalar foydasiz	Speed in the park is limited to 200 km/h, so long gears are useless
+«Храм скорости» в королевском парке под Миланом: самые высокие средние скорости сезона, длинные прямые и три шиканы — Rettifilo, Roggia и Ascari. Две Лесмо, быстрая Curva Alboreto (бывшая Параболика) и выход на стартовую прямую в слипстриме. Минимальный прижим, позднее торможение с 340 км/ч	Milan yaqinidagi qirollik bog'idagi «Tezlik ibodatxonasi»: mavsumdagi eng yuqori o'rtacha tezliklar, uzun to'g'ri yo'llar va uchta shikana — Rettifilo, Roggia va Ascari. Ikki Lesmo, tez Curva Alboreto (sobiq Parabolika) va slipstrimda start to'g'ri yo'liga chiqish. Minimal prijim, 340 km/soatdan kech tormozlash	The “Temple of Speed” in the royal park near Milan: the season's highest average speeds, long straights and three chicanes — Rettifilo, Roggia and Ascari. Two Lesmos, the fast Curva Alboreto (formerly the Parabolica) and a slipstream run onto the main straight. Minimal downforce, late braking from 340 km/h
+Бывший аэродром, где прошла первая гонка чемпионата мира: Abbey, Village и The Loop в инфилде, быстрый Copse, связка Maggotts — Becketts — Chapel, прямая Hangar, Stowe, Vale и Club. Трасса высоких боковых перегрузок	Jahon chempionatining birinchi poygasi o'tgan sobiq aerodrom: infilddagi Abbey, Village va The Loop, tez Copse, Maggotts — Becketts — Chapel birikmasi, Hangar to'g'ri yo'li, Stowe, Vale va Club. Yuqori yon yuklamali trassa	The former airfield that hosted the first world championship race: Abbey, Village and The Loop in the infield, fast Copse, the Maggotts — Becketts — Chapel complex, the Hangar straight, Stowe, Vale and Club. A track of high lateral g-forces
+В долине под Будапештом: извилистая, «картодромная» трасса почти без прямых, обгонять трудно, важны тяга на выходе из медленных поворотов и квалификация	Budapesht yaqinidagi vodiyda: deyarli to'g'ri yo'lsiz, egri-bugri «kartodrom» trassa, quvib o'tish qiyin, sekin burilishlardan chiqishdagi tortish va saralash muhim	In a valley near Budapest: a twisty, “karting” track with hardly any straights, hard to overtake; traction out of slow corners and qualifying matter
+Вечерняя гонка под прожекторами на острове Яс в Абу-Даби, против часовой стрелки: две длинные прямые с тяжёлыми торможениями, медленный сектор вдоль марины и отель над трассой (мост отеля в игре не показан)	Abu-Dabidagi Yas orolida projektorlar ostidagi kechki poyga, soat miliga teskari: kuchli tormozlashli ikki uzun to'g'ri yo'l, marina bo'ylab sekin sektor va trassa ustidagi mehmonxona (mehmonxona ko'prigi o'yinda ko'rsatilmagan)	An evening race under floodlights on Yas Island in Abu Dhabi, anticlockwise: two long straights with heavy braking, a slow sector along the marina and a hotel over the track (the hotel bridge isn't shown in the game)
+Самый длинный круг календаря в Арденнах: шпилька La Source, легендарная связка Eau Rouge — Raidillon, прямая Kemmel, Les Combes, Pouhon, Blanchimont и шикана перед финишем. Погода может различаться на разных концах трассы	Taqvimdagi eng uzun aylana Ardennda: La Source shpilkasi, afsonaviy Eau Rouge — Raidillon birikmasi, Kemmel to'g'ri yo'li, Les Combes, Pouhon, Blanchimont va finish oldidan shikana. Trassaning turli uchlarida ob-havo farq qilishi mumkin	The longest lap of the calendar, in the Ardennes: the La Source hairpin, the legendary Eau Rouge — Raidillon, the Kemmel straight, Les Combes, Pouhon, Blanchimont and the chicane before the finish. The weather can differ at the two ends of the track
+Сан-Паулу, против часовой стрелки: «Эс Сенны» сразу после старта, прямая Reta Oposta, извилистый инфилд и длинный подъём от Junção к финишу на полном газу	San-Paulu, soat miliga teskari: startdan so'ng darhol «Senna S»i, Reta Oposta to'g'ri yo'li, egri-bugri infild va Junçãodan finishgacha to'liq gazda uzun ko'tarilish	São Paulo, anticlockwise: the “Senna S” right after the start, the Reta Oposta straight, a twisty infield and a long full-throttle climb from Junção to the finish
+Трасса в пустыне под Дохой, гонки ночью при искусственном освещении: длинная стартовая прямая и связки быстрых поворотов средней и высокой скорости — серьёзная нагрузка на шины и шею пилота	Doha yaqinidagi cho'ldagi trassa, poygalar tunda sun'iy yoritishda: uzun start to'g'ri yo'li va o'rta hamda yuqori tezlikdagi tez burilishlar birikmalari — shinalar va uchuvchi bo'yniga jiddiy yuklama	A desert track near Doha, raced at night under artificial light: a long start straight and sequences of medium- and high-speed corners — a serious load on tyres and the driver's neck
+Короткий быстрый круг в горах Штирии: три тяжёлых торможения после длинных прямых в гору, затем скоростные повороты вниз по склону	Shtiriya tog'laridagi qisqa tez aylana: tepaga uzun to'g'ri yo'llardan keyin uchta kuchli tormozlash, so'ng qiyalikdan pastga tezkor burilishlar	A short, fast lap in the Styrian mountains: three heavy braking zones after long uphill straights, then fast corners down the slope
+Круг 1,05 км по аллеям Центрального парка: старт на западной аллее вдоль ограды, вокруг озера с островом по узкой дорожке между озером и каналом, мимо аквапарка, через круглую площадь, по восточной и северной аллеям. Над деревьями — колесо обозрения	Markaziy bog' xiyobonlari bo'ylab 1,05 km aylana: start g'arbiy xiyobonda to'siq bo'ylab, orolli ko'l atrofida ko'l va kanal orasidagi tor yo'lak bo'ylab, akvapark yonidan, dumaloq maydon orqali, sharqiy va shimoliy xiyobonlar bo'ylab. Daraxtlar ustida — charxpalak	A 1.05 km lap along the avenues of Central Park: start on the west avenue along the fence, round the lake with an island on a narrow path between the lake and the canal, past the water park, across a round square and along the east and north avenues. A Ferris wheel above the trees
+Круг 1,57 км по парку Ашхабад: старт на северо-западной аллее, верхний поворот, вдоль ограды и мимо Фонтана дружбы, шпилька у восточного угла, S-образная петля через регулярный сад между фонтанами и колесом обозрения, мимо Дельфинария и фонтана «Ахалтекинец»	Ashxobod bog'i bo'ylab 1,57 km aylana: start shimoli-g'arbiy xiyobonda, yuqori burilish, to'siq bo'ylab Do'stlik favvorasi yonidan, sharqiy burchakdagi shpilka, favvoralar va charxpalak orasidagi muntazam bog' orqali S-simon halqa, Delfinariy va «Axaltekin» favvorasi yonidan	A 1.57 km lap of Ashgabat Park: start on the north-west avenue, the top corner, along the fence past the Friendship Fountain, a hairpin at the east corner, an S-loop through the formal garden between the fountains and the Ferris wheel, past the Dolphinarium and the “Akhal-Teke” fountain
+# — план перекрытий
+Что закрыть, где поставить барьеры и как сохранить проход пешеходам на время гоночного уикенда	Poyga dam olish kunlarida nimani yopish, to'siqlarni qayerga qo'yish va piyodalar o'tishini qanday saqlash	What to close, where to put barriers and how to keep pedestrians moving during the race weekend
+Схема перекрытий улиц, барьеров и пешеходных переходов вокруг трассы	Trassa atrofidagi ko'chalarni yopish, to'siqlar va piyodalar o'tish joylari sxemasi	Plan of street closures, barriers and pedestrian crossings around the track
+Перетаскивайте карту · колесо — масштаб · Shift+перетаскивание — поворот	Xaritani torting · g'ildirak — masshtab · Shift+tortish — burish	Drag the map · wheel — zoom · Shift+drag — rotate
+Перетаскивайте схему, колесо — масштаб. Расчёт по данным OpenStreetMap; перед реальным проектом нужна проверка на месте	Sxemani torting, g'ildirak — masshtab. Hisob OpenStreetMap ma'lumotlari bo'yicha; haqiqiy loyihadan oldin joyida tekshirish kerak	Drag the plan, wheel — zoom. Based on OpenStreetMap data; a real project needs an on-site check first
+Барьеры	To'siqlar	Barriers
+Бетонная стена + сетка 2,5 м	Beton devor + 2,5 m to'r	Concrete wall + 2.5 m fence
+Tecpro в зонах торможения	Tormozlash zonalarida Tecpro	Tecpro in braking zones
+Tecpro/шины перед стеной (зоны торможения)	Devor oldida Tecpro/shinalar (tormozlash zonalari)	Tecpro/tyres in front of the wall (braking zones)
+Проёмы	Ochiq joylar	Openings
+Проём в стене со смещённым барьером	Siljigan to'siqli devordagi ochiq joy	Wall opening with an offset barrier
+Перекрёстки и въезды	Chorrahalar va kirishlar	Junctions and entrances
+Полное перекрытие перекрёстка	Chorrahani to'liq yopish	Full junction closure
+Полное перекрытие перекрёстка, объезд по соседним улицам	Chorrahani to'liq yopish, qo'shni ko'chalar orqali aylanib o'tish	Full junction closure, detour via neighbouring streets
+Съезд закрыть блоками	Burilishni bloklar bilan yopish	Close the slip road with blocks
+Закрыть съезд бетонными блоками, проезд только для служб	Burilishni beton bloklar bilan yopish, faqat xizmatlar uchun o'tish	Close the slip road with concrete blocks, services only
+Въезд во двор: ворота для жителей и служб	Hovliga kirish: aholi va xizmatlar uchun darvoza	Courtyard entrance: gate for residents and services
+Закрыть въезд во двор/проезд, ворота для жителей и экстренных служб	Hovliga kirish/o'tish yo'lini yopish, aholi va favqulodda xizmatlar uchun darvoza	Close the courtyard entrance/lane, gate for residents and emergency services
+Развязка в разных уровнях — движение сохраняется	Ko'p sathli yo'l ayirmasi — harakat saqlanadi	Grade-separated interchange — traffic keeps moving
+Разные уровни: движение под/над трассой сохраняется	Turli sathlar: trassa ostida/ustida harakat saqlanadi	Different levels: traffic under/over the track keeps moving
+Разные уровни	Turli sathlar	Different levels
+Пешеходы	Piyodalar	Pedestrians
+Пешеходная связь через улицу	Ko'cha orqali piyodalar aloqasi	Pedestrian link across the street
+Наземный переход (зебра) → временный мост	Yer usti o'tish joyi (zebra) → vaqtinchalik ko'prik	Zebra crossing → temporary bridge
+Переход перестаёт работать — ставим мост над трассой, лестницы на тротуарах	O'tish joyi ishlamay qoladi — trassa ustiga ko'prik, trotuarlarda zinapoyalar qo'yamiz	The crossing stops working — we put a bridge over the track with stairs on the pavements
+Переход: закрыт во время заездов	O'tish joyi: poygalar vaqtida yopiq	Crossing: closed during sessions
+Закрыт на время заездов; между сессиями открывают маршалы	Poygalar vaqtida yopiq; sessiyalar orasida marshallar ochadi	Closed during sessions; marshals open it between sessions
+Временный пешеходный мост	Vaqtinchalik piyodalar ko'prigi	Temporary footbridge
+Предлагаемый мост	Taklif etilayotgan ko'prik	Proposed bridge
+Главная связь парков через стартовую прямую, у трибун	Start to'g'ri yo'li orqali bog'larning asosiy aloqasi, tribunalar yonida	The main link between the parks across the start straight, by the grandstands
+Подход к Эко-парку с юга	Ekobog'ga janubdan yaqinlashish	Approach to Eco Park from the south
+Выход из парка Ашхабад к жилым кварталам через Малую кольцевую	Ashxobod bog'idan Kichik halqa yo'li orqali turar-joy mavzelariga chiqish	Exit from Ashgabat Park to the housing blocks across the Small Ring Road
+Между Эко-парком и Центральным парком	Ekobog' va Markaziy bog' orasida	Between Eco Park and Central Park
+Парк Ашхабад ↔ улица Нукус	Ashxobod bog'i ↔ Nukus ko'chasi	Ashgabat Park ↔ Nukus Street
+Улица Нукус ↔ Эко-парк	Nukus ko'chasi ↔ Ekobog'	Nukus Street ↔ Eco Park
+Объезды	Aylanma yo'llar	Detours
+Маршруты объезда	Aylanma yo'nalishlar	Detour routes
+Объезд A — вместо Малой кольцевой	A aylanma yo'li — Kichik halqa yo'li o'rniga	Detour A — instead of the Small Ring Road
+Объезд B — вместо Абдуллы Кадыри / Нукус	B aylanma yo'li — Abdulla Qodiriy / Nukus o'rniga	Detour B — instead of Abdulla Qodiriy / Nukus
+Объезд C — подъезд к Асака и Махатмы Ганди	C aylanma yo'li — Asaka va Mahatma Gandiga kirish	Detour C — access to Asaka and Mahatma Gandhi
+Объезд A — вместо Сагбан, через Фараби	A aylanma yo'li — Sagbon o'rniga, Forobiy orqali	Detour A — instead of Sagbon, via Farabi
+Объезд B — вместо Карасарай, через Себзар и Абдуллы Кадыри	B aylanma yo'li — Qorasaroy o'rniga, Sebzor va Abdulla Qodiriy orqali	Detour B — instead of Karasaray, via Sebzar and Abdulla Qodiriy
+почти без удлинения	deyarli uzaymasdan	hardly any longer
+Пит и медицина	Pit va tibbiyot	Pit and medical
+Питлейн и паддок	Pit-leyn va paddok	Pit lane and paddock
+Питлейн (80 км/ч), боксы и паддок	Pit-leyn (80 km/soat), bokslar va paddok	Pit lane (80 km/h), boxes and paddock
+Питлейн — по существующей улице	Pit-leyn — mavjud ko'cha bo'ylab	Pit lane — on an existing street
+Питлейн — на второй, встречной проезжей части улицы	Pit-leyn — ko'chaning ikkinchi, qarama-qarshi qatnov qismida	Pit lane — on the street's second, oncoming carriageway
+Длина питлейна	Pit-leyn uzunligi	Pit-lane length
+Паддок	Paddok	Paddock
+Медицина и эвакуация	Tibbiyot va evakuatsiya	Medical and recovery
+Медцентр трассы	Trassa tibbiyot markazi	Track medical centre
+Временный медицинский центр в паддоке, прямой выезд на трассу через питлейн	Paddokdagi vaqtinchalik tibbiyot markazi, pit-leyn orqali trassaga to'g'ridan-to'g'ri chiqish	A temporary medical centre in the paddock, with direct access to the track via the pit lane
+Медицинский автомобиль (Medical Car) на выезде из питлейна	Pit-leyndan chiqishda tibbiy avtomobil (Medical Car)	The Medical Car at the pit exit
+Скорая и машина эвакуации пилота	Tez yordam va uchuvchini evakuatsiya qilish mashinasi	Ambulance and driver extraction car
+Стоит за проёмом в стене, выезд по команде дирекции гонки	Devordagi ochiq joy ortida turadi, poyga direksiyasi buyrug'i bilan chiqadi	Waits behind a wall opening, goes out on race control's order
+За проёмом в стене	Devordagi ochiq joy ortida	Behind a wall opening
+Кран	Kran	Crane
+Эвакуатор	Evakuator	Recovery truck
+Маршалы	Marshallar	Marshals
+Пост маршалов	Marshallar posti	Marshal post
+Посты маршалов	Marshallar postlari	Marshal posts
+Линейный пост	Chiziqli post	Line post
+Пост старта/финиша (флаги, контроль старта)	Start/finish posti (bayroqlar, start nazorati)	Start/finish post (flags, start control)
+Узкая улица: трасса уже 12 м	Tor ko'cha: trassa 12 m dan tor	Narrow street: track narrower than 12 m
+Ширина трассы: 13 м, на узких улицах — по фактическому расстоянию до домов минус 3,2 м на барьер	Trassa kengligi: 13 m, tor ko'chalarda — uylargacha haqiqiy masofa minus to'siq uchun 3,2 m	Track width: 13 m; on narrow streets, the actual distance to the houses minus 3.2 m for the barrier
+Ширина трассы: 8–11 м — аллеи расширены временным покрытием, у построек и воды по фактическому расстоянию минус 3 м на барьер	Trassa kengligi: 8–11 m — xiyobonlar vaqtinchalik qoplama bilan kengaytirilgan, binolar va suv yonida haqiqiy masofa minus to'siq uchun 3 m	Track width: 8–11 m — avenues widened with temporary surfacing; by buildings and water, the actual distance minus 3 m for the barrier
+Остаётся открытым: трасса проходит под площадью, пешеходы и прихожане ходят как обычно	Ochiq qoladi: trassa maydon ostidan o'tadi, piyodalar va namozxonlar odatdagidek yuradi	Stays open: the track runs under the square, pedestrians and worshippers walk as usual
+Переход по площади над тоннелем	Tunnel ustidagi maydon orqali o'tish	Crossing over the square above the tunnel
+Тоннель под площадью Хазрати Имам (448 м)	Hazrati Imom maydoni ostidagi tunnel (448 m)	Tunnel under Hazrati Imam square (448 m)
+бетонных блоков ~3,5 м	~3,5 m beton bloklar	~3.5 m concrete blocks
+ворот во дворы	hovlilarga darvozalar	courtyard gates
+временных пеш. мостов	vaqtinchalik piyoda ko'priklari	temporary footbridges
+маршрута объезда	aylanma yo'nalish	detour routes
+машины скорой помощи	tez yordam mashinalari	ambulances
+перекрыть перекрёстков/съездов	yopiladigan chorrahalar/burilishlar	junctions/slip roads to close
+постов маршалов	marshallar postlari	marshal posts
+проёмов в стенах	devorlardagi ochiq joylar	wall openings
+развязки сохраняют движение	yo'l ayirmalari harakatni saqlaydi	interchanges keep traffic moving
+стен с сеткой	to'rli devorlar	walls with fencing
+эвакуаторов и кранов	evakuatorlar va kranlar	recovery trucks and cranes
+узкий участок < 12 м	tor qism < 12 m	narrow section < 12 m
+жилая улица	turar-joy ko'chasi	residential street
+жилая улица / проезд	turar-joy ko'chasi / o'tish yo'li	residential street / lane
+проезд	o'tish yo'li	lane
+магистраль	magistral	main road
+съезд	burilish	slip road
+съезд Малой кольцевой	Kichik halqa yo'li burilishi	Small Ring Road slip road
+Малая кольцевая	Kichik halqa yo'li	Small Ring Road
+Малая кольцевая — север	Kichik halqa yo'li — shimol	Small Ring Road — north
+Малая кольцевая — парк Ашхабад	Kichik halqa yo'li — Ashxobod bog'i	Small Ring Road — Ashgabat Park
+Малая кольцевая: с севера на юг	Kichik halqa yo'li: shimoldan janubga	Small Ring Road: north to south
+Малая кольцевая: с юга на север	Kichik halqa yo'li: janubdan shimolga	Small Ring Road: south to north
+Прямая Абдуллы Кадыри	Abdulla Qodiriy to'g'ri yo'li	Abdulla Qodiriy straight
+Асака и Махатмы Ганди: жители и службы	Asaka va Mahatma Gandi: aholi va xizmatlar	Asaka and Mahatma Gandhi: residents and services
+Асака	Asaka	Asaka
+1-й проезд Асака	Asaka 1-o'tish yo'li	Asaka 1st lane
+2-й проезд Асака	Asaka 2-o'tish yo'li	Asaka 2nd lane
+Улица Махатмы Ганди	Mahatma Gandi ko'chasi	Mahatma Gandhi Street
+Улица Нукус	Nukus ko'chasi	Nukus Street
+Улица Элбек	Elbek ko'chasi	Elbek Street
+Нукус	Nukus	Nukus
+Абдуллы Кадыри	Abdulla Qodiriy	Abdulla Qodiriy
+Махатмы Ганди	Mahatma Gandi	Mahatma Gandhi
+Истиклол	Istiqlol	Istiqlol
+Садыка Азимова	Sodiq Azimov	Sadyk Azimov
+Шастри	Shastri	Shastri
+Паркент	Parkent	Parkent
+Махтумкули	Maxtumquli	Makhtumkuli
+Мовароуннахр	Movarounnahr	Movarounnahr
+Элбек	Elbek	Elbek
+Сагбан	Sagbon	Sagbon
+Шахрисабз	Shahrisabz	Shahrisabz
+Абдуллы Кадыри → Нукус (на юг)	Abdulla Qodiriy → Nukus (janubga)	Abdulla Qodiriy → Nukus (southbound)
+Нукус → Абдуллы Кадыри (на север)	Nukus → Abdulla Qodiriy (shimolga)	Nukus → Abdulla Qodiriy (northbound)
+пр. Мустакиллик	Mustaqillik shoh ko'chasi	Mustaqillik Avenue
+пр. Амира Темура	Amir Temur shoh ko'chasi	Amir Temur Avenue
+# — подписи на карте (общие слова; имена собственные из OSM остаются как есть)
+Главная трибуна	Bosh tribuna	Main grandstand
+Главный вход и кассы	Asosiy kirish va kassalar	Main entrance and ticket office
+Вышка дирекции гонки	Poyga direksiyasi minorasi	Race control tower
+Медиацентр	Media markaz	Media centre
+Медпункт для зрителей	Tomoshabinlar uchun tibbiy punkt	First aid for spectators
+Музей автоспорта	Avtosport muzeyi	Motorsport museum
+Паддок: моторхоумы команд	Paddok: jamoalar motorxoumlari	Paddock: team motorhomes
+Парковки на 8000 машин	8000 mashinalik avtoturargoh	Parking for 8,000 cars
+Пит-здание: 20 боксов	Pit-bino: 20 boks	Pit building: 20 garages
+Техническая служба	Texnik xizmat	Technical service
+Центр картинга и автошкола	Karting markazi va avtomaktab	Karting centre and driving school
+Трибуна T1 «Регистан»	T1 «Registon» tribunasi	T1 “Registan” grandstand
+Трибуна «Бухара»	«Buxoro» tribunasi	“Bukhara” grandstand
+Трибуна у шпильки «Турон»	«Turon» shpilkasi yonidagi tribuna	Grandstand at the “Turon” hairpin
+Колесо обозрения	Charxpalak	Ferris wheel
+Смотровая площадка	Kuzatuv maydonchasi	Viewing platform
+Прокат лодок	Qayiq ijarasi	Boat hire
+Беседка на острове	Oroldagi shiypon	Island gazebo
+Художественная галерея	Badiiy galereya	Art gallery
+Кукольный театр	Qo'g'irchoq teatri	Puppet theatre
+Дельфинарий	Delfinariy	Dolphinarium
+Фонтан дружбы	Do'stlik favvorasi	Friendship Fountain
+Центр исламской цивилизации	Islom sivilizatsiyasi markazi	Centre of Islamic Civilisation
+Мечеть Хазрати Имам	Hazrati Imom masjidi	Hazrati Imam Mosque
+Самолёт	Samolyot	Aircraft
+Поезд	Poyezd	Train
+Артиллерийское орудие	Artilleriya quroli	Artillery gun
+Ориентиры на круге	Aylanadagi mo'ljallar	Landmarks on the lap
+В зоне паддока по OSM есть 3 небольших строения (~600 м²) — их нужно включить в паддок или сдвинуть его	OSM bo'yicha paddok hududida 3 ta kichik bino bor (~600 m²) — ularni paddokka qo'shish yoki paddokni surish kerak	OSM shows 3 small buildings (~600 m²) in the paddock area — include them in the paddock or move it
+покрытие прямой	to'g'ri yo'l qoplamasi	straight's surface
+Азиз Рахимов	Aziz Rahimov	Aziz Rakhimov
+Лена Корф	Lena Korf	Lena Korf
+Камила Юсупова	Kamila Yusupova	Kamila Yusupova
+Марко Белли	Marko Belli	Marco Belli
+Саида Алиева	Saida Aliyeva	Saida Alieva
+Тимур Назаров	Temur Nazarov	Timur Nazarov
+Ян Фогель	Yan Fogel	Jan Vogel
+Медцентр	Tibbiyot markazi	Medical centre
+мягкие	yumshoq	soft
+средние	o'rtacha	medium
+жёсткие	qattiq	hard
+промежуточные	oraliq	intermediate
+мягкие: +3,5% сцепления, износ ×1,7	yumshoq: tutilish +3,5%, yeyilish ×1,7	soft: grip +3.5%, wear ×1.7
+жёсткие: −3% сцепления, износ ×0,6	qattiq: tutilish −3%, yeyilish ×0,6	hard: grip −3%, wear ×0.6
+средние: базовое сцепление, износ ×1	o'rtacha: asosiy tutilish, yeyilish ×1	medium: baseline grip, wear ×1
+норма	me'yor	normal
+экономия	tejamkor	eco
+атака	hujum	attack
+Двигатель	Dvigatel	Engine
+и	va	and
+(по обеим сторонам)	(ikkala tomonda)	(on both sides)
+Алишер Навои	Alisher Navoiy	Alisher Navoi
+Абдулла Кадыри	Abdulla Qodiriy	Abdulla Kadiri
+Бабур	Bobur	Babur
+Ал-Хорезми	Al-Xorazmiy	Al-Khwarizmi
+Мемориальный комплекс Ал-Хорезми	Al-Xorazmiy memorial majmuasi	Al-Khwarizmi memorial complex
+Мавзолей Саманидов	Somoniylar maqbarasi	Samanid Mausoleum
+Мавзолей Чашма-Аюб	Chashma-Ayub maqbarasi	Chashma-Ayub Mausoleum
+Ворота Талипач	Talipoch darvozasi	Talipach Gate
+Планетарий им. Улугбека	Ulug'bek nomidagi planetariy	Ulugbek Planetarium
+Мустакиллик	Mustaqillik	Mustaqillik
+Часы на газоне	Maysadagi soat	Lawn clock
+Медресе Чубин	Chubin madrasasi	Chubin Madrasa
+Мечеть Хизрати Имом	Hazrati Imom masjidi	Hazrati Imam Mosque
+Мавзолей Шамсад-Дина Куляла	Shamsiddin Kulol maqbarasi	Shamsiddin Kulol Mausoleum
+Шаршара	Sharshara	Sharshara
+Тарелочки	Likopchalar	Saucers
+Уч Пахлавон	Uch Pahlavon	Uch Pahlavon
+Амфитеатр	Amfiteatr	Amphitheatre
+Амфитеатр Мужиза	Mo'jiza amfiteatri	Mujiza Amphitheatre
+Саид Ризо Ализода	Said Rizo Alizoda	Said Rizo Alizoda
+Арифджанбай	Arifjonboy	Arifjanbay
+Бинкеттепа	Binkettepa	Binkettepa
+Яккасарой туйхона	Yakkasaroy to'yxonasi	Yakkasaroy wedding hall
+газ	gaz	throttle
+тормоз	tormoz	brake
+руль	rul	steer
+P — в боксы	P — boksga	P — pit in
+F — режим мотора	F — motor rejimi	F — engine mode
+R — на трассу	R — trassaga	R — back on track
+C — камера	C — kamera	C — camera
+M — звук	M — ovoz	M — sound
+клиентский	mijoz	customer
+лимит 80 км/ч. Потеря времени на пит-стоп ≈	cheklov 80 km/soat. Pit-stopda vaqt yo'qotish ≈	limit 80 km/h. Time lost in a pit stop ≈
+параллельной стартовой прямой (60–100 м восточнее). Въезд — по съезду у развязки перед линией старта, выезд — на улицу Махатмы Ганди по внутренней стороне поворота 1	start to'g'ri yo'liga parallel (60–100 m sharqroqda). Kirish — start chizig'i oldidagi yo'l ayirmasidagi burilish orqali, chiqish — 1-burilishning ichki tomoni bo'ylab Mahatma Gandi ko'chasiga	parallel to the start straight (60–100 m east). Entry via the slip road at the interchange before the start line, exit onto Mahatma Gandhi Street on the inside of turn 1
+долго, как на самых медленных городских трассах; в гонке это будет одна обязательная остановка	uzoq, eng sekin shahar trassalaridagidek; poygada bu bitta majburiy to'xtash bo'ladi	long, like on the slowest street circuits; in the race this will be one mandatory stop
+обычная величина для городской трассы; в гонке одна обязательная остановка	shahar trassasi uchun odatiy qiymat; poygada bitta majburiy to'xtash	normal for a street circuit; one mandatory stop in the race

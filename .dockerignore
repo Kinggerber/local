@@ -1,0 +1,8 @@
+node_modules
+.git
+backup
+test
+docs
+.env
+*.md
+db-backups

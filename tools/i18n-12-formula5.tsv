@@ -1,0 +1,537 @@
+# «Формула UZ», версия с редактором шлема: шлем, ливрея, комбинезон, напарник, своя команда, рынок пилотов, спонсоры, фоторежим, режим зрителя
+Шлем	Dubulg'a	Helmet
+Шлем видите вы и друзья в онлайн-гонке. После призового места он стоит рядом с вами на подиуме.	Dubulg'ani siz va onlayn poygadagi do'stlaringiz ko'rasiz. Sovrinli o'rindan keyin u shohsupada yoningizda turadi.	You and your friends in an online race see the helmet. After a podium finish it stands next to you on the podium.
+Своя раскраска вместо варианта из магазина	Do'kon varianti o'rniga o'z bo'yog'im	My own paint instead of a shop option
+Свой комбинезон вместо варианта из магазина	Do'kon varianti o'rniga o'z kombinezonim	My own suit instead of a shop option
+Разделы редактора	Muharrir bo'limlari	Editor sections
+Рисунок	Naqsh	Pattern
+Цвета	Ranglar	Colours
+Основной	Asosiy	Main
+Второй	Ikkinchi	Second
+Акцент	Urg'u	Accent
+Покрытие	Qoplama	Finish
+Цвета моей ливреи	Livreyam ranglari	My livery colours
+Случайный шлем	Tasodifiy dubulg'a	Random helmet
+Случайная ливрея	Tasodifiy livreya	Random livery
+Модель	Model	Model
+Визор	Vizor	Visor
+Надпись над визором	Vizor ustidagi yozuv	Text above the visor
+Например, имя	Masalan, ism	For example, a name
+Например, фамилия	Masalan, familiya	For example, a surname
+Номер на затылке	Ensadagi raqam	Number on the back
+Номер тот же, что на болиде. Он меняется в окне «Ливрея».	Raqam bolid raqami bilan bir xil. U «Livreya» oynasida o'zgaradi.	The number is the same as on the car. Change it in the Livery window.
+Добавить наклейку	Stiker qo'shish	Add a sticker
+Выбранная наклейка	Tanlangan stiker	Selected sticker
+Размер	O'lcham	Size
+Поворот	Burilish	Rotation
+Вокруг шлема	Dubulg'a atrofida	Around the helmet
+Ниже или выше	Pastroq yoki balandroq	Lower or higher
+Цвет	Rang	Colour
+Отменить	Bekor qilish	Undo
+Спереди	Old tomondan	Front
+Сбоку	Yon tomondan	Side
+Сзади	Orqadan	Rear
+сзади	orqada	behind
+Вид	Ko'rinish	View
+Подбирать цвет автоматически	Rangni avtomatik tanlash	Pick the colour automatically
+Сюда наклейка не ляжет: выберите место на корпусе шлема.	Stiker bu yerga yopishmaydi: dubulg'a korpusidan joy tanlang.	The sticker won't fit here: pick a spot on the helmet shell.
+Сюда наклейка не ляжет: выберите место на окрашенном корпусе.	Stiker bu yerga yopishmaydi: bo'yalgan korpusdan joy tanlang.	The sticker won't fit here: pick a spot on the painted body.
+Сюда нашивка не ляжет: выберите место на ткани.	Nashivka bu yerga tushmaydi: matodan joy tanlang.	The patch won't fit here: pick a spot on the fabric.
+Тяните наклейку по шлему или нажмите на нужное место.	Stikerni dubulg'a bo'ylab torting yoki kerakli joyni bosing.	Drag the sticker over the helmet or tap the spot you want.
+Тяните наклейку по болиду или нажмите на нужное место.	Stikerni bolid bo'ylab torting yoki kerakli joyni bosing.	Drag the sticker over the car or tap the spot you want.
+Тяните нашивку по ткани или нажмите на нужное место.	Nashivkani mato bo'ylab torting yoki kerakli joyni bosing.	Drag the patch over the fabric or tap the spot you want.
+Наклейку можно тянуть прямо по шлему. Мимо наклейки: поворот.	Stikerni to'g'ridan-to'g'ri dubulg'a bo'ylab tortish mumkin. Stikerdan tashqarida — aylantirish.	You can drag the sticker right over the helmet. Off the sticker: rotate.
+Наклейку можно тянуть прямо на болиде. Мимо наклейки: поворот.	Stikerni to'g'ridan-to'g'ri bolid ustida tortish mumkin. Stikerdan tashqarida — aylantirish.	You can drag the sticker right on the car. Off the sticker: rotate.
+Нашивку можно тянуть прямо по ткани. Мимо нашивки: поворот.	Nashivkani to'g'ridan-to'g'ri mato bo'ylab tortish mumkin. Nashivkadan tashqarida — aylantirish.	You can drag the patch right over the fabric. Off the patch: rotate.
+Удалить наклейку	Stikerni o'chirish	Delete the sticker
+Удалить нашивку	Nashivkani o'chirish	Delete the patch
+Наклейка	Stiker	Sticker
+Наклейки	Stikerlar	Stickers
+Нашивка	Nashivka	Patch
+Нашивки	Nashivkalar	Patches
+Надписи	Yozuvlar	Lettering
+Номер и имя	Raqam va ism	Number and name
+У хромового шлема своё покрытие. Другие видны на остальных моделях.	Xrom dubulg'aning o'z qoplamasi bor. Boshqalari qolgan modellarda ko'rinadi.	The chrome helmet has its own finish. Others show on the other models.
+Модели, визоры и часть рисунков покупаются за кредиты, остальное бесплатно.	Modellar, vizorlar va naqshlarning bir qismi kreditlarga sotib olinadi, qolgani bepul.	Models, visors and some patterns cost credits; the rest is free.
+Кредиты дают за гонки и чистые круги.	Kreditlar poygalar va toza aylanalar uchun beriladi.	Credits are earned for races and clean laps.
+Надеть шлем	Dubulg'ani kiyish	Wear the helmet
+Надеть ливрею	Livreyani qo'yish	Apply the livery
+Надеть комбинезон	Kombinezonni kiyish	Wear the suit
+Надеть	Kiyish	Wear
+Удалить шлем	Dubulg'ani o'chirish	Delete the helmet
+Удалить ливрею	Livreyani o'chirish	Delete the livery
+Удалить комбинезон	Kombinezonni o'chirish	Delete the suit
+Шлем надет. Прежний вернётся кнопкой «Отменить».	Dubulg'a kiyildi. Avvalgisi «Bekor qilish» tugmasi bilan qaytadi.	Helmet on. The previous one comes back with Undo.
+Ливрея надета. Прежняя вернётся кнопкой «Отменить».	Livreya qo'yildi. Avvalgisi «Bekor qilish» tugmasi bilan qaytadi.	Livery applied. The previous one comes back with Undo.
+Комбинезон надет. Прежний вернётся кнопкой «Отменить».	Kombinezon kiyildi. Avvalgisi «Bekor qilish» tugmasi bilan qaytadi.	Suit on. The previous one comes back with Undo.
+Шлем сохранён в гараже.	Dubulg'a garajda saqlandi.	Helmet saved in the garage.
+Ливрея сохранена в гараже.	Livreya garajda saqlandi.	Livery saved in the garage.
+Комбинезон сохранён в гараже.	Kombinezon garajda saqlandi.	Suit saved in the garage.
+Этот шлем уже сохранён.	Bu dubulg'a allaqachon saqlangan.	This helmet is already saved.
+Эта ливрея уже сохранена.	Bu livreya allaqachon saqlangan.	This livery is already saved.
+Этот комбинезон уже сохранён.	Bu kombinezon allaqachon saqlangan.	This suit is already saved.
+Шлем из кода надет.	Koddagi dubulg'a kiyildi.	Helmet from the code is on.
+Ливрея из кода надета.	Koddagi livreya qo'yildi.	Livery from the code is applied.
+Комбинезон из кода надет.	Koddagi kombinezon kiyildi.	Suit from the code is on.
+Пока пусто. Соберите раскраску и сохраните её, чтобы вернуться к ней позже.	Hozircha bo'sh. Bo'yoq yarating va keyinroq qaytish uchun saqlang.	Empty for now. Make a paint job and save it to come back to it later.
+Пока пусто. Соберите окраску и сохраните её, чтобы вернуться к ней позже.	Hozircha bo'sh. Bo'yoq yarating va keyinroq qaytish uchun saqlang.	Empty for now. Make a colour scheme and save it to come back to it later.
+Пока пусто. Соберите комбинезон и сохраните его, чтобы вернуться к нему позже.	Hozircha bo'sh. Kombinezon yarating va keyinroq qaytish uchun saqlang.	Empty for now. Make a suit and save it to come back to it later.
+Браузер не дал сохранить шлем.	Brauzer dubulg'ani saqlashga ruxsat bermadi.	The browser wouldn't save the helmet.
+Браузер не дал сохранить ливрею.	Brauzer livreyani saqlashga ruxsat bermadi.	The browser wouldn't save the livery.
+Браузер не дал сохранить комбинезон.	Brauzer kombinezonni saqlashga ruxsat bermadi.	The browser wouldn't save the suit.
+Браузер не дал сохранить команду.	Brauzer jamoani saqlashga ruxsat bermadi.	The browser wouldn't save the team.
+Браузер не дал сохранить шлем: освободите место или выключите приватный режим.	Brauzer dubulg'ani saqlamadi: joy bo'shating yoki maxfiy rejimni o'chiring.	The browser wouldn't save the helmet: free up space or turn off private mode.
+Браузер не дал сохранить ливрею: освободите место или выключите приватный режим.	Brauzer livreyani saqlamadi: joy bo'shating yoki maxfiy rejimni o'chiring.	The browser wouldn't save the livery: free up space or turn off private mode.
+Браузер не дал сохранить комбинезон: освободите место или выключите приватный режим.	Brauzer kombinezonni saqlamadi: joy bo'shating yoki maxfiy rejimni o'chiring.	The browser wouldn't save the suit: free up space or turn off private mode.
+Браузер не дал сохранить команду: освободите место или выключите приватный режим.	Brauzer jamoani saqlamadi: joy bo'shating yoki maxfiy rejimni o'chiring.	The browser wouldn't save the team: free up space or turn off private mode.
+Браузер не дал сохранить призрак этой гонки.	Brauzer bu poyga arvohini saqlamadi.	The browser wouldn't save this race's ghost.
+Браузер не дал скопировать. Код в поле «Код друга»: скопируйте его сами.	Brauzer nusxalashga ruxsat bermadi. Kod «Do'st kodi» maydonida: o'zingiz nusxalang.	The browser wouldn't copy. The code is in the Friend's code field: copy it yourself.
+Код в поле ниже: скопируйте его сами.	Kod pastdagi maydonda: o'zingiz nusxalang.	The code is in the field below: copy it yourself.
+Код друга	Do'st kodi	Friend's code
+Вставьте код друга.	Do'st kodini qo'ying.	Paste a friend's code.
+Применить код	Kodni qo'llash	Apply the code
+Обмен с друзьями	Do'stlar bilan almashish	Swap with friends
+Код скопирован.	Kod nusxalandi.	Code copied.
+Код круга скопирован: отправьте его другу.	Aylana kodi nusxalandi: uni do'stingizga yuboring.	Lap code copied: send it to a friend.
+Код не подходит: скопируйте его целиком.	Kod mos emas: uni to'liq nusxalang.	The code doesn't fit: copy it whole.
+Код не подошёл. Он начинается с «UH1.» и должен быть вставлен целиком.	Kod mos kelmadi. U «UH1.» bilan boshlanadi va to'liq qo'yilishi kerak.	The code didn't work. It starts with «UH1.» and must be pasted whole.
+Код не подошёл. Он начинается с «US1.» и должен быть вставлен целиком.	Kod mos kelmadi. U «US1.» bilan boshlanadi va to'liq qo'yilishi kerak.	The code didn't work. It starts with «US1.» and must be pasted whole.
+Код не подошёл. Он начинается с «UZ1.» и должен быть вставлен целиком.	Kod mos kelmadi. U «UZ1.» bilan boshlanadi va to'liq qo'yilishi kerak.	The code didn't work. It starts with «UZ1.» and must be pasted whole.
+Ваше имя для кода	Kod uchun ismingiz	Your name for the code
+Ваше имя	Ismingiz	Your name
+Последнее изменение отменено.	Oxirgi o'zgarish bekor qilindi.	The last change was undone.
+Однотонный	Bir rangli	Solid
+Полоса	Chiziq	Stripe
+Тонкие полосы	Ingichka chiziqlar	Thin stripes
+Кольца	Halqalar	Rings
+Кольцо	Halqa	Ring
+Шашки	Shashka	Checks
+Шевроны	Shevronlar	Chevrons
+Зигзаг	Zigzag	Zigzag
+Пламя	Alanga	Flames
+Языки пламени	Alanga tillari	Tongues of flame
+Осколки	Parchalar	Shards
+Квадрат	Kvadrat	Square
+Корона	Toj	Crown
+Сердце	Yurak	Heart
+Снежинка	Qor parchasi	Snowflake
+Тюльпан	Lola	Tulip
+Крылья	Qanotlar	Wings
+Крыло	Qanot	Wing
+Глянец	Yaltiroq	Gloss
+Матовая	Mat	Matte
+Сатин	Atlas	Satin
+Металлик	Metallik	Metallic
+Курсив	Kursiv	Italic
+Прямой	To'g'ri	Upright
+Обычная	Oddiy	Normal
+Обычный	Oddiy	Normal
+Случайный	Tasodifiy	Random
+Контур	Kontur	Outline
+Без подложки	Taglamasiz	No backing
+Без эмблемы	Emblemasiz	No emblem
+Рамка визора	Vizor ramkasi	Visor frame
+Малое	Kichik	Small
+Среднее	O'rta	Medium
+Большое	Katta	Large
+Едва видна	Zo'rg'a ko'rinadi	Barely visible
+Заметная	Sezilarli	Noticeable
+Боковые вставки	Yon qo'shimchalar	Side panels
+Полоса на груди	Ko'krakdagi chiziq	Chest stripe
+На рукавах всегда парно	Yenglarda doim juft	Always paired on the sleeves
+На штанинах всегда парно	Shimlarda doim juft	Always paired on the legs
+С обеих сторон	Ikki tomondan	On both sides
+По высоте	Balandlik bo'yicha	By height
+Поперёк болида	Bolid bo'ylab ko'ndalang	Across the car
+Комбинезон	Kombinezon	Race suit
+Рукава и перчатки видны в кокпите, весь комбинезон на подиуме и церемонии. Друзья увидят его на церемонии онлайн-чемпионата.	Yenglar va qo'lqoplar kokpitda, butun kombinezon shohsupada va marosimda ko'rinadi. Do'stlar uni onlayn chempionat marosimida ko'radi.	Sleeves and gloves show in the cockpit, the whole suit on the podium and at the ceremony. Friends will see it at the online championship ceremony.
+Болид	Bolid	Car
+Борт	Bort	Sidepod
+Нос	Burun	Nose
+Заднее крыло	Orqa qanot	Rear wing
+Кожух мотора	Motor qopqog'i	Engine cover
+Краска	Bo'yoq	Paint
+Тёплый	Iliq	Warm
+Холодный	Sovuq	Cool
+Сочный	To'yingan	Vivid
+Ч/Б	Oq-qora	B/W
+Напарник	Sherik	Teammate
+Напарник ·	Sherik ·	Teammate ·
+Приказ напарнику	Sherikka buyruq	Order to teammate
+Напарник поедет на болиде вашей команды и принесёт ей очки. Чем он быстрее, тем выше зарплата: её платит бюджет команды. Самые быстрые пилоты в новую команду не идут, позже их можно нанять на рынке.	Sherik jamoangiz bolidida haydaydi va unga ochko keltiradi. U qanchalik tez bo'lsa, maoshi shunchalik yuqori: uni jamoa byudjeti to'laydi. Eng tez uchuvchilar yangi jamoaga bormaydi, keyinroq ularni bozorda yollash mumkin.	The teammate drives your team's car and scores points for it. The faster they are, the higher the salary, paid from the team budget. The fastest drivers won't join a new team; you can hire them on the market later.
+Напарника меняют на рынке пилотов.	Sherik uchuvchilar bozorida almashtiriladi.	The teammate is changed on the driver market.
+Атакуй	Hujum qil	Attack
+Защита	Himoya	Defend
+Прикрой меня	Meni himoya qil	Cover me
+Пропусти меня	Meni o'tkazib yubor	Let me by
+Не атакуй меня	Menga hujum qilma	Don't attack me
+Береги шины	Shinalarni asra	Save the tyres
+Гони свободно	Erkin hayda	Race freely
+Понял, атакую! Шины уйдут быстрее.	Tushundim, hujum qilaman! Shinalar tezroq eskiradi.	Got it, attacking! The tyres will wear faster.
+Понял, еду свою гонку.	Tushundim, o'z poygamni haydayman.	Got it, racing my own race.
+Понял, позицию держу, тебя не атакую.	Tushundim, pozitsiyani ushlayman, senga hujum qilmayman.	Got it, holding position, not attacking you.
+Понял, прикрываю тебя сзади.	Tushundim, seni orqadan himoya qilaman.	Got it, covering you from behind.
+Принял, берегу шины.	Qabul qildim, shinalarni asrayman.	Copy, saving the tyres.
+Принял, пропускаю. Подъезжай ближе.	Qabul qildim, o'tkazaman. Yaqinroq kel.	Copy, letting you by. Get closer.
+Пропустил. Вперёд, за тобой чисто.	O'tkazdim. Oldinga, orqangda bo'sh.	Let you by. Go, it's clear behind you.
+Ты слишком далеко, догони сначала.	Sen juda uzoqdasan, avval yetib ol.	You're too far, catch up first.
+Я слишком далеко, не помогу.	Men juda uzoqdaman, yordam berolmayman.	I'm too far away, can't help.
+Я и так позади тебя.	Men shundoq ham orqangdaman.	I'm already behind you.
+Я уже в питлейне.	Men allaqachon pitleyndaman.	I'm already in the pit lane.
+Я уже на финише.	Men allaqachon marradaman.	I've already finished.
+Нет. У меня больше очков в чемпионате, борись сам.	Yo'q. Chempionatda menda ochko ko'proq, o'zing kurash.	No. I have more championship points, fight for it yourself.
+атакует	hujum qilmoqda	attacking
+бережёт шины	shinalarni asramoqda	saving tyres
+гоняет свободно	erkin haydamoqda	racing freely
+не атакует вас	sizga hujum qilmaydi	not attacking you
+прикрывает вас	sizni himoya qilmoqda	covering you
+пропускает вас	sizni o'tkazmoqda	letting you by
+Своя команда	O'z jamoam	Own team
+Основать команду	Jamoa tuzish	Found a team
+Начать сезон за команду	Jamoa uchun mavsumni boshlash	Start the season for the team
+Уйти из команды	Jamoadan ketish	Leave the team
+Дайте команде название.	Jamoaga nom bering.	Give the team a name.
+Проверьте название и цвета.	Nom va ranglarni tekshiring.	Check the name and colours.
+Например, Bahor Racing	Masalan, Bahor Racing	For example, Bahor Racing
+Частная команда: характер болида задал её владелец.	Xususiy jamoa: bolid xarakterini egasi belgilagan.	Private team: its owner set the car's character.
+Команда едет в этом сезоне. Правки вступят в силу после сохранения, игра перезагрузится.	Jamoa bu mavsumda qatnashmoqda. O'zgarishlar saqlangandan keyin kuchga kiradi, o'yin qayta yuklanadi.	The team is racing this season. Changes take effect after saving; the game will reload.
+Бюджет команды	Jamoa byudjeti	Team budget
+Деньги на счету команды.	Jamoa hisobidagi pul.	Money in the team account.
+Баланс:	Balans:	Balance:
+Вложение владельца	Egasining sarmoyasi	Owner's investment
+Расходы за этап	Bosqich xarajatlari	Costs per round
+Спонсоры	Homiylar	Sponsors
+Спонсоры за этап	Bosqich uchun homiylar	Sponsors per round
+Призовые за очки команды	Jamoa ochkolari uchun sovrinlar	Prize money for team points
+Ремонт болида	Bolidni ta'mirlash	Car repairs
+Зарплата:	Maosh:	Salary:
+млн	mln	M
+за этап	bosqich uchun	per round
+Репутация	Obro'	Reputation
+Разработки	Ishlanmalar	Developments
+Разработка:	Ishlanma:	Development:
+Разработка началась:	Ishlanma boshlandi:	Development started:
+Деталь готова:	Detal tayyor:	Part ready:
+Очки кончились: снимите их с другого качества.	Ochkolar tugadi: ularni boshqa sifatdan oling.	No points left: take them from another quality.
+теперь ваш спонсор. Название уже на болиде.	endi homiyingiz. Nomi allaqachon bolidda.	is now your sponsor. The name is already on the car.
+недовольны: ещё один провал, и они уйдут	norozi: yana bir muvaffaqiyatsizlik va ular ketadi	are unhappy: one more failure and they'll leave
+Быть выше команды	Jamoadan yuqori bo'lish	Finish above the team
+Вы в первой пятёрке	Siz birinchi beshlikdasiz	You're in the top five
+Вы выигрываете гонку	Siz poygada g'olib bo'lmoqdasiz	You win the race
+Обе машины в шестёрке	Ikkala mashina oltilikda	Both cars in the top six
+Гонка без ударов о стену	Devorga urilmasdan poyga	A race without hitting a wall
+Командный зачёт	Jamoaviy hisob	Team standings
+Командный зачёт гонки	Poyganing jamoaviy hisobi	Team result of the race
+Командный зачёт включён: очки приносят двое лучших пилотов команды в каждой гонке.	Jamoaviy hisob yoqilgan: har poygada jamoaning eng yaxshi ikki uchuvchisi ochko keltiradi.	Team standings on: the team's two best drivers score points in each race.
+Командный зачёт появится, когда за одну команду поедут хотя бы двое.	Jamoaviy hisob bir jamoa uchun kamida ikki kishi haydaganda paydo bo'ladi.	Team standings appear once at least two drive for one team.
+Очки команде приносят двое её лучших пилотов в каждой гонке.	Har poygada jamoaga uning eng yaxshi ikki uchuvchisi ochko keltiradi.	The team's two best drivers in each race score its points.
+🏆 Кубок команд:	🏆 Jamoalar kubogi:	🏆 Teams' cup:
+Кубок конструкторов, P	Konstruktorlar kubogi, P	Constructors' cup, P
+Рынок пилотов	Uchuvchilar bozori	Driver market
+Пилоты	Uchuvchilar	Drivers
+Контракт:	Shartnoma:	Contract:
+Контракт с	Shartnoma:	Contract with
+Контракт подписан:	Shartnoma imzolandi:	Contract signed:
+Контракт продлён:	Shartnoma uzaytirildi:	Contract extended:
+Контракт нельзя расторгнуть до конца срока. Нажмите ещё раз, чтобы подписать.	Shartnomani muddati tugaguncha bekor qilib bo'lmaydi. Imzolash uchun yana bosing.	The contract can't be ended before its term. Tap again to sign.
+Переход	O'tish	Transfer
+придёт в начале следующего сезона.	keyingi mavsum boshida keladi.	will arrive at the start of next season.
+Согласится	Rozi bo'ladi	Will agree
+Скорее согласится	Ehtimol rozi bo'ladi	Likely to agree
+Сомневается	Ikkilanmoqda	Unsure
+Скорее откажет	Ehtimol rad etadi	Likely to refuse
+Точно откажет	Aniq rad etadi	Will refuse
+Больше не хочет говорить в этом сезоне	Bu mavsumda boshqa gaplashishni istamaydi	Doesn't want to talk again this season
+: отказ. Осталась одна попытка.	: rad etildi. Bitta urinish qoldi.	: refused. One attempt left.
+: переговоры окончены, больше предложений не принимает.	: muzokaralar tugadi, boshqa takliflarni qabul qilmaydi.	: talks are over, no more offers accepted.
+Ищет сильную команду	Kuchli jamoa izlamoqda	Looking for a strong team
+Большой талант, мало опыта	Katta iste'dod, tajriba kam	Big talent, little experience
+Быстро учится	Tez o'rganadi	Learns fast
+Бережёт машину	Mashinani asraydi	Looks after the car
+Его трудно обогнать	Uni quvib o'tish qiyin	Hard to overtake
+Не отдаёт позиции	Pozitsiyani bermaydi	Doesn't give up positions
+Любит плотную борьбу	Zich kurashni yaxshi ko'radi	Loves close racing
+Мастер длинных отрезков	Uzun masofalar ustasi	Master of long stints
+Ровный темп без ошибок	Xatosiz bir tekis temp	Steady pace without mistakes
+Умная и терпеливая	Aqlli va sabrli	Smart and patient
+Опытный гонщик	Tajribali poygachi	Experienced racer
+Новичок из молодёжной серии	Yoshlar seriyasidan yangi kelgan	Rookie from the junior series
+Чемпион молодёжной серии	Yoshlar seriyasi chempioni	Junior series champion
+Первый полный сезон	Birinchi to'liq mavsum	First full season
+Лидер прошлых сезонов	O'tgan mavsumlar lideri	Leader of past seasons
+Вырос на этом рынке	Shu bozorda o'sgan	Grew up in this market
+Вернулся после паузы	Tanaffusdan keyin qaytdi	Back after a break
+Герой	Qahramon	Hero
+год	yil	year
+года	yil	years
+лет	yil	years
+сезон	mavsum	season
+сезона	mavsum	seasons
+Новый сезон: детали устарели на уровень	Yangi mavsum: detallar bir darajaga eskirdi	New season: parts are one level out of date
+Место на старте можно сменить перед новым сезоном: очки уже идут в зачёт.	Startdagi joyni yangi mavsum oldidan almashtirish mumkin: ochkolar allaqachon hisoblanmoqda.	You can change the starting slot before a new season: points already count.
+Сезон карьеры при этом прервётся: в карьере вы едете по контракту.	Bunda karyera mavsumi to'xtaydi: karyerada siz shartnoma bo'yicha haydaysiz.	This will interrupt the career season: in a career you drive under contract.
+Очки сезона обнулятся: нажмите ещё раз	Mavsum ochkolari nolga tushadi: yana bosing	Season points will be reset: tap again
+Точно уйти? Очки сезона обнулятся	Rostdan ketasizmi? Mavsum ochkolari nolga tushadi	Leave for sure? Season points will be reset
+Точно удалить?	Rostdan o'chirasizmi?	Delete for sure?
+Точно?	Rostdanmi?	Sure?
+точно?	rostdanmi?	sure?
+Подтвердить	Tasdiqlash	Confirm
+Подтвердить удаление:	O'chirishni tasdiqlash:	Confirm deletion:
+Подтвердить удаление гонки:	Poyga o'chirilishini tasdiqlash:	Confirm deleting the race:
+Удалить:	O'chirish:	Delete:
+Удалить гонку:	Poygani o'chirish:	Delete the race:
+Купить «	Sotib olish «	Buy «
+Куплено: «	Sotib olindi: «	Bought: «
+Фоторежим	Foto rejimi	Photo mode
+Ракурс	Rakurs	Angle
+Кадр	Kadr	Frame
+Формат кадра	Kadr formati	Frame format
+Сохранить фото	Fotoni saqlash	Save photo
+Снимаю…	Suratga olinmoqda…	Taking the shot…
+Фото передано на сохранение:	Foto saqlashga berildi:	Photo handed over for saving:
+Сохранить фото не получилось. Попробуйте ещё раз или откройте игру в браузере.	Fotoni saqlab bo'lmadi. Qayta urining yoki o'yinni brauzerda oching.	Couldn't save the photo. Try again or open the game in a browser.
+Подтвердите сохранение…	Saqlashni tasdiqlang…	Confirm saving…
+. Подтвердите сохранение…	. Saqlashni tasdiqlang…	. Confirm saving…
+Сохранение отменено.	Saqlash bekor qilindi.	Saving cancelled.
+Сохранение отменено. Ролик пока здесь, можно нажать ещё раз.	Saqlash bekor qilindi. Rolik hali shu yerda, yana bosish mumkin.	Saving cancelled. The clip is still here, you can tap again.
+Файл передан на сохранение.	Fayl saqlashga berildi.	File handed over for saving.
+Слишком много запросов подряд. Подождите немного и нажмите ещё раз.	Ketma-ket juda ko'p so'rov. Biroz kuting va yana bosing.	Too many requests in a row. Wait a bit and tap again.
+Слишком много запросов подряд. Подождите немного.	Ketma-ket juda ko'p so'rov. Biroz kuting.	Too many requests in a row. Wait a bit.
+Файл слишком большой для этого приложения. Откройте игру в браузере на компьютере.	Fayl bu ilova uchun juda katta. O'yinni kompyuterdagi brauzerda oching.	The file is too big for this app. Open the game in a browser on a computer.
+Это приложение не умеет сохранять файлы. Откройте игру в браузере.	Bu ilova fayllarni saqlay olmaydi. O'yinni brauzerda oching.	This app can't save files. Open the game in a browser.
+Здесь сохранить файл не получилось. Попробуйте открыть игру в браузере.	Bu yerda faylni saqlab bo'lmadi. O'yinni brauzerda ochib ko'ring.	Couldn't save the file here. Try opening the game in a browser.
+Запись	Yozuv	Recording
+Запись пока пуста	Yozuv hozircha bo'sh	The recording is empty so far
+Запись видео отменена	Video yozish bekor qilindi	Video recording cancelled
+Видео не записалось: браузер не отдал данные	Video yozilmadi: brauzer ma'lumot bermadi	The video didn't record: the browser gave no data
+Этот браузер не смог начать запись видео	Bu brauzer video yozishni boshlay olmadi	This browser couldn't start recording video
+Повтор можно открыть после финиша	Takrorni marradan keyin ochish mumkin	The replay opens after the finish
+★ Лучшие моменты	★ Eng yaxshi lahzalar	★ Highlights
+· момент	· lahza	· moment
+Камера:	Kamera:	Camera:
+Камера: режиссёр	Kamera: rejissyor	Camera: director
+режиссёр	rejissyor	director
+вертолёт	vertolyot	helicopter
+бортовая	bortdagi	onboard
+у трассы	trassa yonida	trackside
+Издали	Uzoqdan	From afar
+Ближе	Yaqinroq	Closer
+Режим зрителя	Tomoshabin rejimi	Spectator mode
+В гонке и квалификации вы не участвуете, а смотрите за друзьями	Poyga va saralashda qatnashmaysiz, do'stlaringizni tomosha qilasiz	You don't race or qualify, you watch your friends
+Вы зритель: ← → — пилот, C — камера	Siz tomoshabinsiz: ← → — uchuvchi, C — kamera	You're a spectator: ← → — driver, C — camera
+· зритель	· tomoshabin	· spectator
+смотрит	tomosha qilmoqda	watching
+Зрителей:	Tomoshabinlar:	Spectators:
+Все в комнате — зрители, гонку начать некому.	Xonadagilarning hammasi tomoshabin, poygani boshlaydigan yo'q.	Everyone in the room is a spectator; no one can start the race.
+Смотреть гонку	Poygani tomosha qilish	Watch the race
+Смотреть квалификацию	Saralashni tomosha qilish	Watch qualifying
+Следующий пилот	Keyingi uchuvchi	Next driver
+Предыдущий пилот	Oldingi uchuvchi	Previous driver
+Следующая машина	Keyingi mashina	Next car
+Предыдущая машина	Oldingi mashina	Previous car
+Нет машин	Mashina yo'q	No cars
+ждём пилотов	uchuvchilarni kutyapmiz	waiting for drivers
+решение хоста	xost qarori	host's decision
+Сначала выйдите из комнаты с друзьями.	Avval do'stlar xonasidan chiqing.	Leave the room with friends first.
+Сначала закончите одиночную гонку	Avval yakka poygani tugating	Finish the solo race first
+· ботов:	· botlar:	· bots:
+В гонке будет ботов:	Poygada botlar soni:	Bots in the race:
+Бот	Bot	Bot
+Друг	Do'st	Friend
+Идёт квалификация	Saralash ketmoqda	Qualifying in progress
+Квалификация окончена	Saralash tugadi	Qualifying over
+Длительность квалификации	Saralash davomiyligi	Qualifying length
+Вы не показали время и стартуете позади.	Vaqt ko'rsatmadingiz va orqadan startga chiqasiz.	You set no time and start at the back.
+Вы стартуете с	Siz startga chiqasiz:	You start from
+В этом порядке машины встанут на решётку следующей гонки на этой трассе.	Mashinalar shu trassadagi keyingi poyga to'riga shu tartibda turadi.	The cars will line up on the grid for the next race on this track in this order.
+нет времени	vaqt yo'q	no time
+нет круга	aylana yo'q	no lap
+квал. P	sar. P	quali P
+Кто-то ещё доезжает свой круг.	Kimdir hali aylanasini tugatmoqda.	Someone is still finishing their lap.
+Время вышло — это последний круг	Vaqt tugadi — bu oxirgi aylana	Time's up — this is the last lap
+Таблица обновляется, пока остальные доезжают.	Qolganlar marraga kelguncha jadval yangilanadi.	The table updates while the others finish.
+Можно стартовать.	Start berish mumkin.	You can start.
+Машина безопасности	Xavfsizlik mashinasi	Safety car
+· машина безопасности	· xavfsizlik mashinasi	· safety car
+Виртуальная машина	Virtual mashina	Virtual safety car
+Вызвать машину безопасности	Xavfsizlik mashinasini chaqirish	Call the safety car
+Выезжает после аварии или остановки на трассе: обгоны запрещены, за нарушение +5 с	Avariya yoki trassada to'xtashdan keyin chiqadi: quvib o'tish taqiqlangan, buzilish uchun +5 s	Comes out after a crash or a stop on track: no overtaking, +5 s for breaking the rule
+До финиша слишком мало — машина безопасности уже не выедет	Marragacha juda oz qoldi — xavfsizlik mashinasi endi chiqmaydi	Too little to go — the safety car won't come out now
+обгоны запрещены	quvib o'tish taqiqlangan	no overtaking
+обгон машины безопасности	xavfsizlik mashinasini quvib o'tish	overtaking the safety car
+обгон под машиной безопасности	xavfsizlik mashinasi ostida quvib o'tish	overtaking under the safety car
+превышение под виртуальной машиной безопасности	virtual xavfsizlik mashinasi ostida tezlikni oshirish	speeding under the virtual safety car
+Обгон под жёлтыми — пропустите:	Sariq bayroq ostida quvib o'tish — o'tkazib yuboring:	Overtaking under yellows — let them by:
+Скоро зелёный флаг	Tez orada yashil bayroq	Green flag soon
+Зелёный флаг — гонка продолжается!	Yashil bayroq — poyga davom etmoqda!	Green flag — the race goes on!
+Готовьтесь к рестарту	Restartga tayyorlaning	Get ready for the restart
+Рестарт на линии старта	Start chizig'ida restart	Restart on the start line
+Убрать: дать рестарт	Olib tashlash: restart berish	Withdraw: give the restart
+Клетчатый флаг	Shashka bayroq	Chequered flag
+Пилоты вышли из гонки	Uchuvchilar poygadan chiqdi	Drivers retired
+авария,	avariya,	crash,
+остановился	to'xtadi	stopped
+закончился	tugadi	ended
+завершена	yakunlandi	finished
+· кончилось топливо	· yoqilg'i tugadi	· out of fuel
+КОНТАКТ	KONTAKT	CONTACT
+УДАР	ZARBA	IMPACT
+Удар: вы теряете скорость	Zarba: tezlikni yo'qotyapsiz	Impact: you're losing speed
+Контакт:	Kontakt:	Contact:
+Контакт: вы и	Kontakt: siz va	Contact: you and
+БОРЬБА	KURASH	BATTLE
+Борьба за P	P uchun kurash	Battle for P
+борьба за позицию	pozitsiya uchun kurash	battle for position
+Вы обходите:	Siz quvib o'tyapsiz:	You're passing:
+обходит:	quvib o'tmoqda:	passing:
+— новый лидер	— yangi lider	— new leader
+лидируете	liderlik qilyapsiz	leading
+вы отстали на круг	siz bir aylanaga ortda qoldingiz	you've been lapped
+Быстрейший круг	Eng tez aylana	Fastest lap
+Ваш финиш	Marrangiz	Your finish
+Ваш финиш — P	Marrangiz — P	Your finish — P
+Ваш пит-стоп	Pit-stopingiz	Your pit stop
+· в боксах	· boksda	· in the pits
+в боксах	boksda	in the pits
+едет в боксы	boksga ketmoqda	heading to the pits
+Здесь нет боксов.	Bu yerda boks yo'q.	There are no pits here.
+Последний круг, заезжать нет смысла.	Oxirgi aylana, kirishning ma'nosi yo'q.	Last lap, no point in pitting.
+Шины на пит-стоп	Pit-stop uchun shinalar	Tyres for the pit stop
+Выбор можно менять до остановки. Механики поставят выбранные шины.	Tanlovni to'xtashgacha o'zgartirish mumkin. Mexaniklar tanlangan shinalarni qo'yadi.	You can change the choice until the stop. The mechanics will fit the chosen tyres.
+Состав	Tarkib	Compound
+Дорога и бригада	Yo'l va brigada	Lane and crew
+пит-стопов:	pit-stoplar:	pit stops:
+· обязательный пит-стоп	· majburiy pit-stop	· mandatory pit stop
+. Обязательный пит-стоп: P — заехать в боксы	. Majburiy pit-stop: P — boksga kirish	. Mandatory pit stop: P — enter the pits
+От 3 кругов, кроме дождя: минимум один пит-стоп и два разных состава шин, иначе +10 с	3 aylanadan, yomg'irdan tashqari: kamida bitta pit-stop va ikki xil shina tarkibi, aks holda +10 s	From 3 laps, except in rain: at least one pit stop and two different tyre compounds, otherwise +10 s
+Правило выполнено: два разных состава.	Qoida bajarildi: ikki xil tarkib.	Rule met: two different compounds.
+Правило гонки: нужен второй состав — с этими шинами будет штраф +10 с.	Poyga qoidasi: ikkinchi tarkib kerak — bu shinalar bilan +10 s jarima bo'ladi.	Race rule: a second compound is needed — with these tyres it's a +10 s penalty.
+Штраф +10 с: не было пит-стопа с двумя составами	Jarima +10 s: ikki tarkibli pit-stop bo'lmadi	Penalty +10 s: no pit stop with two compounds
+не было обязательного пит-стопа	majburiy pit-stop bo'lmadi	no mandatory pit stop
+Штраф +5 с:	Jarima +5 s:	Penalty +5 s:
+· штраф +	· jarima +	· penalty +
+· износ	· eskirish	· wear
+· расход топлива	· yoqilg'i sarfi	· fuel use
+. Топливо:	. Yoqilg'i:	. Fuel:
+кг, F — режим мотора	kg, F — motor rejimi	kg, F — engine mode
+Инженер ·	Muhandis ·	Engineer ·
+Призрак включён	Arvoh yoqildi	Ghost on
+Призрак выключен	Arvoh o'chirildi	Ghost off
+Без призрака	Arvohsiz	No ghost
+Призрак удалён.	Arvoh o'chirildi.	Ghost deleted.
+Призрак гонки удалён.	Poyga arvohi o'chirildi.	Race ghost deleted.
+Проедьте чистый круг, и он станет призраком.	Toza aylana o'ting, u arvohga aylanadi.	Drive a clean lap and it becomes the ghost.
+Гонка записана: в следующий раз с вами поедет её призрак.	Poyga yozildi: keyingi safar siz bilan uning arvohi haydaydi.	Race recorded: next time its ghost will drive with you.
+В гонке призрака не будет, но лучшие гонки записываются.	Poygada arvoh bo'lmaydi, lekin eng yaxshi poygalar yoziladi.	There's no ghost in the race, but the best races are recorded.
+Едет ваша лучшая гонка той же длины, от старта до финиша. Пока такой записи нет, едет призрак круга.	Startdan marragacha shu uzunlikdagi eng yaxshi poygangiz haydaydi. Bunday yozuv bo'lmaguncha aylana arvohi haydaydi.	Your best race of the same length drives, start to finish. Until there is one, the lap ghost drives.
+На каждом круге едет соперник, выбранный выше.	Har aylanada yuqorida tanlangan raqib haydaydi.	The rival chosen above drives every lap.
+Путь призрака вместо обычной подсказки траектории: зелёный на газу, жёлтый без газа, красный на торможении.	Odatiy traektoriya maslahati o'rniga arvoh yo'li: gazda yashil, gazsiz sariq, tormozda qizil.	The ghost's path instead of the usual racing line: green on throttle, yellow off throttle, red under braking.
+Призрак прошлой гонки быстрее на	O'tgan poyga arvohi tezroq:	The last race's ghost is faster by
+Новый призрак гонки: на	Yangi poyga arvohi:	New race ghost: by
+с быстрее прежней.	s avvalgisidan tezroq.	s faster than before.
+к лучшей гонке	eng yaxshi poygaga	to the best race
+она записана не с самого старта	u startning o'zidan yozilmagan	it wasn't recorded from the very start
+Лучшая гонка здесь:	Bu yerdagi eng yaxshi poyga:	Best race here:
+Онлайн-гонка ещё не записана	Onlayn poyga hali yozilmagan	The online race isn't recorded yet
+. Эта в призраки не пошла:	. Bu arvohga o'tmadi:	. This one didn't become a ghost:
+. Призрак круга едет в свободном заезде, квалификации и, если включить, в гонке.	. Aylana arvohi erkin zaezdda, saralashda va yoqilsa poygada haydaydi.	. The lap ghost drives in free practice, qualifying and, if enabled, in the race.
+Мой рекорд	Mening rekordim	My record
+мой рекорд	mening rekordim	my record
+Соперник:	Raqib:	Rival:
+С кем ехать	Kim bilan haydash	Who to drive with
+Только круг	Faqat aylana	Lap only
+Вся гонка	Butun poyga	Whole race
+Трасса с тех пор изменилась, этот круг больше не подходит.	Trassa o'shandan beri o'zgardi, bu aylana endi mos emas.	The track has changed since then; this lap no longer fits.
+Этот круг проехан на другой трассе:	Bu aylana boshqa trassada o'tilgan:	This lap was driven on another track:
+Круг добавлен, но браузер не дал его сохранить.	Aylana qo'shildi, lekin brauzer uni saqlamadi.	Lap added, but the browser wouldn't save it.
+ещё нет чистого круга	hali toza aylana yo'q	no clean lap yet
+Считаю эталонный круг…	Etalon aylana hisoblanmoqda…	Calculating the reference lap…
+Эталонный круг считается только на сухой трассе: включите ясную погоду.	Etalon aylana faqat quruq trassada hisoblanadi: ochiq ob-havoni yoqing.	The reference lap is only calculated on a dry track: switch on clear weather.
+Эталонный темп считается вне гонки и квалификации.	Etalon temp poyga va saralashdan tashqarida hisoblanadi.	The reference pace is calculated outside the race and qualifying.
+Золотой темп	Oltin temp	Gold pace
+Серебряный темп	Kumush temp	Silver pace
+Бронзовый темп	Bronza temp	Bronze pace
+ЛУЧШЕЕ	ENG YAXSHI	BEST
+та же скорость	bir xil tezlik	same speed
+Гонка:	Poyga:	Race:
+Победа	G'alaba	Win
+Подиум	Shohsupa	Podium
+Счёт	Hisob	Score
+Добавить:	Qo'shish:	Add:
+<br>Поздравляем — это ваш титул!	<br>Tabriklaymiz — bu sizning unvoningiz!	<br>Congratulations — the title is yours!
+ФОРМУЛА UZ	FORMULA UZ	FORMULA UZ
+см	sm	cm
+Адель Фурнье	Adel Furne	Adèle Fournier
+Алишер Нуров	Alisher Nurov	Alisher Nurov
+Бекзод Турсунов	Bekzod Tursunov	Bekzod Tursunov
+Дана Ким	Dana Kim	Dana Kim
+Дильшод Эргашев	Dilshod Ergashev	Dilshod Ergashev
+Жасур Алимов	Jasur Alimov	Jasur Alimov
+Зухра Салимова	Zuhra Salimova	Zukhra Salimova
+Иво Радич	Ivo Radich	Ivo Radić
+Инес Маро	Ines Maro	Inès Marot
+Ирма Тамм	Irma Tamm	Irma Tamm
+Кенджи Мори	Kenji Mori	Kenji Mori
+Клара Винтер	Klara Vinter	Klara Winter
+Лука Ферран	Luka Ferran	Luca Ferrand
+Малика Рашидова	Malika Rashidova	Malika Rashidova
+Матео Сорель	Mateo Sorel	Mateo Sorel
+Мия Ларсен	Miya Larsen	Mia Larsen
+Нильс Берг	Nils Berg	Nils Berg
+Нодира Каримова	Nodira Karimova	Nodira Karimova
+Оскар Нюман	Oskar Nyuman	Oskar Nyman
+Отто Линден	Otto Linden	Otto Linden
+Павел Зорин	Pavel Zorin	Pavel Zorin
+Рустам Хакимов	Rustam Hakimov	Rustam Khakimov
+Санжар Одилов	Sanjar Odilov	Sanjar Odilov
+Тео Брандт	Teo Brandt	Theo Brandt
+Хулио Вега	Xulio Vega	Julio Vega
+Шахзод Миров	Shahzod Mirov	Shakhzod Mirov
+Эмма Холм	Emma Xolm	Emma Holm
+Юна Сато	Yuna Sato	Yuna Sato
+Адрас	Adras	Adras
+вода	suv	water
+грузоперевозки	yuk tashish	freight
+замки	qulflar	locks
+инструменты	asboblar	tools
+кондиционеры	konditsionerlar	air conditioners
+масла	moylar	oils
+приборы	asboblar	appliances
+связь	aloqa	telecom
+соки	sharbatlar	juices
+ткани	matolar	fabrics
+чай	choy	tea
+энергия	energiya	energy
+↑ газ · ↓ тормоз · ← → руль · F — режим мотора · R — на трассу · C — камера · O — фото · M — звук	↑ gaz · ↓ tormoz · ← → rul · F — motor rejimi · R — trassaga · C — kamera · O — foto · M — ovoz	↑ throttle · ↓ brake · ← → steer · F — engine mode · R — back on track · C — camera · O — photo · M — sound
+↑ газ · ↓ тормоз · ← → руль · P — в боксы · N — напарник · F — режим мотора · R — на трассу · C — камера · O — фото · M — звук	↑ gaz · ↓ tormoz · ← → rul · P — boksga · N — sherik · F — motor rejimi · R — trassaga · C — kamera · O — foto · M — ovoz	↑ throttle · ↓ brake · ← → steer · P — pit · N — teammate · F — engine mode · R — back on track · C — camera · O — photo · M — sound
+↑ газ · ↓ тормоз · ← → руль · P — в боксы · N — напарник · R — на трассу · C — камера · O — фото · M — звук · F — режим мотора · T — телеметрия	↑ gaz · ↓ tormoz · ← → rul · P — boksga · N — sherik · R — trassaga · C — kamera · O — foto · M — ovoz · F — motor rejimi · T — telemetriya	↑ throttle · ↓ brake · ← → steer · P — pit · N — teammate · R — back on track · C — camera · O — photo · M — sound · F — engine mode · T — telemetry
+↑ газ · ↓ тормоз · ← → руль · R — на трассу · C — камера · O — фото · M — звук · F — режим мотора	↑ gaz · ↓ tormoz · ← → rul · R — trassaga · C — kamera · O — foto · M — ovoz · F — motor rejimi	↑ throttle · ↓ brake · ← → steer · R — back on track · C — camera · O — photo · M — sound · F — engine mode
+Классика: полосы	Klassika: chiziqlar	Classic: stripes
+Шеврон	Shevron	Chevron
+Звёзды	Yulduzlar	Stars
+Звезда	Yulduz	Star
+Градиент	Gradiyent	Gradient
+Шахматка	Shaxmat katak	Checkerboard
+Молния	Chaqmoq	Lightning
+Икат	Ikat	Ikat
+Большой номер	Katta raqam	Big number
+Стандартный	Standart	Standard
+Аэро	Aero	Aero
+Карбон	Karbon	Carbon
+Хром	Xrom	Chrome
+Тёмный	To'q	Dark
+Золотой иридиум	Oltin iridiy	Gold iridium
+Синий иридиум	Ko'k iridiy	Blue iridium
+Красное зеркало	Qizil oyna	Red mirror
+Прозрачный	Shaffof	Clear
+Сохранённые шлемы	Saqlangan dubulg'alar	Saved helmets
+Сохранённые ливреи	Saqlangan livreyalar	Saved liveries
+Сохранённые комбинезоны	Saqlangan kombinezonlar	Saved suits
+Сохранить текущий	Joriyni saqlash	Save current
+Код шлема	Dubulg'a kodi	Helmet code
+Код ливреи	Livreya kodi	Livery code
+Код комбинезона	Kombinezon kodi	Suit code
+Отправьте код другу или вставьте сюда чужой.	Kodni do'stingizga yuboring yoki bu yerga boshqasinikini qo'ying.	Send the code to a friend or paste someone else's here.
+Скопировать мой код	Kodimni nusxalash	Copy my code
+Шлем в выбранной раскраске; перетаскивайте, чтобы повернуть	Tanlangan bo'yoqdagi dubulg'a; aylantirish uchun torting	The helmet in the chosen paint; drag to rotate
+Управление: ← → руль, ↑ газ, ↓ тормоз, P — заехать в боксы, N — приказ напарнику, F — режим мотора (экономия / норма / атака), R — вернуться на трассу, C — камера, M — звук. На телефоне — кнопки на экране	Boshqaruv: ← → rul, ↑ gaz, ↓ tormoz, P — boksga kirish, N — sherikka buyruq, F — motor rejimi (tejamkor / me'yor / hujum), R — trassaga qaytish, C — kamera, M — ovoz. Telefonda — ekrandagi tugmalar	Controls: ← → steer, ↑ throttle, ↓ brake, P — pit in, N — order to teammate, F — engine mode (eco / normal / attack), R — back to the track, C — camera, M — sound. On a phone — the on-screen buttons

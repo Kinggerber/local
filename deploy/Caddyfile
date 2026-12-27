@@ -1,0 +1,29 @@
+# HTTPS-сертификат для DOMAIN Caddy получает и продлевает сам. WebSocket проксируется без настроек.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# фото в ленте — до 8 МБ; больше не принимаем ещё до сайта
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		# браузер ходит на сайт только по HTTPS (год). Включайте preload, только если уверены во всех поддоменах.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	reverse_proxy app:3000
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# www.домен → домен: раскомментируйте, когда в DNS будет A-запись и для www
+# www.{$DOMAIN} {
+# 	redir https://{$DOMAIN}{uri} permanent
+# }

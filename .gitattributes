@@ -1,0 +1,6 @@
+# bat-файлы храним с переводами строк Windows (CRLF), иначе cmd может читать их неверно
+*.bat -text
+# скрипты и настройки для сервера Linux — всегда с LF, даже если проект побывал на Windows
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf
+.env.example text eol=lf

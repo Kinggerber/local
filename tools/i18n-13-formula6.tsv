@@ -1,0 +1,115 @@
+# «Формула UZ», версия 1798204084-1300: заезд на время, приказы команды, обмен гонками с друзьями
+Заезд на время	Vaqtga zaezd	Time trial
+· заезд на время	· vaqtga zaezd	· time trial
+. Соперников нет, шины свежие на каждом круге, топливо не тратится.	. Raqiblar yo'q, har aylanada shinalar yangi, yoqilg'i sarflanmaydi.	. No rivals, fresh tyres every lap, no fuel used.
+Выезд всеми колёсами за пределы трассы снимает круг с зачёта. Backspace или «Заново» возвращает к разгону, начатый круг при этом считается попыткой.	Barcha g'ildiraklar bilan trassadan chiqish aylanani hisobdan chiqaradi. Backspace yoki «Qaytadan» tezlanishga qaytaradi, boshlangan aylana urinish hisoblanadi.	Going off track with all four wheels deletes the lap. Backspace or «Again» returns to the run-up; the lap you started counts as an attempt.
+Разгон до линии: там пойдёт время	Chiziqqacha tezlanish: u yerda vaqt boshlanadi	Run-up to the line: timing starts there
+разгон до линии	chiziqqacha tezlanish	run-up to the line
+Новая попытка	Yangi urinish	New attempt
+Попытки	Urinishlar	Attempts
+Без лимита	Cheklovsiz	No limit
+1 круг	1 aylana	1 lap
+3 круга	3 aylana	3 laps
+5 кругов	5 aylana	5 laps
+Автопилот: круг не в зачёт	Avtopilot: aylana hisobga olinmaydi	Autopilot: lap not counted
+Питлейн: круг не в зачёт	Pitleyn: aylana hisobga olinmaydi	Pit lane: lap not counted
+Пределы трассы: круг не в зачёт	Trassa chegaralari: aylana hisobga olinmaydi	Track limits: lap not counted
+не в зачёт	hisobga olinmaydi	not counted
+неполный круг	to'liq bo'lmagan aylana	incomplete lap
+прерван	to'xtatildi	aborted
+автопилот	avtopilot	autopilot
+питлейн	pitleyn	pit lane
+пределы трассы	trassa chegaralari	track limits
+Погода сменилась: заезд начат заново	Ob-havo o'zgardi: zaezd qaytadan boshlandi	The weather changed: the run restarted
+Личный рекорд заезда улучшен на	Zaezd shaxsiy rekordi yaxshilandi:	Personal best improved by
+До вашего рекорда	Rekordingizgacha	To your record
+Первый результат в таблице.	Jadvaldagi birinchi natija.	First result in the table.
+Разница	Farq	Gap
+Медали	Medallar	Medals
+без медали	medalsiz	no medal
+золото	oltin	gold
+серебро	kumush	silver
+бронза	bronza	bronze
+золота	oltin	gold
+серебра	kumush	silver
+бронзы	bronza	bronze
+<em> · идеальный	<em> · ideal	<em> · ideal
+С1	S1	S1
+С2	S2	S2
+С3	S3	S3
+сухая трасса, мягкие шины	quruq trassa, yumshoq shinalar	dry track, soft tyres
+мокрая трасса, промежуточные шины	ho'l trassa, oraliq shinalar	wet track, intermediate tyres
+Эталонный круг считается вне гонки и на сухой трассе.	Etalon aylana poygadan tashqarida va quruq trassada hisoblanadi.	The reference lap is calculated outside a race and on a dry track.
+Круг не медленнее	Aylana sekinroq emas	Lap no slower than
+Нужен темп. Проедь этот круг не медленнее	Temp kerak. Bu aylanani sekinroq o'tma:	We need pace. Drive this lap no slower than
+, медленнее, чем нужно. Едем дальше.	, kerakligidan sekinroq. Davom etamiz.	, slower than needed. Moving on.
+. То что нужно!	. Aynan kerakli narsa!	. Just what we needed!
+Отличный круг,	Ajoyib aylana,	Great lap,
+Приказ команды	Jamoa buyrug'i	Team order
+Приказы команды	Jamoa buyruqlari	Team orders
+Приказы команды: выполнено	Jamoa buyruqlari: bajarildi	Team orders: done
+Приказ принят	Buyruq qabul qilindi	Order accepted
+Приказ выполнен: +	Buyruq bajarildi: +	Order done: +
+Приказ снят.	Buyruq olib tashlandi.	Order lifted.
+Приказ отменён.	Buyruq bekor qilindi.	Order cancelled.
+Приказ отменён: машина безопасности.	Buyruq bekor qilindi: xavfsizlik mashinasi.	Order cancelled: safety car.
+Приказ отменён: пит-стоп.	Buyruq bekor qilindi: pit-stop.	Order cancelled: pit stop.
+Командный приказ: держим позиции. Напарника не атакуй.	Jamoa buyrug'i: pozitsiyalarni ushlaymiz. Sherikka hujum qilma.	Team order: hold positions. Don't attack your teammate.
+Держи позицию за напарником	Sherik ortida pozitsiyani ushla	Hold position behind your teammate
+Команда просила держать позиции.	Jamoa pozitsiyalarni ushlashni so'ragan edi.	The team asked to hold positions.
+Мы просили держать позиции. Это было лишнее.	Biz pozitsiyani ushlashni so'ragandik. Bu ortiqcha edi.	We asked you to hold positions. That was unnecessary.
+Напарник впереди. Сдержи соперника, дай напарнику уйти.	Sherik oldinda. Raqibni ushlab tur, sherikka ketishga imkon ber.	Teammate ahead. Hold off the rival, let your teammate get away.
+Сдержи соперника:	Raqibni ushlab tur:	Hold off the rival:
+Отлично сдержал! Напарник ушёл.	Zo'r ushlab turding! Sherik ketdi.	Great defending! Your teammate got away.
+Отличная защита! Напарник оторвался.	Ajoyib himoya! Sherik uzoqlashdi.	Great defence! Your teammate pulled away.
+Отличная командная работа!	Ajoyib jamoaviy ish!	Great teamwork!
+Он прошёл. Ничего, ты старался.	U o'tib ketdi. Hechqisi yo'q, harakat qilding.	He got through. Never mind, you tried.
+Отбой, он отстал. Едь своим темпом.	Bekor, u ortda qoldi. O'z tempingda hayda.	Stand down, he dropped back. Drive your own pace.
+Ты быстрее напарника. Можешь попросить его пропустить.	Sen sherikdan tezroqsan. Uni o'tkazib yuborishni so'rashing mumkin.	You're faster than your teammate. You can ask them to let you by.
+Нет. Ты сам приказы команды не выполняешь.	Yo'q. O'zing jamoa buyruqlarini bajarmaysan.	No. You don't follow team orders yourself.
+У него больше очков.	Unda ochko ko'proq.	He has more points.
+У него свежее шины.	Uning shinalari yangiroq.	His tyres are fresher.
+Он сейчас быстрее.	U hozir tezroq.	He's faster right now.
+Понял тебя. Команда это запомнит.	Tushundim. Jamoa buni eslab qoladi.	Understood. The team will remember this.
+Принял. Тогда едь свою гонку.	Qabul qildim. Unda o'z poygangni hayda.	Copy. Then race your own race.
+Принял, еду в боксы.	Qabul qildim, boksga ketyapman.	Copy, boxing.
+Откажусь	Rad etaman	I'll decline
+Доверие команды:	Jamoa ishonchi:	Team trust:
+. Доверие команды:	. Jamoa ishonchi:	. Team trust:
+из 100.	100 dan.	of 100.
+Поделиться гонкой:	Poyga bilan bo'lishish:	Share a race:
+Скопировать код	Kodni nusxalash	Copy code
+Скопировать код гонки	Poyga kodini nusxalash	Copy the race code
+Код гонки скопирован: отправьте его другу.	Poyga kodi nusxalandi: uni do'stingizga yuboring.	Race code copied: send it to a friend.
+Код гонки длинный, в мессенджере он может не поместиться.	Poyga kodi uzun, messenjerga sig'masligi mumkin.	The race code is long and may not fit in a messenger.
+Тогда отправьте файл.	Unda faylni yuboring.	Then send the file.
+Код гонки не подходит: скопируйте его целиком или откройте файл.	Poyga kodi mos emas: uni to'liq nusxalang yoki faylni oching.	The race code doesn't fit: copy it whole or open the file.
+Скачать файл	Faylni yuklab olish	Download file
+Скачать файл гонки	Poyga faylini yuklab olish	Download the race file
+Файл гонки готов: отправьте его другу.	Poyga fayli tayyor: uni do'stingizga yuboring.	Race file ready: send it to a friend.
+Файл не сохранён.	Fayl saqlanmadi.	File not saved.
+Файл не прочитался.	Fayl o'qilmadi.	The file couldn't be read.
+Это не файл гонки: он слишком большой.	Bu poyga fayli emas: u juda katta.	This isn't a race file: it's too big.
+Запись гонки не читается.	Poyga yozuvini o'qib bo'lmaydi.	The race recording can't be read.
+Гонка добавлена:	Poyga qo'shildi:	Race added:
+Гонка добавлена, но браузер не дал её сохранить.	Poyga qo'shildi, lekin brauzer uni saqlamadi.	Race added, but the browser wouldn't save it.
+Трасса с тех пор изменилась, эта гонка больше не подходит.	Trassa o'shandan beri o'zgardi, bu poyga endi mos emas.	The track has changed since then; this race no longer fits.
+Эта гонка прошла на другой трассе:	Bu poyga boshqa trassada o'tgan:	This race was on another track:
+. Начните гонку той же длины.	. Shu uzunlikdagi poygani boshlang.	. Start a race of the same length.
+. Откройте её и добавьте код там.	. Uni oching va kodni o'sha yerda qo'shing.	. Open it and add the code there.
+В гонке на	Poygada:	In a race of
+к гонке:	poygaga:	to the race:
+Едет гонка той же длины, от старта до финиша: ваша лучшая или выбранная ниже гонка друга. Пока такой записи нет, едет призрак круга.	Startdan marragacha shu uzunlikdagi poyga haydaydi: eng yaxshi poygangiz yoki pastda tanlangan do'st poygasi. Bunday yozuv bo'lmaguncha aylana arvohi haydaydi.	A race of the same length drives, start to finish: your best or a friend's race chosen below. Until there is one, the lap ghost drives.
+Ехать рядом:	Yonma-yon haydash:	Drive alongside:
+Рядом поедет:	Yonida haydaydi:	Driving alongside:
+В гонке рядом поедет:	Poygada yonida haydaydi:	Driving alongside in the race:
+поедет	haydaydi	will drive
+Рядом едут не больше трёх призраков. Сначала уберите одного.	Yonida uchtadan ko'p arvoh haydamaydi. Avval bittasini olib tashlang.	No more than three ghosts drive alongside. Remove one first.
+Призрак убран:	Arvoh olib tashlandi:	Ghost removed:
+ваша лучшая гонка.	eng yaxshi poygangiz.	your best race.
+гонка друга:	do'st poygasi:	friend's race:
+моя	meniki	mine
+моя гонка	mening poygam	my race
+Браузер не дал сохранить выбор.	Brauzer tanlovni saqlamadi.	The browser wouldn't save the choice.
+↑ газ · ↓ тормоз · ← → руль · P — в боксы · N — напарник · Y / U — ответ команде · F — режим мотора · R — на трассу · C — камера · O — фото · M — звук	↑ gaz · ↓ tormoz · ← → rul · P — boksga · N — sherik · Y / U — jamoaga javob · F — motor rejimi · R — trassaga · C — kamera · O — foto · M — ovoz	↑ throttle · ↓ brake · ← → steer · P — pit · N — teammate · Y / U — reply to team · F — engine mode · R — back on track · C — camera · O — photo · M — sound
+↑ газ · ↓ тормоз · ← → руль · P — в боксы · N — напарник · Y / U — ответ команде · R — на трассу · C — камера · O — фото · M — звук · F — режим мотора · T — телеметрия	↑ gaz · ↓ tormoz · ← → rul · P — boksga · N — sherik · Y / U — jamoaga javob · R — trassaga · C — kamera · O — foto · M — ovoz · F — motor rejimi · T — telemetriya	↑ throttle · ↓ brake · ← → steer · P — pit · N — teammate · Y / U — reply to team · R — back on track · C — camera · O — photo · M — sound · F — engine mode · T — telemetry

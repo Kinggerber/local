@@ -1,0 +1,80 @@
+// Батл «3D-сцена»: подбор отдельно от других режимов, сцена в ответе, судья, свой рейтинг, снимок и 3D в браузере.
+const { HTTP, ORIGIN, login, client, wait, assert } = require('./helpers');
+const challenges = require('../challenges');
+const sfx = Date.now().toString(36);
+const ev = (c, t) => c.events.filter((e) => e.type === t);
+const user = async (name) => {
+  const cookie = await login(`${name}-${sfx}@test.local`);
+  await fetch(`${HTTP}/api/me`, { method: 'POST', headers: { cookie, origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ handle: `${name}-${sfx}` }) });
+  const c = await client(cookie);
+  c.cookie = cookie;
+  return c;
+};
+
+(async () => {
+  const list = await (await fetch(`${HTTP}/api/challenges`)).json();
+  assert(list.filter((c) => c.kind === 'scene').length === 4, 'в каталоге 4 темы 3D-сцен');
+  // подбор: режимы не смешиваются
+  const f = await user('s3f');
+  f.send({ type: 'queue', model: 'mock-coder', mode: 'free' });
+  await wait(() => ev(f, 'queue_status').length);
+  const a = await user('s3a'), b = await user('s3b');
+  a.send({ type: 'queue', model: 'mock-coder', mode: 'scene' });
+  b.send({ type: 'queue', model: 'mock-coder', mode: 'scene' });
+  await wait(() => ev(a, 'matched').length && ev(b, 'matched').length, 6000);
+  assert(ev(a, 'matched')[0].mode === 'scene' && !ev(f, 'matched').length, '3D-сцены подбираются отдельно');
+  f.send({ type: 'queue_leave' });
+  await wait(() => a.last?.status === 'live');
+  const ch = a.last.challenge;
+  assert(ch.kind === 'scene' && ch.examples.length === 0, `батл: «${ch.title}»`);
+  const kw = challenges.find((c) => c.slug === ch.slug).sections;
+  a.send({ type: 'prompt', text: `${ch.title}: ${kw.join(', ')}. Пусть всё светится и движется, яркие цвета` });
+  b.send({ type: 'prompt', text: 'сделай что-нибудь' });
+  await wait(() => ev(a, 'response_end').length && ev(b, 'response_end').length);
+  const endA = ev(a, 'response_end')[0];
+  assert(endA.tests === null && endA.html === null && endA.scene && endA.scene.objects.length > 5, 'ответ — сцена из фигур, без автотестов и HTML');
+  const viewer = await client(null);
+  viewer.send({ type: 'join', roomId: a.last.roomId, role: 'spectator' });
+  await wait(() => viewer.last?.roomId === a.last.roomId);
+  a.send({ type: 'submit' });
+  b.send({ type: 'submit' });
+  await wait(() => ev(viewer, 'final').length === 2);
+  assert(ev(viewer, 'final').every((x) => x.scene), 'зрители получают обе сцены');
+  await wait(() => a.last.status === 'finished' && a.last.results, 20000);
+  const r = a.last.results;
+  const pa = r.players.find((p) => p.slot === a.last.you.slot), pb = r.players.find((p) => p.slot !== a.last.you.slot);
+  assert(r.kind === 'scene' && 'judge' in r.weights && Object.keys(r.judge.criteria).join() === 'brief_fit,composition,detail,creativity', 'итог: судья по критериям 3D');
+  assert(pa.criteria.judge > pb.criteria.judge && pa.total > pb.total, `подробный промпт победил (${pa.total.toFixed(1)} против ${pb.total.toFixed(1)})`);
+  assert(r.rated && pa.ratingDelta > 0, 'батл из подбора рейтинговый');
+  const board3d = await (await fetch(`${HTTP}/api/leaderboard?section=scene_3d`)).json();
+  const boardFree = await (await fetch(`${HTTP}/api/leaderboard?section=free_web`)).json();
+  assert(board3d.some((x) => x.handle === `s3a-${sfx}`) && !boardFree.some((x) => x.handle === `s3a-${sfx}`), 'свой рейтинг 3D-сцен');
+  for (const c of [f, a, b, viewer]) c.ws.close();
+
+  // ---- браузер: тренировка 3D-сцены ----
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });
+  const cookie = await login(`s3p-${sfx}@test.local`);
+  await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(HTTP + '/');
+  await page.waitForSelector('#quick:not([hidden])');
+  await page.selectOption('#qMode', 'scene');
+  await page.selectOption('#pChallenge', 'scene-space-station');
+  await page.click('#practiceBtn');
+  await page.waitForFunction(() => /3D-сцена: Космическая станция/.test(document.querySelector('#chTitle')?.textContent || ''));
+  await page.fill('#promptInput', 'Космическая станция: жилые модули, солнечные панели, стыковочный узел с кораблём, планета; всё светится');
+  await page.click('#sendBtn');
+  await page.waitForSelector('.scene-shot img', { timeout: 20000 });
+  assert(await page.$eval('.scene-shot img', (i) => i.src.startsWith('data:image/jpeg') && i.naturalWidth > 100), 'в ленте — снимок построенной сцены');
+  await page.click('[data-scene3d]');
+  await page.waitForSelector('.modal .world-view canvas');
+  assert(true, 'сцену можно открыть и крутить в 3D');
+  await page.click('.modal [data-close]');
+  assert(!errors.length, 'без ошибок на странице: ' + errors.join());
+  await browser.close();
+  console.log('SCENE3D: все проверки пройдены');
+})().catch((e) => { console.error(e); process.exit(1); });

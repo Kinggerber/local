@@ -1,0 +1,85 @@
+# Локальный запуск на своём компьютере (Windows, Mac, Linux с Docker Desktop):
+#   docker compose -f docker-compose.local.yml up --build
+# затем откройте http://localhost:3000
+# Ничего заполнять не нужно. Ссылка для входа показывается прямо на странице (только на localhost).
+# Чтобы играли настоящие модели, создайте рядом файл .env со строкой ANTHROPIC_API_KEY=ваш-ключ.
+# Для близких в домашней сети (start-windows.bat делает это сам): LAN_IP=192.168.1.10 и профиль lan —
+#   docker compose -f docker-compose.local.yml --profile lan up --build
+# Телефоны открывают http://192.168.1.10 (инструкция и домашний сертификат), затем https://192.168.1.10.
+name: prompt-battle-local
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: battle
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: battle
+    volumes:
+      - pgdata-local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U battle -d battle"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  runner:
+    build: { context: ., target: runner }
+    environment:
+      RUNNER_TOKEN: local-only-token-not-for-production-0000
+      SANDBOX: docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [sandbox]
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      NODE_ENV: development
+      APP_URL: ${LAN_URL:-http://localhost:3000}
+      DEV_SHOW_LOGIN_LINK: "1"
+      HOME_MODE: "1"   # входы с телефонов подтверждаются на этом компьютере
+      TRUST_PROXY: "1"
+      DATABASE_URL: postgres://battle:local@db:5432/battle
+      SANDBOX: remote
+      RUNNER_URL: http://runner:8081
+      RUNNER_TOKEN: local-only-token-not-for-production-0000
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      VIDEO_AI: ${VIDEO_AI:-}
+    depends_on:
+      db: { condition: service_healthy }
+      runner: { condition: service_started }
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [backend, sandbox, web]
+
+  # https для телефонов в домашней сети: свой «домашний» сертификат (центр сертификации хранится в томе caddy-lan)
+  caddy:
+    image: caddy:2
+    profiles: [lan]
+    environment:
+      LAN_IP: ${LAN_IP:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile.lan:/etc/caddy/Caddyfile:ro
+      - ./deploy/lan:/srv/lan:ro
+      - caddy-lan:/data
+    depends_on: [app]
+    networks: [web]
+
+networks:
+  backend: { internal: true }
+  sandbox: { internal: true }
+  web: {}
+
+volumes:
+  pgdata-local:
+  caddy-lan:

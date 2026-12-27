@@ -1,0 +1,394 @@
+# 3D-миры: «Мой мир», живой город и «Страна»
+# — «Страна»: сообщения и подсказки
+Би-бип	Bi-bip	Beep-beep
+Вы вышли из машины	Siz mashinadan tushdingiz	You got out of the car
+Граница Узбекистана	O'zbekiston chegarasi	Uzbekistan border
+Граница Узбекистана — дальше дороги нет	O'zbekiston chegarasi — u yog'iga yo'l yo'q	Uzbekistan border — no road beyond
+Граница Узбекистана — дальше персонаж не побежит	O'zbekiston chegarasi — personaj u yog'iga yugurmaydi	Uzbekistan border — your character won't run any further
+Дальше вода	Oldinda suv	Water ahead
+Дальше вода — купаться здесь нельзя	Oldinda suv — bu yerda cho'milib bo'lmaydi	Water ahead — no swimming here
+За границей	Chegaradan tashqarida	Outside the border
+За рулём: W — газ, S — тормоз и назад, A/D — руль, F — выйти	Rulda: W — gaz, S — tormoz va orqaga, A/D — rul, F — tushish	Driving: W — gas, S — brake and reverse, A/D — steer, F — get out
+Машина далеко — подойдите к ней ближе (она отмечена на карте)	Mashina uzoqda — unga yaqinroq boring (u xaritada belgilangan)	The car is far away — walk closer to it (it's marked on the map)
+Машина рядом: подойдите и нажмите F. M — карта страны	Mashina yaqinda: boring va F ni bosing. M — mamlakat xaritasi	The car is nearby: walk up and press F. M — country map
+Мини-карта	Mini-xarita	Minimap
+Настоящий квартал	Haqiqiy mavze	Real district
+Сначала выйдите из машины (F)	Avval mashinadan tushing (F)	Get out of the car first (F)
+Страна: WASD или стрелки — идти или ехать, F — сесть в машину или выйти, M — карта, Shift — бег	Mamlakat: WASD yoki strelkalar — yurish yoki haydash, F — mashinaga chiqish yoki tushish, M — xarita, Shift — yugurish	Country: WASD or arrows — walk or drive, F — get in or out of the car, M — map, Shift — run
+км/ч	km/soat	km/h
+нет карты страны	mamlakat xaritasi yo'q	no country map
+нет рельефа	relyef yo'q	no terrain
+Нажмите на город — переедете туда вместе с машиной. M — закрыть	Shaharni bosing — mashina bilan birga o'sha yerga ko'chasiz. M — yopish	Click a city to move there with your car. M — close
+# — задания
+Такси	Taksi	Taxi
+Доставка	Yetkazib berish	Delivery
+Гонка	Poyga	Race
+Взять	Olish	Take
+Задания	Topshiriqlar	Jobs
+Заберите пассажира	Yo'lovchini olib keting	Pick up the passenger
+Пассажир садится	Yo'lovchi o'tirmoqda	The passenger is getting in
+Приехали	Yetib keldik	We're here
+Груз разбился — доставка сорвалась	Yuk sindi — yetkazish barbod bo'ldi	The cargo broke — delivery failed
+Не успели — заказчик отменил доставку	Ulgurmadingiz — buyurtmachi yetkazishni bekor qildi	Too late — the customer cancelled the delivery
+Задание отменено	Topshiriq bekor qilindi	Job cancelled
+Гонка! Проезжайте через жёлтые отметки. Старт через 3	Poyga! Sariq belgilardan o'ting. Start 3 dan keyin	Race! Drive through the yellow markers. Start in 3
+Рядом никого — подойдите к прохожему ближе	Yaqinda hech kim yo'q — yo'lovchiga yaqinroq boring	Nobody nearby — walk closer to a passer-by
+Сначала закончите текущее задание или отмените его	Avval joriy topshiriqni tugating yoki bekor qiling	Finish or cancel your current job first
+Игровые сумы — только в этой игре	O'yin so'mlari — faqat shu o'yinda	Game sums — only inside this game
+Сумы за задания — игровые: живут только в этом браузере и ни во что настоящее не превращаются	Topshiriqlar uchun so'mlar — o'yin puli: faqat shu brauzerda yashaydi va hech qanday haqiqiy narsaga aylanmaydi	Sums for jobs are game money: they live only in this browser and never turn into anything real
+Тише едешь — дальше будешь	Sekin yursang, uzoqqa borasan	Slow and steady wins the race
+Смотри на дорогу	Yo'lga qara	Watch the road
+Эй, осторожнее	Ey, ehtiyot bo'ling	Hey, careful
+Ваалейкум ассалом	Va alaykum assalom	Wa alaykum assalam
+Салам! Как дела	Salom! Ishlar qalay	Salam! How are you
+Хорошего дня	Kuningiz xayrli o'tsin	Have a nice day
+Яхшимисиз	Yaxshimisiz	Yaxshimisiz (How are you)
+Здравствуйте	Assalomu alaykum	Hello
+Здравствуйте, я спешу	Assalomu alaykum, men shoshyapman	Hello, I'm in a hurry
+Добрый день	Xayrli kun	Good afternoon
+Финиш! Ждём остальных	Finish! Qolganlarni kutamiz	Finish! Waiting for the others
+Приготовьтесь	Tayyorlaning	Get ready
+Отсчёт	Sanoq	Countdown
+Марш	Marsh	Go
+Ждём, когда начнут	Boshlashlarini kutamiz	Waiting for the start
+склад	ombor	warehouse
+дыни	qovunlar	melons
+лепёшки	non	flatbread
+посуда — хрупкое	idish-tovoq — mo'rt	dishes — fragile
+ковёр	gilam	carpet
+фрукты	mevalar	fruit
+сюзане — хрупкое	so'zana — mo'rt	suzani — fragile
+хлопок	paxta	cotton
+# — «Страна»: панель
+Узбекистан целиком	Butun O'zbekiston	All of Uzbekistan
+Вся страна в масштабе 1:100: настоящие рельеф, реки, озёра, трассы и города. Здания и машины — в натуральную величину	Butun mamlakat 1:100 masshtabda: haqiqiy relyef, daryolar, ko'llar, yo'llar va shaharlar. Binolar va mashinalar — asl o'lchamda	The whole country at 1:100 scale: real terrain, rivers, lakes, highways and cities. Buildings and cars are life-size
+Сесть / выйти (F)	Chiqish / tushish (F)	Get in / out (F)
+Карта (M)	Xarita (M)	Map (M)
+Задания (J)	Topshiriqlar (J)	Jobs (J)
+Поздороваться (E)	Salomlashish (E)	Say hello (E)
+День	Kunduz	Day
+Ночь	Tun	Night
+Снимок	Surat	Snapshot
+Красивые места	Go'zal joylar	Beautiful places
+Настоящие кварталы	Haqiqiy mavzelar	Real districts
+Контуры и высоты зданий, улицы — из OpenStreetMap (ODbL), в натуральную величину	Binolarning konturlari va balandliklari, ko'chalar — OpenStreetMap'dan (ODbL), asl o'lchamda	Building outlines and heights and streets come from OpenStreetMap (ODbL), at full scale
+Трассы и гонки	Trassalar va poygalar	Tracks and races
+Игроки в стране	Mamlakatdagi o'yinchilar	Players in the country
+Пока никого — позовите друга	Hozircha hech kim yo'q — do'stingizni chaqiring	Nobody yet — invite a friend
+Реплики слышат только те, кто рядом (до 80 м); они нигде не сохраняются	Gaplarni faqat yaqindagilar eshitadi (80 m gacha); ular hech qayerda saqlanmaydi	Only people nearby (up to 80 m) hear what you say; nothing is stored
+E рядом с игроком — поздороваться с ним (он увидит и сможет ответить); рядом с прохожим — с прохожим	O'yinchi yonida E — u bilan salomlashish (u ko'radi va javob bera oladi); yo'lovchi yonida — yo'lovchi bilan	E next to a player says hello to them (they'll see it and can reply); next to a passer-by, to the passer-by
+Сигнал (H)	Signal (H)	Horn (H)
+Позвать друга	Do'stni chaqirish	Invite a friend
+Добавьте друзей в «Сообществе»	«Hamjamiyat» bo'limida do'st qo'shing	Add friends in “Community”
+WASD или стрелки — идти или ехать	WASD yoki strelkalar — yurish yoki haydash	WASD or arrows — walk or drive
+F — машина	F — mashina	F — car
+M — карта	M — xarita	M — map
+J — задания (такси, доставка, гонка)	J — topshiriqlar (taksi, yetkazish, poyga)	J — jobs (taxi, delivery, race)
+E — поздороваться с прохожим	E — yo'lovchi bilan salomlashish	E — greet a passer-by
+мышь — камера, колесо — ближе и дальше	sichqoncha — kamera, g'ildirak — yaqinroq va uzoqroq	mouse — camera, wheel — zoom in and out
+— исторические города с ансамблем на площади	— maydonida ansambli bor tarixiy shaharlar	— historic cities with an ensemble on the square
+Карта: Natural Earth (общественное достояние), рельеф — Terrain Tiles (Mapzen / AWS: SRTM, GMTED и др.). Трассы — из «Формулы UZ», по данным © участники OpenStreetMap (ODbL)	Xarita: Natural Earth (jamoat mulki), relyef — Terrain Tiles (Mapzen / AWS: SRTM, GMTED va boshq.). Trassalar — «Formula UZ»dan, ma'lumotlar © OpenStreetMap ishtirokchilari (ODbL)	Map: Natural Earth (public domain), terrain — Terrain Tiles (Mapzen / AWS: SRTM, GMTED, etc.). Tracks come from “Formula UZ”, data © OpenStreetMap contributors (ODbL)
+Ворота единого мира	Yagona dunyo darvozalari	Gates of the united world
+Домашний город	Uy shahri	Home city
+Сделать домашним	Uy shahri qilish	Make home city
+Вернуться в страну	Mamlakatga qaytish	Back to the country
+На улицу	Ko'chaga	Back outside
+Ассалому алайкум	Assalomu alaykum	Assalomu alaykum
+Поехали	Ketdik	Let's go
+Догоняй	Quvib yet	Catch up
+Давай наперегонки	Kim o'zar o'ynaymizmi	Race you
+Красиво здесь	Bu yer chiroyli	It's beautiful here
+Со всеми игроками	Barcha o'yinchilar bilan	With all players
+Только с друзьями	Faqat do'stlar bilan	Friends only
+Одному (меня не видно)	Yolg'iz (meni ko'rishmaydi)	Alone (I'm invisible)
+С кем играть	Kim bilan o'ynash	Who to play with
+Сказать тем, кто рядом…	Yaqindagilarga aytish…	Say to people nearby…
+Пробежка с GPS — персонаж повторяет ваши шаги	GPS bilan yugurish — personaj qadamlaringizni takrorlaydi	GPS run — your character repeats your steps
+GPS недоступен	GPS mavjud emas	GPS unavailable
+Нет доступа к геопозиции: разрешите его для этого сайта	Geojoylashuvga ruxsat yo'q: bu sayt uchun ruxsat bering	No location access: allow it for this site
+ждём точнее	aniqroq signal kutilmoqda	waiting for better accuracy
+Выберите трассу…	Trassani tanlang…	Choose a track…
+Трасса	Trassa	Track
+Кругов	Aylanalar	Laps
+Поехать	Borish	Drive there
+На время	Vaqtga	Time trial
+Гонка с друзьями	Do'stlar bilan poyga	Race with friends
+Старт	Start	Start
+Выйти из заезда	Poygadan chiqish	Leave the race
+Позвать на гонку	Poygaga chaqirish	Invite to the race
+Гонки сейчас	Hozirgi poygalar	Races now
+ждут старта	startni kutmoqda	waiting to start
+старт!	start!	start!
+едут	haydashmoqda	racing
+закончили	tugatishdi	finished
+сошёл	chiqib ketdi	retired
+Чтобы гоняться вместе, выберите ниже «Со всеми» или «Только с друзьями»	Birga poyga qilish uchun quyida «Barcha o'yinchilar bilan» yoki «Faqat do'stlar bilan»ni tanlang	To race together, pick “With all players” or “Friends only” below
+Участвовать	Qatnashish	Join
+# — красивые места
+Чарвакское водохранилище	Chorvoq suv ombori	Charvak Reservoir
+Чимган	Chimyon	Chimgan
+Кладбище кораблей	Kemalar qabristoni	Ship graveyard
+Муйнак	Mo'ynoq	Muynak
+Юрты у Айдаркуля	Aydarko'l bo'yidagi o'tovlar	Yurts by Lake Aydarkul
+Древние крепости Хорезма	Xorazmning qadimiy qal'alari	Ancient fortresses of Khorezm
+Караван-сарай в Кызылкуме	Qizilqumdagi karvonsaroy	Caravanserai in the Kyzylkum
+Пляж на Тудакуле	To'dako'l sohili	Beach on Lake Tudakul
+Арчовый лес в Заамине	Zomindagi archazor	Juniper forest in Zaamin
+# — города и места
+Узбекистан	O'zbekiston	Uzbekistan
+Ташкент	Toshkent	Tashkent
+Ташкентская область	Toshkent viloyati	Tashkent Region
+Фергана	Farg'ona	Fergana
+Наманган	Namangan	Namangan
+Самарканд	Samarqand	Samarkand
+Андижан	Andijon	Andijan
+Шахрисабз	Shahrisabz	Shahrisabz
+Карши	Qarshi	Karshi
+Коканд	Qo'qon	Kokand
+Бухара	Buxoro	Bukhara
+Каттакурган	Kattaqo'rg'on	Kattakurgan
+Джизак	Jizzax	Jizzakh
+Нукус	Nukus	Nukus
+Денау	Denov	Denau
+Навои	Navoiy	Navoi
+Ангрен	Angren	Angren
+Искандар	Iskandar	Iskandar
+Термез	Termiz	Termez
+Чирчик	Chirchiq	Chirchik
+Ургенч	Urganch	Urgench
+Хива	Xiva	Khiva
+Алмалык	Olmaliq	Almalyk
+Каган	Kogon	Kagan
+Ургут	Urgut	Urgut
+Гулистан	Guliston	Gulistan
+Зарафшан	Zarafshon	Zarafshan
+Ходжейли	Xo'jayli	Khojeyli
+Кунград	Qo'ng'irot	Kungrad
+Чимбай	Chimboy	Chimbay
+Хазрати Имам	Hazrati Imom	Hazrati Imam
+Парк «Афсона»	«Afsona» bog'i	Afsona Park
+Регистан	Registon	Registan
+центр	markaz	centre
+Ак-Сарай	Oqsaroy	Ak-Saray
+Ляби-хауз	Labi hovuz	Lyabi-Hauz
+Урда парк	O'rda bog'i	Urda Park
+Парк им. Амира Темура	Amir Temur bog'i	Amir Temur Park
+Парк им. аль-Хорезми	Al-Xorazmiy bog'i	Al-Khwarizmi Park
+Ичан-Кала	Ichan qal'a	Itchan Kala
+Навруз	Navro'z	Navruz
+Чинор	Chinor	Chinor
+Ипак йули	Ipak yo'li	Ipak Yuli
+Бодомзор	Bodomzor	Bodomzor
+Гулистон	Guliston	Guliston
+Дустлик	Do'stlik	Dustlik
+Олмазор	Olmazor	Olmazor
+Янги хаёт	Yangi hayot	Yangi Hayot
+Бунёдкор	Bunyodkor	Bunyodkor
+Лолазор	Lolazor	Lolazor
+Боғишамол	Bog'ishamol	Bogishamol
+Шодлик	Shodlik	Shodlik
+Анор	Anor	Anor
+Тут	Tut	Tut
+Байналминал	Baynalminal	Baynalminal
+# — «Мой мир»: персонаж
+Повседневная	Kundalik	Casual
+Повседневный	Kundalik	Casual
+Нарядное платье	Bayramona ko'ylak	Party dress
+Деловой костюм	Ish kostyumi	Business suit
+Панк	Pank	Punk
+Путешественница	Sayohatchi	Traveller
+Путешественник	Sayohatchi	Traveller
+Рыцарь	Ritsar	Knight
+Рабочая форма	Ish kiyimi	Work uniform
+Будущее	Kelajak	Future
+Спецформа	Maxsus kiyim	Special uniform
+Ведьма	Jodugar	Witch
+Мой стиль	Mening uslubim	My style
+Худи	Xudi	Hoodie
+Фермер	Fermer	Farmer
+Пляжный	Plyaj uslubi	Beach
+Искатель	Izlovchi	Explorer
+Кожа и волосы — в цветах вашего аватара (вкладка «Аватар»); у «Мой стиль» и «Путешественник» — и одежда	Teri va soch — avataringiz ranglarida («Avatar» yorlig'i); «Mening uslubim» va «Sayohatchi»da — kiyim ham	Skin and hair use your avatar's colours (the “Avatar” tab); for “My style” and “Traveller”, the clothes too
+Худощавое	Ozg'in	Slim
+Обычное	Oddiy	Average
+Спортивное	Sportcha	Athletic
+Полное	To'la	Full-figured
+Кот	Mushuk	Cat
+Сиба	Shiba	Shiba
+Мопс	Mops	Pug
+Хаски	Xaski	Husky
+Лиса	Tulki	Fox
+Без питомца	Uy hayvonisiz	No pet
+Как сейчас: солнце и луна по-настоящему	Hozirgidek: quyosh va oy haqiqiy	As now: real sun and moon
+Строить — дом, мебель, сад и свет на своём участке	Qurish — o'z uchastkangizda uy, mebel, bog' va chiroqlar	Build — a house, furniture, garden and lights on your plot
+Управление: WASD или стрелки — идти, Shift — бег, пробел — прыжок, E — помахать; мышью — повернуть камеру, колесом — ближе и дальше. На телефоне — джойстик и кнопки на экране	Boshqaruv: WASD yoki strelkalar — yurish, Shift — yugurish, probel — sakrash, E — qo'l silkitish; sichqoncha — kamerani burish, g'ildirak — yaqinroq va uzoqroq. Telefonda — ekrandagi joystik va tugmalar	Controls: WASD or arrows — walk, Shift — run, space — jump, E — wave; mouse — turn the camera, wheel — zoom in and out. On a phone — the on-screen joystick and buttons
+Мой мир: управление — WASD или стрелки, Shift — бег, пробел — прыжок, E — помахать	Mening dunyom: boshqaruv — WASD yoki strelkalar, Shift — yugurish, probel — sakrash, E — qo'l silkitish	My world: controls — WASD or arrows, Shift — run, space — jump, E — wave
+Рост	Bo'y	Height
+Здесь будут реплики. Их видят только те, кто сейчас на участке, и они нигде не сохраняются	Bu yerda gaplar chiqadi. Ularni faqat hozir uchastkada bo'lganlar ko'radi va ular hech qayerda saqlanmaydi	Messages will appear here. Only people on the plot right now see them, and nothing is stored
+Здесь будут реплики. Их видят только те, кто сейчас в городе, и они нигде не сохраняются	Bu yerda gaplar chiqadi. Ularni faqat hozir shaharda bo'lganlar ko'radi va ular hech qayerda saqlanmaydi	Messages will appear here. Only people in the city right now see them, and nothing is stored
+Добавьте друзей в «Сообществе» или близких с ником в «	«Hamjamiyat»da do'stlar yoki «	Add friends in “Community” or loved ones with a handle in “
+Близкие»	Yaqinlar»da taxallusli yaqinlarni qo'shing	Loved ones”
+Участок	Uchastka	Plot
+Карта города: нажмите на здание, чтобы перейти к нему	Shahar xaritasi: binoga o'tish uchun uni bosing	City map: click a building to walk to it
+Спасибо! 😋	Rahmat! 😋	Thanks! 😋
+Ваш заказ	Buyurtmangiz	Your order
+# — живой город
+Смешанный	Aralash	Mixed
+Европа и США	Yevropa va AQSh	Europe and the USA
+Казахстан	Qozog'iston	Kazakhstan
+Россия	Rossiya	Russia
+Турция	Turkiya	Turkey
+Под страну подбираются имена жителей, цвета домов, мечеть и храм, вера жителей. У каждой страны — свой город и свои люди онлайн	Mamlakatga qarab aholining ismlari, uylarning ranglari, masjid va ibodatxona, aholining e'tiqodi tanlanadi. Har bir mamlakatning o'z shahri va o'z onlayn odamlari bor	Residents' names, house colours, the mosque and church and residents' faith follow the country. Each country has its own city and its own people online
+Азан и колокола в своё время (громче рядом; свои записи — в «	Azon va qo'ng'iroqlar o'z vaqtida (yaqinda balandroq; o'z yozuvlaringiz — «	Azan and bells at their times (louder nearby; your own recordings are in “
+Звук»)	Ovoz» bo'limida)	Sound”)
+Здесь день — как год: жители взрослеют, рождаются новые	Bu yerda bir kun — bir yil: aholi ulg'ayadi, yangilari tug'iladi	Here a day is like a year: residents grow up and new ones are born
+Персонаж может повторять вашу жизнь: работа и график, зарплата и покупки, отношения, заказы еды. Вы сами вносите данные и решаете, что разрешить; деньги — только виртуальные	Personaj hayotingizni takrorlashi mumkin: ish va jadval, maosh va xaridlar, munosabatlar, ovqat buyurtmalari. Ma'lumotlarni o'zingiz kiritasiz va nimaga ruxsat berishni o'zingiz hal qilasiz; pul — faqat virtual	Your character can mirror your life: work and schedule, salary and purchases, relationships, food orders. You enter the data yourself and decide what to allow; money is virtual only
+Настроить	Sozlash	Set up
+До 3 своих жителей: имя, облик, работа и дом. Они живут по распорядку вместе со всеми, взрослеют, и их видят все в городе	3 tagacha o'z aholingiz: ism, qiyofa, ish va uy. Ular hamma bilan birga kun tartibi bo'yicha yashaydi, ulg'ayadi va ularni shahardagi hamma ko'radi	Up to 3 residents of your own: name, look, job and home. They follow the daily routine with everyone, grow up, and everyone in the city sees them
+Город общий для всех: вы видите других людей онлайн и жителей. Каждый день в пригороде достраивается новый дом	Shahar hamma uchun umumiy: siz onlayn odamlarni va aholini ko'rasiz. Har kuni shahar chetida yangi uy qurib bitkaziladi	The city is shared by everyone: you see other people online and residents. Every day a new house is finished in the suburbs
+Это живой город: жители работают, обедают, ходят за покупками и отдыхают по своему распорядку. Нажмите на жителя — он представится	Bu jonli shahar: aholi o'z tartibi bo'yicha ishlaydi, tushlik qiladi, xarid qiladi va dam oladi. Aholini bosing — u o'zini tanishtiradi	This is a living city: residents work, have lunch, go shopping and rest on their own schedule. Click a resident to meet them
+Мега Маркет	Mega Market	Mega Market
+МЕГА МАРКЕТ	MEGA MARKET	MEGA MARKET
+Кофейня «Утро»	«Tong» qahvaxonasi	“Morning” coffee house
+Кофейня «Дала»	«Dala» qahvaxonasi	“Dala” coffee house
+Чайный дом «Лале»	«Lale» choyxonasi	“Lale” tea house
+Чайхана «Навруз»	«Navro'z» choyxonasi	“Navruz” teahouse
+Бизнес-центр «Сити»	«Siti» biznes markazi	“City” business centre
+Банк «Доверие»	«Ishonch» banki	“Trust” Bank
+Банк «Ишонч»	«Ishonch» banki	“Ishonch” Bank
+Банк «Гювен»	«Güven» banki	“Güven” Bank
+Автосалон «Драйв»	«Drayv» avtosaloni	“Drive” car showroom
+Бутик «Мода»	«Moda» butigi	“Moda” boutique
+Мечеть «Нур»	«Nur» masjidi	“Nur” Mosque
+Мечеть «Нур-Астана»	«Nur-Astana» masjidi	“Nur-Astana” Mosque
+Мечеть «Сулеймание»	«Sulaymoniya» masjidi	“Süleymaniye” Mosque
+Соборная мечеть	Jome masjidi	Cathedral Mosque
+Храм Успения	Uspeniye ibodatxonasi	Church of the Dormition
+Храм Покрова	Pokrov ibodatxonasi	Church of the Intercession
+Свято-Успенский храм	Muqaddas Uspeniye ibodatxonasi	Holy Dormition Church
+Вознесенский собор	Voznesenskiy sobori	Ascension Cathedral
+Центральный парк	Markaziy bog'	Central Park
+Школа №1	1-maktab	School No. 1
+Стройка	Qurilish	Construction site
+Жилой дом	Turar-joy uyi	Apartment house
+Продукты	Oziq-ovqat	Groceries
+Кассы	Kassalar	Checkouts
+Одежда	Kiyim	Clothes
+Для дома	Uy uchun	Home goods
+Выберите дом	Uyni tanlang	Choose a home
+Выберите: женщина или мужчина	Tanlang: ayol yoki erkak	Choose: woman or man
+Имя — от 2 до 20 букв	Ism — 2 dan 20 tagacha harf	Name — 2 to 20 letters
+Неизвестная работа	Noma'lum ish	Unknown job
+Неизвестный образ	Noma'lum qiyofa	Unknown look
+Банкир	Bankir	Banker
+Бариста	Barista	Barista
+Кассир	Kassir	Cashier
+Продавец	Sotuvchi	Shop assistant
+Учитель	O'qituvchi	Teacher
+Строитель	Quruvchi	Builder
+Садовник	Bog'bon	Gardener
+Консультант автосалона	Avtosalon maslahatchisi	Car showroom consultant
+Менеджер в офисе	Ofis menejeri	Office manager
+Стилист в бутике	Butikdagi stilist	Boutique stylist
+пенсионер	nafaqaxo'r	retiree
+пенсионерка	nafaqaxo'r	retiree
+фрилансер	frilanser	freelancer
+школьник	maktab o'quvchisi	schoolboy
+школьница	maktab o'quvchisi	schoolgirl
+малыш	bolakay	toddler
+спит	uxlayapti	sleeping
+на работе	ishda	at work
+дома	uyda	at home
+в школе	maktabda	at school
+за покупками	xarid qilmoqda	shopping
+гуляет в парке	bog'da sayr qilmoqda	walking in the park
+играет в парке	bog'da o'ynayapti	playing in the park
+отдыхает в парке	bog'da dam olmoqda	resting in the park
+обедает в кофейне	qahvaxonada tushlik qilmoqda	having lunch at the café
+на молитве	namozda	at prayer
+строит дом	uy qurmoqda	building a house
+ухаживает за парком	bog'ni parvarish qilmoqda	tending the park
+идёт	ketyapti	walking
+Все спят. Город просыпается около 7 утра	Hamma uxlayapti. Shahar ertalab soat 7 atrofida uyg'onadi	Everyone's asleep. The city wakes up around 7 a.m.
+# — детали стройки
+Дерево	Yog'och	Wood
+Камень	Tosh	Stone
+Кирпич	G'isht	Brick
+Ковролин	Gilam qoplama	Carpet
+Металл	Metall	Metal
+Плитка	Kafel	Tiles
+Стекло	Shisha	Glass
+Штукатурка	Suvoq	Plaster
+Магазин	Do'kon	Shop
+Машины	Mashinalar	Cars
+Мебель	Mebel	Furniture
+Сад	Bog'	Garden
+Свет и декор	Chiroq va bezak	Lights and decor
+Неизвестная деталь	Noma'lum detal	Unknown part
+Нужен список деталей	Detallar ro'yxati kerak	A list of parts is required
+Деталь за пределами участка	Detal uchastkadan tashqarida	Part is outside the plot
+Выберите деталь и нажмите на участок. Тянуть пальцем — повернуть камеру	Detalni tanlang va uchastkani bosing. Barmoq bilan torting — kamerani burish	Choose a part and tap the plot. Drag with a finger to turn the camera
+Выберите деталь — поставьте щелчком; R — повернуть, Esc — выбор, Delete — удалить, Ctrl+Z — отменить. WASD — двигать камеру, мышью — вращать, колесом — ближе	Detalni tanlang — bosib qo'ying; R — burish, Esc — tanlash, Delete — o'chirish, Ctrl+Z — bekor qilish. WASD — kamerani surish, sichqoncha — aylantirish, g'ildirak — yaqinroq	Choose a part and click to place it; R — rotate, Esc — select, Delete — remove, Ctrl+Z — undo. WASD — move the camera, mouse — rotate, wheel — zoom in
+# — 3D-комнаты интересов
+Беговой стадион	Yugurish stadioni	Running stadium
+Добавьте пробежки	Yugurishlarni qo'shing	Add your runs
+Добавьте машину	Mashina qo'shing	Add a car
+в разделе «Бег»	«Yugurish» bo'limida	in the “Running” section
+в разделе «Авто»	«Avto» bo'limida	in the “Cars” section
+Расход: ещё считаем	Sarf: hali hisoblanmoqda	Fuel use: still calculating
+Пробег	Yurgan masofa	Mileage
+Неделя	Hafta	Week
+Месяц	Oy	Month
+Идеи	G'oyalar	Ideas
+МЕЧТАЙ	ORZU QIL	DREAM
+и делай	va qil	and do
+ФИНИШ 🏁	FINISH 🏁	FINISH 🏁
+батл дня	kun battli	battle of the day
+турнир 2×2	2×2 turnir	2×2 tournament
+задачи	vazifalar	tasks
+тесты	testlar	tests
+релиз	reliz	release
+промпт	prompt	prompt
+играть	o'ynash	play
+Не получилось загрузить 3D-мир	3D dunyoni yuklab bo'lmadi	Couldn't load the 3D world
+Не получилось загрузить страну	Mamlakatni yuklab bo'lmadi	Couldn't load the country
+Вы в гостях: можно смотреть и вращать	Siz mehmondasiz: ko'rish va aylantirish mumkin	You're a guest: you can look and rotate
+# — области и трассы
+Ферганская область	Farg'ona viloyati	Fergana Region
+Наманганская область	Namangan viloyati	Namangan Region
+Андижанская область	Andijon viloyati	Andijan Region
+Сырдарьинская область	Sirdaryo viloyati	Syrdarya Region
+Джизакская область	Jizzax viloyati	Jizzakh Region
+Самаркандская область	Samarqand viloyati	Samarkand Region
+Кашкадарьинская область	Qashqadaryo viloyati	Kashkadarya Region
+Сурхандарьинская область	Surxondaryo viloyati	Surkhandarya Region
+Каракалпакстан	Qoraqalpog'iston	Karakalpakstan
+Навоийская область	Navoiy viloyati	Navoi Region
+Хорезмская область	Xorazm viloyati	Khorezm Region
+Бухарская область	Buxoro viloyati	Bukhara Region
+Ташкент-Сити	Tashkent City	Tashkent City
+Автодром «Шёлковый путь»	«Ipak yo'li» avtodromi	“Silk Road” racetrack
+Парк им. Алишера Навои	Alisher Navoiy bog'i	Alisher Navoi Park
+Парк Саманидов	Somoniylar bog'i	Samanids Park
+Парк Ак-Сарай	Oqsaroy bog'i	Ak-Saray Park
+Парк им. Бабура	Bobur bog'i	Babur Park
+Парк им. Мукими	Muqimiy bog'i	Mukimi Park
+Парк «Дустлик»	«Do'stlik» bog'i	“Dustlik” Park
+Парк города Навои	Navoiy shahar bog'i	Navoi City Park
+новый рекорд	yangi rekord	new record
+Груз в багажнике	Yuk bagajda	The cargo is in the boot
+Отсчёт!	Sanoq!	Countdown!
+Персонаж бежит по игре так же, как вы по улице: те же повороты и метры	Personaj o'yinda siz ko'chada yugurgandek yuguradi: o'sha burilishlar va metrlar	Your character runs in the game just as you run on the street: the same turns and metres
+Где вы находитесь, не видит никто — друзьям видно только место в игре; маршрут остаётся на этом устройстве (можно сохранить GPX-файлом), в «Мой бег» уходят только дистанция, время и дата	Qayerdaligingizni hech kim ko'rmaydi — do'stlarga faqat o'yindagi joy ko'rinadi; marshrut shu qurilmada qoladi (GPX fayl sifatida saqlash mumkin), «Mening yugurishim»ga faqat masofa, vaqt va sana tushadi	Nobody sees where you are — friends only see your place in the game; the route stays on this device (you can save it as a GPX file), and only distance, time and date go to “My running”
+Где вы находитесь, не видит никто; маршрут остаётся на этом устройстве (можно сохранить GPX-файлом), в «Мой бег» уходят только дистанция, время и дата	Qayerdaligingizni hech kim ko'rmaydi; marshrut shu qurilmada qoladi (GPX fayl sifatida saqlash mumkin), «Mening yugurishim»ga faqat masofa, vaqt va sana tushadi	Nobody sees where you are; the route stays on this device (you can save it as a GPX file), and only distance, time and date go to “My running”
+Shift — бег	Shift — yugurish	Shift — run
+исторические города с ансамблем на площади	maydonida ansambli bor tarixiy shaharlar	historic cities with an ensemble on the square
+Машина рядом: подойдите и нажмите F	Mashina yaqinda: boring va F ni bosing	The car is nearby: walk up and press F
+M — карта страны	M — mamlakat xaritasi	M — country map
+Сумы — игровые и живут только в этом браузере	So'mlar — o'yin puli va faqat shu brauzerda yashaydi	Sums are game money and live only in this browser
+Всего	Jami	Total
+# — ворота к друзьям
+Дома	Uyda	At home
+Не дома — участок можно посмотреть	Uyda emas — uchastkani ko'rish mumkin	Not at home — you can still look at the plot
+Ворота к друзьям — на улице друзей в домашнем городе	Do'stlar darvozalari — uy shahringizdagi do'stlar ko'chasida	Gates to friends — on the friends' street in your home city
+Пока некуда: добавьте друзей в «Сообществе» или близких с ником в «Близкие» — у них появятся ворота	Hozircha hech qayerga: «Hamjamiyat»da do'stlar yoki «Yaqinlar»da taxallusli yaqinlarni qo'shing — ularning darvozalari paydo bo'ladi	Nowhere yet: add friends in “Community” or loved ones with a handle in “Loved ones” — their gates will appear

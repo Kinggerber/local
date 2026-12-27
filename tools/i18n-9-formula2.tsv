@@ -1,0 +1,133 @@
+# «Формула UZ», свежая версия: магазин, регламенты, ливрея, руль и педали, телеметрия, новые мировые трассы
+Переменная	O'zgaruvchan	Variable
+Средняя	O'rtacha	Medium
+Низкая	Past	Low
+Ливрея	Livreya	Livery
+Руль и педали	Rul va pedallar	Wheel and pedals
+Телеметрия	Telemetriya	Telemetry
+Магазин	Do'kon	Shop
+Болид в выбранной ливрее; перетаскивайте, чтобы повернуть	Tanlangan livreyadagi bolid; aylantirish uchun torting	The car in the chosen livery; drag to rotate
+Разделы магазина	Do'kon bo'limlari	Shop sections
+Повтор (V)	Takror (V)	Replay (V)
+Повтор	Takror	Replay
+Влево	Chapga	Left
+Вправо	O'ngga	Right
+Способ руления	Boshqarish usuli	Steering method
+Камера	Kamera	Camera
+Тормоз	Tormoz	Brake
+Газ	Gaz	Throttle
+кредиты за финиш гонки (до 2500 за победу, больше за длинную гонку)	poyga marrasi uchun kreditlar (g'alaba uchun 2500 gacha, uzun poygada ko'proq)	credits for finishing a race (up to 2500 for a win, more for a longer race)
+60 за каждый чистый круг в свободной езде.	erkin haydashda har bir toza aylana uchun 60.	60 for each clean lap in free drive.
+Болиды	Bolidlar	Cars
+Комплектующие	Butlovchi qismlar	Components
+Рули	Rullar	Steering wheels
+Экипировка	Ekipirovka	Gear
+Шлемы	Dubulg'alar	Helmets
+Улучшения экипировки	Ekipirovkani yaxshilash	Gear upgrades
+Регламент выбирается для всей стартовой решётки: соперники выйдут на машинах того же поколения. После выбора трасса перезагрузится.	Reglament butun start panjarasi uchun tanlanadi: raqiblar o'sha avloddagi mashinalarda chiqadi. Tanlangandan keyin trassa qayta yuklanadi.	The regulations apply to the whole grid: rivals will race cars of the same generation. The track reloads after you choose.
+Граунд-эффект	Graund-effekt	Ground effect
+Туннели Вентури под днищем, 18-дюймовые колёса с колпаками, «ложка» заднего антикрыла. 1,6-литровый V6 турбо-гибрид, 798 кг с пилотом, ширина 2 м.	Tag'idagi Venturi tunnellari, qalpoqli 18 dyuymli g'ildiraklar, orqa antiqanotning «qoshig'i». 1,6 litrli V6 turbo-gibrid, uchuvchi bilan 798 kg, kengligi 2 m.	Venturi tunnels under the floor, 18-inch wheels with covers, a "spoon" rear wing. 1.6-litre V6 turbo hybrid, 798 kg with the driver, 2 m wide.
+Выбрано	Tanlangan	Selected
+Выбрать	Tanlash	Choose
+Купить	Sotib olish	Buy
+Куплено	Sotib olingan	Bought
+Активная аэродинамика	Faol aerodinamika	Active aerodynamics
+Короче и уже (база 3,4 м, ширина 1,9 м), легче на 30 кг. Подвижные элементы обоих крыльев: на прямых машина сама убирает их, снижая сопротивление. Мотор наполовину электрический, вместо DRS — режим обгона с дополнительной энергией.	Qisqaroq va torroq (baza 3,4 m, kengligi 1,9 m), 30 kg yengilroq. Ikkala qanotning harakatlanuvchi qismlari: to'g'ri yo'lda mashina ularni o'zi yig'ib, qarshilikni kamaytiradi. Motor yarmi elektr, DRS o'rniga qo'shimcha energiyali quvib o'tish rejimi.	Shorter and narrower (3.4 m wheelbase, 1.9 m wide), 30 kg lighter. Movable elements on both wings: on straights the car retracts them itself to cut drag. The engine is half electric; instead of DRS there is an overtake mode with extra energy.
+Широкие машины	Keng mashinalar	Wide cars
+Самые быстрые болиды в истории: широкие 13-дюймовые шины, огромные дефлекторы по бокам и низкое широкое заднее крыло. С 2018 года — защитная дуга halo.	Tarixdagi eng tez bolidlar: keng 13 dyuymli shinalar, yon tomonlarda katta deflektorlar va past keng orqa qanot. 2018 yildan — himoya yoyi halo.	The fastest cars in history: wide 13-inch tyres, huge bargeboards on the sides and a low, wide rear wing. Since 2018 — the halo safety arc.
+Первые гибриды	Birinchi gibridlar	The first hybrids
+Первые 1,6-литровые V6 турбо с рекуперацией: тихий звук и огромный крутящий момент. Узкие машины (1,8 м), низкий нос «пальцем», высокое узкое заднее крыло.	Rekuperatsiyali birinchi 1,6 litrli V6 turbo: past ovoz va ulkan aylantiruvchi moment. Tor mashinalar (1,8 m), past «barmoq» burun, baland tor orqa qanot.	The first 1.6-litre V6 turbos with energy recovery: a quiet sound and huge torque. Narrow cars (1.8 m), a low "finger" nose, a tall narrow rear wing.
+Атмосферные V8	Atmosfera V8	Naturally aspirated V8s
+2,4-литровый V8 до 18 000 об/мин, лёгкие машины с высоким «ступенчатым» носом, широким передним и узким задним крылом. DRS появилась в 2011 году.	18 000 ayl/min gacha 2,4 litrli V8, baland «zinapoya» burunli, keng old va tor orqa qanotli yengil mashinalar. DRS 2011 yilda paydo bo'lgan.	A 2.4-litre V8 up to 18,000 rpm, light cars with a high "stepped" nose, a wide front wing and a narrow rear wing. DRS appeared in 2011.
+Эпоха V10	V10 davri	The V10 era
+3-литровый V10 мощностью около 900 л.с. и 19 000 об/мин, 605 кг. Шины с продольными канавками дают меньше сцепления, зато на быстрых трассах эти машины до сих пор держат рекорды. Ни DRS, ни halo.	Taxminan 900 o.k. quvvatli va 19 000 ayl/min li 3 litrli V10, 605 kg. Bo'ylama ariqchali shinalar kamroq tutadi, ammo tez trassalarda bu mashinalar hanuzgacha rekordlarni ushlab turadi. Na DRS, na halo.	A 3-litre V10 with about 900 hp and 19,000 rpm, 605 kg. Grooved tyres give less grip, yet on fast tracks these cars still hold the records. No DRS, no halo.
+без DRS	DRS siz	no DRS
+Ливрея меняется на вашем болиде сразу; у соперников — ливреи их команд.	Livreya bolidingizda darhol o'zgaradi; raqiblarda — o'z jamoalari livreyalari.	The livery changes on your car at once; rivals keep their teams' liveries.
+Своя ливрея вместо командной	Jamoa livreyasi o'rniga o'zingizniki	Your own livery instead of the team's
+Рисунок	Naqsh	Pattern
+Стрела	O'q	Arrow
+Гирих	Girih	Girih
+Сокол	Lochin	Falcon
+Волна	To'lqin	Wave
+Две половины	Ikki yarim	Two halves
+Полоса по центру	Markazdagi chiziq	Centre stripe
+Однотонная	Bir rangli	Plain
+Цвета	Ranglar	Colours
+Основной	Asosiy	Main
+Второй	Ikkinchi	Second
+Акцент	Urg'u	Accent
+Номер	Raqam	Number
+Камера на воздухозаборнике жёлтая у первой машины команды и чёрная у второй — как по регламенту, чтобы зрители различали напарников.	Havo olgichdagi kamera jamoaning birinchi mashinasida sariq, ikkinchisida qora — reglamentdagidek, tomoshabinlar sheriklarni ajrata olishi uchun.	The airbox camera is yellow on the team's first car and black on the second — as the regulations say, so viewers can tell teammates apart.
+Командная ливрея	Jamoa livreyasi	Team livery
+Подключите руль или геймпад по USB и нажмите на нём любую кнопку — браузер покажет устройство только после этого. Подходят рули Logitech, Thrustmaster, Fanatec, Moza и др., педали — на отдельных осях или на одной общей.	Rul yoki geympadni USB orqali ulang va undagi istalgan tugmani bosing — brauzer qurilmani faqat shundan keyin ko'rsatadi. Logitech, Thrustmaster, Fanatec, Moza va boshqa rullar mos keladi, pedallar — alohida o'qlarda yoki bitta umumiy o'qda.	Connect a wheel or gamepad over USB and press any button on it — the browser shows the device only after that. Logitech, Thrustmaster, Fanatec, Moza and other wheels work; pedals on separate axes or on one shared axis.
+Калибровать руль	Rulni kalibrlash	Calibrate wheel
+Педаль газа	Gaz pedali	Throttle pedal
+Педаль тормоза	Tormoz pedali	Brake pedal
+Угол поворота руля (устройства)	Rulning burilish burchagi (qurilma)	Wheel rotation (device)
+Как в драйвере руля: 900° у большинства, 1080° у части моделей.	Rul drayveridagidek: ko'pchilikda 900°, ba'zi modellarda 1080°.	As in the wheel driver: 900° for most, 1080° for some models.
+Полный поворот колёс болида	Bolid g'ildiraklarining to'liq burilishi	Full steering lock of the car
+Какой угол руля даёт максимальный поворот колёс. У формульных машин руль поворачивают немного — меньше значение, острее реакция.	Rulning qaysi burchagi g'ildiraklarni maksimal buradi. Formula mashinalarida rul kam buriladi — qiymat kichikroq bo'lsa, javob keskinroq.	Which wheel angle gives full steering lock. Formula cars need little wheel turn — a smaller value means a sharper response.
+Мёртвая зона руля	Rulning o'lik zonasi	Wheel dead zone
+Нелинейность руля	Rulning nochiziqliligi	Wheel non-linearity
+1 — линейно; больше — мягче в центре.	1 — chiziqli; kattaroq — markazda yumshoqroq.	1 — linear; higher — softer around centre.
+Мёртвая зона педалей	Pedallarning o'lik zonasi	Pedal dead zone
+Инвертировать руль	Rulni teskari qilish	Invert wheel
+Вибрация на поребриках, при пробуксовке и ударах (если устройство умеет)	Bordyurlarda, sirpanishda va zarbalarda tebranish (qurilma qo'llasa)	Vibration on kerbs, wheelspin and impacts (if the device supports it)
+Кнопки на руле	Ruldagi tugmalar	Wheel buttons
+Нажмите действие, затем кнопку на руле или геймпаде.	Amalni, so'ng rul yoki geympaddagi tugmani bosing.	Pick an action, then press a button on the wheel or gamepad.
+Камера: —	Kamera: —	Camera: —
+На трассу: —	Trassaga: —	Back to track: —
+Телеметрия: —	Telemetriya: —	Telemetry: —
+Оси и кнопки устройства	Qurilma o'qlari va tugmalari	Device axes and buttons
+Сбросить настройки	Sozlamalarni tiklash	Reset settings
+Здесь — круги этой сессии (до 10), ваш лучший круг на трассе (хранится в этом браузере) и расчётный оптимум модели. Наведите на график или нажмите на поворот.	Bu yerda — shu seansdagi aylanalar (10 tagacha), trassadagi eng yaxshi aylanangiz (shu brauzerda saqlanadi) va modelning hisoblangan optimumi. Grafikka olib boring yoki burilishni bosing.	Here are this session's laps (up to 10), your best lap on the track (kept in this browser) and the model's calculated optimum. Hover over the chart or click a corner.
+Сравнить с	Solishtirish	Compare with
+Время круга	Aylana vaqti	Lap time
+Сектор 1	1-sektor	Sector 1
+Сектор 2	2-sektor	Sector 2
+Сектор 3	3-sektor	Sector 3
+Макс. скорость	Maks. tezlik	Top speed
+Повороты	Burilishlar	Corners
+Поворот	Burilish	Corner
+Поворот 1	1-burilish	Corner 1
+Поворот 2	2-burilish	Corner 2
+Поворот 3	3-burilish	Corner 3
+Поворот 4	4-burilish	Corner 4
+V мин, км/ч	V min, km/soat	V min, km/h
+V мин, km/h	V min, km/soat	V min, km/h
+Время, с	Vaqt, s	Time, s
+Time, с	Vaqt, s	Time, s
+Положение на круге	Aylanadagi o'rni	Position on the lap
+Копировать CSV	CSV ni nusxalash	Copy CSV
+Скачать CSV	CSV ni yuklab olish	Download CSV
+в тоннеле × 3	tunnelda × 3	in the tunnel × 3
+сухо	quruq	dry
+Впереди / сзади	Oldinda / orqada	Ahead / behind
+Видеокарта не успевает: отключены тени	Videokarta ulgurmayapti: soyalar o'chirildi	The graphics card can't keep up: shadows are off
+Расчётный оптимум модели	Modelning hisoblangan optimumi	Model's calculated optimum
+— ничего —	— hech narsa —	— nothing —
+Зандворт	Zandvort	Zandvoort
+Барселона-Каталунья	Barselona-Kataluniya	Barcelona-Catalunya
+Имола	Imola	Imola
+Трасса Америк	Amerikalar trassasi	Circuit of the Americas
+Эрманос Родригес	Ermanos Rodriges	Hermanos Rodríguez
+Жиль Вильнёв	Jil Vilnyov	Gilles Villeneuve
+Сузука	Suzuka	Suzuka
+Баку	Boku	Baku
+Марина-Бей	Marina-Bey	Marina Bay
+Джидда	Jidda	Jeddah
+Лас-Вегас	Las-Vegas	Las Vegas
+Майами	Mayami	Miami
+Шанхай	Shanxay	Shanghai
+Мельбурн	Melburn	Melbourne
+Нидерланды	Niderlandiya	Netherlands
+Испания	Ispaniya	Spain
+США	AQSH	USA
+Мексика	Meksika	Mexico
+Канада	Kanada	Canada
+Япония	Yaponiya	Japan
+Азербайджан	Ozarbayjon	Azerbaijan
+Сингапур	Singapur	Singapore
+Саудовская Аравия	Saudiya Arabistoni	Saudi Arabia
+Китай	Xitoy	China
+Австралия	Avstraliya	Australia

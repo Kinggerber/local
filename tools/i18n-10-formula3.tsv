@@ -1,0 +1,129 @@
+# «Формула UZ», версия с квалификацией: квалификация, радио инженера, машина безопасности, повреждения, ТВ-трансляция, таблица сезона
+Квалификация	Saralash	Qualifying
+КВАЛИФИКАЦИЯ	SARALASH	QUALIFYING
+Итоги квалификации	Saralash natijalari	Qualifying results
+Завершить	Yakunlash	Finish
+Ещё раз	Yana bir bor	Again
+Гонка · 3 круга	Poyga · 3 aylana	Race · 3 laps
+Гонка · 5 кругов	Poyga · 5 aylana	Race · 5 laps
+Гонка этапа	Bosqich poygasi	Round race
+квалификация перед гонкой	poygadan oldin saralash	qualifying before the race
+выезд на быстрый круг	tez aylanaga chiqish	out-lap to a flying lap
+круг аннулируется	aylana bekor qilinadi	lap will be deleted
+клетчатый флаг	shashkali bayroq	chequered flag
+ФЛАГ	BAYROQ	FLAG
+вы на поуле!	siz poulda!	you're on pole!
+без времени	vaqtsiz	no time
+поул	poul	pole
+Пределы трассы — круг будет аннулирован	Trassa chegaralari — aylana bekor qilinadi	Track limits — the lap will be deleted
+Круг аннулирован: пределы трассы	Aylana bekor qilindi: trassa chegaralari	Lap deleted: track limits
+Клетчатый флаг — завершите круг	Shashkali bayroq — aylanani yakunlang	Chequered flag — finish your lap
+Без времени — стартуешь последним.	Vaqt yo'q — oxirgi bo'lib start olasan.	No time — you start last.
+Поул-позиция! Великолепный круг!	Poul-pozitsiya! Ajoyib aylana!	Pole position! Superb lap!
+Осталась минута. Последняя попытка — заходи на быстрый круг.	Bir daqiqa qoldi. Oxirgi urinish — tez aylanaga chiq.	One minute left. Last attempt — go for a flying lap.
+Клетчатый флаг! Этот круг — последний.	Shashkali bayroq! Bu aylana — oxirgisi.	Chequered flag! This is the last lap.
+Круг аннулирован — выезд за пределы трассы.	Aylana bekor qilindi — trassa chegarasidan chiqish.	Lap deleted — you went beyond track limits.
+РАДИО	RADIO	RADIO
+Инженер	Muhandis	Engineer
+Голос: вкл	Ovoz: yoq.	Voice: on
+Голос: выкл	Ovoz: o'ch.	Voice: off
+ИНТЕРВАЛ	ORALIQ	INTERVAL
+ТВ	TV	TV
+ТВ-трансляция (B)	TV-translyatsiya (B)	TV broadcast (B)
+ТВ-трансляция выключена	TV-translyatsiya o'chirildi	TV broadcast off
+ТВ-трансляция: автопилот, камеры выбирает режиссёр. B — выход	TV-translyatsiya: avtopilot, kameralarni rejissyor tanlaydi. B — chiqish	TV broadcast: autopilot, the director picks the cameras. B — exit
+БОРТОВАЯ	BORT KAMERASI	ONBOARD
+ВЕРТОЛЁТ	VERTOLYOT	HELICOPTER
+КАМЕРА СЗАДИ	ORQA KAMERA	REAR CAMERA
+ЧЕМПИОНАТ	CHEMPIONAT	CHAMPIONSHIP
+ВЫ	SIZ	YOU
+ПИТ	PIT	PIT
+Повреждения	Shikastlar	Damage
+повреждения	shikastlar	damage
+ПОВРЕЖДЕНИЕ	SHIKAST	DAMAGE
+переднее крыло	old qanot	front wing
+заднее крыло	orqa qanot	rear wing
+повреждено переднее крыло	old qanot shikastlangan	front wing damaged
+повреждено заднее крыло	orqa qanot shikastlangan	rear wing damaged
+без переднего крыла	old qanotsiz	no front wing
+повреждено	shikastlangan	damaged
+удар о стену	devorga urilish	wall hit
+наезд на поребрик	bordyurga chiqish	kerb strike
+контакт с вами	siz bilan kontakt	contact with you
+Стратегия · T	Strategiya · T	Strategy · T
+Стратегия	Strategiya	Strategy
+Если в боксы	Agar boksga kirsa	If you pit now
+дождь	yomg'ir	rain
+В дождь все едут на промежуточных шинах — выбор состава недоступен	Yomg'irda hamma oraliq shinalarda yuradi — tarkib tanlab bo'lmaydi	In the rain everyone runs intermediates — compound choice is unavailable
+Шины на старт	Start shinalari	Starting tyres
+Шины на пит-стопе	Pit-stopdagi shinalar	Pit-stop tyres
+в гонке клавиша T меняет шины следующего стопа	poygada T tugmasi keyingi stop shinalarini almashtiradi	in the race the T key changes the tyres for the next stop
+Без стопов	Stopsiz	No stops
+· без остановок	· to'xtashsiz	· no stops
+стопов по плану нет ·	rejada stop yo'q ·	no planned stops ·
+· обяз. стоп	· majb. stop	· mand. stop
+SAFETY CAR	SAFETY CAR	SAFETY CAR
+МАШИНА БЕЗОПАСНОСТИ	XAVFSIZLIK MASHINASI	SAFETY CAR
+ВИРТУАЛЬНАЯ МАШИНА БЕЗОПАСНОСТИ	VIRTUAL XAVFSIZLIK MASHINASI	VIRTUAL SAFETY CAR
+Виртуальная машина безопасности	Virtual xavfsizlik mashinasi	Virtual safety car
+Машина безопасности на трассе	Xavfsizlik mashinasi trassada	Safety car on track
+обгоны запрещены · DRS выключен	quvib o'tish taqiqlangan · DRS o'chirilgan	no overtaking · DRS off
+ЗЕЛЁНЫЙ ФЛАГ	YASHIL BAYROQ	GREEN FLAG
+Зелёный флаг!	Yashil bayroq!	Green flag!
+Зелёный флаг — рестарт!	Yashil bayroq — restart!	Green flag — restart!
+Зелёный флаг! Гони!	Yashil bayroq! Gaz ber!	Green flag! Go!
+РЕСТАРТ	RESTART	RESTART
+рестарт на линии старта	start chizig'ida restart	restart on the start line
+гонка продолжается	poyga davom etmoqda	the race continues
+инцидент на трассе	trassada hodisa	incident on track
+VSC завершена	VSC tugadi	VSC ended
+VSC заканчивается	VSC tugamoqda	VSC ending
+VSC заканчивается — готовься!	VSC tugamoqda — tayyorlan!	VSC ending — get ready!
+SC заезжает	SC boksga kiradi	SC in this lap
+Виртуальная машина безопасности. Держи скорость ниже лимита на табло.	Virtual xavfsizlik mashinasi. Tezlikni tablodagi chegaradan past tut.	Virtual safety car. Keep below the limit on the display.
+Машина безопасности! Сбрось темп, обгоны запрещены, DRS выключен.	Xavfsizlik mashinasi! Sur'atni pasaytir, quvib o'tish taqiqlangan, DRS o'chirilgan.	Safety car! Slow down, no overtaking, DRS off.
+Машина безопасности заезжает в этом круге. Готовься к рестарту.	Xavfsizlik mashinasi shu aylanada boksga kiradi. Restartga tayyorlan.	Safety car in this lap. Get ready for the restart.
+Обгон под жёлтыми — верните позицию!	Sariq bayroq ostida quvib o'tish — pozitsiyani qaytaring!	Overtake under yellow — give the place back!
+Бокс под машиной безопасности — стоп обойдётся почти вдвое дешевле. Жми P!	Xavfsizlik mashinasi ostida boks — stop deyarli ikki baravar arzon. P ni bos!	Box under the safety car — the stop costs almost half. Press P!
+Шанс на оверкат — держи темп!	Overkat imkoniyati — sur'atni ushla!	Overcut chance — keep the pace!
+Штраф +10 с: нет обязательного пит-стопа с двумя составами	Jarima +10 s: ikki tarkibli majburiy pit-stop yo'q	Penalty +10 s: no mandatory pit stop with two compounds
+Штраф +5 с: обгон машины безопасности	Jarima +5 s: xavfsizlik mashinasini quvib o'tish	Penalty +5 s: passing the safety car
+Штраф +5 с: обгон под машиной безопасности	Jarima +5 s: xavfsizlik mashinasi ostida quvib o'tish	Penalty +5 s: overtaking under the safety car
+Штраф +5 с: превышение под VSC	Jarima +5 s: VSC ostida tezlikni oshirish	Penalty +5 s: speeding under VSC
+Штраф пять секунд — держи скорость под VSC!	Besh soniya jarima — VSC ostida tezlikni ushla!	Five-second penalty — hold the speed under VSC!
+превышение	oshirish	speeding
+лимит	chegara	limit
+Узбекистан · 14 этапов	O'zbekiston · 14 bosqich	Uzbekistan · 14 rounds
+Мировой тур · 22 этапа	Jahon turi · 22 bosqich	World tour · 22 rounds
+Результаты по этапам	Bosqichlar bo'yicha natijalar	Results by round
+Результаты появятся после первого этапа.	Natijalar birinchi bosqichdan keyin chiqadi.	Results will appear after the first round.
+Очки	Ochkolar	Points
+очк.	ochk.	pts
+● быстрейший круг (+1 очко) · П — поул	● eng tez aylana (+1 ochko) · P — poul	● fastest lap (+1 point) · P — pole
+Очки за места 1–8: 25-18-15-12-10-8-6-4, +1 за быстрейший круг. На коротких трассах этап длиннее и с обязательной сменой шин.	1–8-o'rinlar uchun ochkolar: 25-18-15-12-10-8-6-4, eng tez aylana uchun +1. Qisqa trassalarda bosqich uzunroq va shinani majburiy almashtirish bilan.	Points for places 1–8: 25-18-15-12-10-8-6-4, +1 for the fastest lap. On short tracks a round is longer and has a mandatory tyre change.
+первый этап сезона	mavsumning birinchi bosqichi	first round of the season
+в чемпионате	chempionatda	in the championship
+Вы — чемпион Формулы UZ!	Siz — Formula UZ chempionisiz!	You are the Formula UZ champion!
+Трасса	Trassa	Track
+лёгкие	yengil	easy
+реалистичные	realistik	realistic
+включена	yoqilgan	on
+выключена	o'chirilgan	off
+Воздух	Havo	Air
+лучший	eng yaxshi	best
+осталось	qoldi	left
+до лидера	liderdan	to the leader
+· лидер	· lider	· leader
+и лидер!	va lider!	and leader!
+· впереди	· oldinda	· ahead
+кругов — ждите огни	aylana — chiroqlarni kuting	laps — wait for the lights
+Машина цела? Данные в норме, продолжай.	Mashina butunmi? Ma'lumotlar me'yorda, davom et.	Is the car OK? Data looks fine, carry on.
+Гонка этапа →	Bosqich poygasi →	Round race →
+КРУГ	AYLANA	LAP
+РАХИМОВ	RAHIMOV	RAKHIMOV
+КОРФ	KORF	KORF
+НАЗАРОВ	NAZAROV	NAZAROV
+БЕЛЛИ	BELLI	BELLI
+АЛИЕВА	ALIYEVA	ALIEVA
+ФОГЕЛЬ	FOGEL	VOGEL
+ЮСУПОВА	YUSUPOVA	YUSUPOVA

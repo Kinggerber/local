@@ -1,0 +1,168 @@
+# «Формула UZ», версия 1798258796-bcdf: дуэль и турнир с друзьями, молодёжная академия, тренировочная база
+Дуэль с другом	Do'st bilan duel	Duel with a friend
+Дуэль ·	Duel ·	Duel ·
+Дуэль:	Duel:	Duel:
+Ваши дуэли	Duellaringiz	Your duels
+Ваше имя в дуэли	Dueldagi ismingiz	Your name in the duel
+Дуэлей пока нет. Чтобы бросить вызов, проедьте заезд на 1, 3 или 5 кругов и нажмите в итогах «Вызвать друга».	Hozircha duel yo'q. Chaqiriq tashlash uchun 1, 3 yoki 5 aylanali zaezd o'ting va natijalarda «Do'stni chaqirish»ni bosing.	No duels yet. To challenge someone, drive a 1, 3 or 5 lap run and press «Challenge a friend» in the results.
+Побеждает лучший чистый круг. У обоих одинаковое число попыток, соперник едет призраком. На дуэль даётся один заезд: он засчитан, как только потрачена первая попытка.	Eng yaxshi toza aylana g'olib. Ikkalasida urinishlar soni teng, raqib arvoh bo'lib haydaydi. Duelga bitta zaezd beriladi: birinchi urinish sarflanishi bilan u hisoblanadi.	The best clean lap wins. Both get the same number of attempts; the rival drives as a ghost. A duel gets one run: it counts as soon as the first attempt is used.
+Дуэль удалена.	Duel o'chirildi.	Duel deleted.
+Браузер не дал сохранить дуэль.	Brauzer duelni saqlamadi.	The browser wouldn't save the duel.
+Код дуэли не подходит: скопируйте его целиком.	Duel kodi mos emas: uni to'liq nusxalang.	The duel code doesn't fit: copy it whole.
+Вызов:	Chaqiriq:	Challenge:
+Вызов или ответ	Chaqiriq yoki javob	Challenge or reply
+Вызов готов. Проверьте имя, скопируйте код и отправьте другу.	Chaqiriq tayyor. Ismni tekshiring, kodni nusxalang va do'stingizga yuboring.	Challenge ready. Check the name, copy the code and send it to a friend.
+Вызов готов, но браузер не дал его сохранить. Скопируйте код сейчас.	Chaqiriq tayyor, lekin brauzer uni saqlamadi. Kodni hozir nusxalang.	Challenge ready, but the browser wouldn't save it. Copy the code now.
+Вызов добавлен:	Chaqiriq qo'shildi:	Challenge added:
+Вызов скопирован. Отправьте его другу, а полученный ответ вставьте сюда.	Chaqiriq nusxalandi. Uni do'stingizga yuboring, olingan javobni bu yerga qo'ying.	Challenge copied. Send it to a friend and paste the reply you get here.
+Скопировать вызов	Chaqiriqni nusxalash	Copy the challenge
+Скопировать ответ	Javobni nusxalash	Copy the reply
+Ответ скопирован. Отправьте его другу, чтобы итог увидели оба.	Javob nusxalandi. Natijani ikkalangiz ko'rishingiz uchun uni do'stingizga yuboring.	Reply copied. Send it to your friend so you both see the result.
+Скопируйте ответ и отправьте другу, чтобы итог увидели оба.	Javobni nusxalang va natijani ikkalangiz ko'rishingiz uchun do'stingizga yuboring.	Copy the reply and send it to your friend so you both see the result.
+Ответ не совпадает с вызовом.	Javob chaqiriqqa mos kelmaydi.	The reply doesn't match the challenge.
+Это ваш вызов. Отправьте код другу, а сюда вставьте ответ.	Bu sizning chaqirig'ingiz. Kodni do'stingizga yuboring, bu yerga javobni qo'ying.	This is your challenge. Send the code to a friend and paste the reply here.
+Это ваш ответ. Отправьте его другу.	Bu sizning javobingiz. Uni do'stingizga yuboring.	This is your reply. Send it to your friend.
+Это ответ на вызов, которого нет в этом браузере.	Bu brauzerda yo'q chaqiriqqa javob.	This is a reply to a challenge that isn't in this browser.
+Этот вызов уже в списке.	Bu chaqiriq allaqachon ro'yxatda.	This challenge is already in the list.
+Этот ответ уже получен.	Bu javob allaqachon olingan.	This reply has already been received.
+Это код дуэли. Добавьте его в окне «Дуэль с другом».	Bu duel kodi. Uni «Do'st bilan duel» oynasida qo'shing.	This is a duel code. Add it in the Duel with a friend window.
+Это код призрака. Добавьте его в окне «Призрак».	Bu arvoh kodi. Uni «Arvoh» oynasida qo'shing.	This is a ghost code. Add it in the Ghost window.
+Это код турнира. Добавьте его в окне «Турнир дуэлей».	Bu turnir kodi. Uni «Duellar turniri» oynasida qo'shing.	This is a tournament code. Add it in the Duel tournament window.
+Браузер не дал скопировать. Код в поле выше: скопируйте его сами.	Brauzer nusxalashga ruxsat bermadi. Kod yuqoridagi maydonda: o'zingiz nusxalang.	The browser wouldn't copy. The code is in the field above: copy it yourself.
+. Скопируйте их целиком.	. Ularni to'liq nusxalang.	. Copy them whole.
+. Ждём ответа.	. Javob kutilmoqda.	. Waiting for a reply.
+Открыть трассу	Trassani ochish	Open the track
+Открыть трассу:	Trassani ochish:	Open the track:
+Трасса открыта. Нажмите «На старт».	Trassa ochildi. «Startga»ni bosing.	Track open. Press «To the start».
+Трасса открыта. Нажмите «Принять», чтобы начать дуэль.	Trassa ochildi. Duelni boshlash uchun «Qabul qilish»ni bosing.	Track open. Press «Accept» to start the duel.
+На старт	Startga	To the start
+На старт:	Startga:	To the start:
+Победа	G'alaba	Win
+Поражение	Mag'lubiyat	Loss
+Ничья	Durang	Draw
+, победа	, g'alaba	, win
+, ничьи:	, duranglar:	, draws:
+, поражения:	, mag'lubiyatlar:	, losses:
+Победы:	G'alabalar:	Wins:
+Победитель:	G'olib:	Winner:
+Преимущество	Ustunlik	Advantage
+Сравнение по секторам	Sektorlar bo'yicha taqqoslash	Sector comparison
+Ваш круг	Aylanangiz	Your lap
+Лучший круг:	Eng yaxshi aylana:	Best lap:
+Вы ещё не ехали.	Siz hali haydamadingiz.	You haven't driven yet.
+Ни один ваш круг не попал в зачёт.	Aylanalaringizdan hech biri hisobga kirmadi.	None of your laps counted.
+без круга в зачёт	hisobdagi aylanasiz	no counted lap
+* с помощью руля или торможения	* rul yoki tormoz yordamida	* with steering or braking assist
+Погода, трасса	Ob-havo, trassa	Weather, track
+Сухо	Quruq	Dry
+сухая трасса	quruq trassa	dry track
+мокрая трасса	ho'l trassa	wet track
+· дождь	· yomg'ir	· rain
+Погода сменилась: заезд остановлен	Ob-havo o'zgardi: zaezd to'xtatildi	The weather changed: the run stopped
+, вы	, siz	, you
+: вы	: siz	: you
+, место	, o'rin	, place
+Турнир	Turnir	Tournament
+Турнир ·	Turnir ·	Tournament ·
+Турнир дуэлей	Duellar turniri	Duel tournament
+Новый турнир	Yangi turnir	New tournament
+Создать турнир	Turnir yaratish	Create a tournament
+Название турнира	Turnir nomi	Tournament name
+Например, Кубок двора	Masalan, Hovli kubogi	For example, Courtyard Cup
+Ваше имя в турнире	Turnirdagi ismingiz	Your name in the tournament
+Кругов на каждой трассе	Har trassadagi aylanalar	Laps on each track
+Трассы	Trassalar	Tracks
+Трасс	Trassalar	Tracks
+Добавить трассу	Trassa qo'shish	Add a track
+До восьми участников и до пяти трасс, в любом порядке. На каждой трассе у вас один заезд, и он сравнивается с заездом каждого соперника: победа 3 очка, ничья 1. Приглашение и результаты отправляйте в общий чат, а чужие вставляйте сюда.	Sakkiztagacha ishtirokchi va beshtagacha trassa, istalgan tartibda. Har trassada bitta zaezdingiz bor, u har bir raqib zaezdi bilan solishtiriladi: g'alaba 3 ochko, durang 1. Taklif va natijalarni umumiy chatga yuboring, boshqalarnikini bu yerga qo'ying.	Up to eight participants and five tracks, in any order. On each track you get one run, compared with each rival's run: a win is 3 points, a draw 1. Send the invitation and results to the group chat, and paste others' here.
+Турнир создан. Скопируйте приглашение и отправьте друзьям.	Turnir yaratildi. Taklifni nusxalang va do'stlaringizga yuboring.	Tournament created. Copy the invitation and send it to your friends.
+Не получилось создать турнир: проверьте трассы.	Turnir yaratib bo'lmadi: trassalarni tekshiring.	Couldn't create the tournament: check the tracks.
+Турниров пока нет. Создайте свой или вставьте приглашение друга.	Hozircha turnir yo'q. O'zingiznikini yarating yoki do'st taklifini qo'ying.	No tournaments yet. Create your own or paste a friend's invitation.
+Вы в турнире «	Siz turnirdasiz «	You're in the tournament «
+Вы выиграли турнир!	Siz turnirda g'olib bo'ldingiz!	You won the tournament!
+Турнир: вы едете первыми	Turnir: siz birinchi haydaysiz	Tournament: you drive first
+Турнир: лучший круг у соперника	Turnir: eng yaxshi aylana raqibda	Tournament: the rival has the best lap
+Вы первые на этой трассе. Отправьте результат в общий чат.	Bu trassada siz birinchisiz. Natijani umumiy chatga yuboring.	You're first on this track. Send the result to the group chat.
+До первого места	Birinchi o'ringacha	To first place
+Все результаты собраны.	Barcha natijalar yig'ildi.	All results are in.
+Все результаты собраны: на первом месте ничья.	Barcha natijalar yig'ildi: birinchi o'rinda durang.	All results are in: a tie for first place.
+Результаты:	Natijalar:	Results:
+Добавлено результатов:	Qo'shilgan natijalar:	Results added:
+Мест больше нет: в турнире не больше	Joy qolmadi: turnirda ko'pi bilan	No places left: the tournament has at most
+участников.	ishtirokchi.	participants.
+Приглашение или результаты, можно несколько сразу	Taklif yoki natijalar, birdaniga bir nechta mumkin	Invitation or results, several at once is fine
+Вставьте приглашение или результаты.	Taklif yoki natijalarni qo'ying.	Paste an invitation or results.
+Коды из чата	Chatdagi kodlar	Codes from the chat
+Кодов турнира здесь нет: скопируйте их целиком.	Bu yerda turnir kodlari yo'q: ularni to'liq nusxalang.	There are no tournament codes here: copy them whole.
+Не подошло кодов:	Mos kelmagan kodlar:	Codes that didn't fit:
+Эти коды уже добавлены.	Bu kodlar allaqachon qo'shilgan.	These codes have already been added.
+Скопировать приглашение	Taklifni nusxalash	Copy the invitation
+Приглашение скопировано. Отправьте его в общий чат.	Taklif nusxalandi. Uni umumiy chatga yuboring.	Invitation copied. Send it to the group chat.
+Скопировать результат	Natijani nusxalash	Copy the result
+Скопировать результат:	Natijani nusxalash:	Copy the result:
+Результат скопирован. Отправьте его в общий чат.	Natija nusxalandi. Uni umumiy chatga yuboring.	Result copied. Send it to the group chat.
+Скопируйте результат и отправьте его в общий чат.	Natijani nusxalang va umumiy chatga yuboring.	Copy the result and send it to the group chat.
+К турниру	Turnirga	To the tournament
+Удалить турнир	Turnirni o'chirish	Delete the tournament
+Точно удалить турнир?	Turnirni rostdan o'chirasizmi?	Delete the tournament for sure?
+Турнир удалён.	Turnir o'chirildi.	Tournament deleted.
+Сначала удалите один из старых турниров.	Avval eski turnirlardan birini o'chiring.	Delete one of the old tournaments first.
+Браузер не дал сохранить турнир.	Brauzer turnirni saqlamadi.	The browser wouldn't save the tournament.
+Браузер не дал сохранить результат.	Brauzer natijani saqlamadi.	The browser wouldn't save the result.
+Браузер не дал его сохранить.	Brauzer uni saqlamadi.	The browser wouldn't save it.
+Нажмите ещё раз, чтобы подтвердить.	Tasdiqlash uchun yana bosing.	Tap again to confirm.
+Академия	Akademiya	Academy
+Академия:	Akademiya:	Academy:
+юниор	yunior	junior
+юниора	yunior	juniors
+Юниор:	Yunior:	Junior:
+Юниорская гонка:	Yuniorlar poygasi:	Junior race:
+Юниор придёт в команду к началу следующего сезона.	Yunior jamoaga keyingi mavsum boshida keladi.	The junior will join the team at the start of next season.
+Юниор сядет за руль сразу, игра перезагрузится.	Yunior darhol rulga o'tiradi, o'yin qayta yuklanadi.	The junior takes the wheel right away; the game will reload.
+: можно взять в основную команду	: asosiy jamoaga olish mumkin	: can be promoted to the main team
+перейдёт в основную команду в начале следующего сезона.	keyingi mavsum boshida asosiy jamoaga o'tadi.	will move to the main team at the start of next season.
+теперь в вашей академии.	endi akademiyangizda.	is now in your academy.
+Выпускник вашей академии	Akademiyangiz bitiruvchisi	Graduate of your academy
+Все места выпускников заняты.	Bitiruvchilar uchun barcha joylar band.	All graduate places are taken.
+Возраст вышел, юниорскую серию покинули:	Yoshi o'tdi, yuniorlar seriyasidan ketdi:	Aged out and left the junior series:
+Тренеры уточнили потенциал:	Murabbiylar salohiyatni aniqladi:	Coaches clarified the potential:
+: упор на	: urg'u	: focus on
+темп	temp	pace
+борьбу	kurash	racecraft
+бережную езду	ehtiyotkor haydash	smooth driving
+Борьба	Kurash	Racecraft
+средний	o'rtacha	average
+хороший	yaxshi	good
+высокий	yuqori	high
+выдающийся	ajoyib	outstanding
+Тренировочная база	Mashg'ulot bazasi	Training base
+База улучшена до уровня	Baza darajagacha yaxshilandi:	Base upgraded to level
+Премия за медаль: +	Medal uchun mukofot: +	Medal bonus: +
+Неустойка напарнику	Sherikka jarima to'lovi	Teammate's severance
+Продать за	Sotish narxi:	Sell for
+Продажа:	Sotuv:	Sale:
+Контракт продан:	Shartnoma sotildi:	Contract sold:
+Ада Новак	Ada Novak	Ada Novak
+Айко Танака	Ayko Tanaka	Aiko Tanaka
+Акмаль Рузиев	Akmal Ruziyev	Akmal Ruziev
+Бобур Рахматов	Bobur Rahmatov	Bobur Rakhmatov
+Гульноза Ахмедова	Gulnoza Ahmedova	Gulnoza Akhmedova
+Джулия Монти	Julia Monti	Julia Monti
+Диего Сантос	Diyego Santos	Diego Santos
+Ислом Бобоев	Islom Boboyev	Islom Boboev
+Лейла Аскарова	Leyla Asqarova	Leila Askarova
+Люси Перен	Lyusi Peren	Lucie Perrin
+Макс Хольцер	Maks Xolser	Max Holzer
+Мария Лунд	Mariya Lund	Maria Lund
+Мирзо Каюмов	Mirzo Qayumov	Mirzo Kayumov
+Нина Коваль	Nina Koval	Nina Koval
+Отабек Мирзаев	Otabek Mirzayev	Otabek Mirzaev
+Равшан Холиков	Ravshan Xoliqov	Ravshan Kholikov
+Сардор Юлдашев	Sardor Yo'ldoshev	Sardor Yuldashev
+Соня Вебер	Sonya Veber	Sonja Weber
+Томас Рид	Tomas Rid	Thomas Reed
+Умид Саидов	Umid Saidov	Umid Saidov
+Фарход Исмоилов	Farhod Ismoilov	Farkhod Ismoilov
+Хана Елич	Xana Yelich	Hana Jelić
+Шерзод Пулатов	Sherzod Po'latov	Sherzod Pulatov
+Элла Нурланд	Ella Nurland	Ella Nurland

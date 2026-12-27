@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local дома — подключить телефон</title>
+<style>
+  :root { --bg: #f6f7fb; --card: #fff; --text: #14151a; --muted: #5d6170; --line: #e3e5ec; --accent: #2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1117; --card: #181b23; --text: #eef0f5; --muted: #a3a8b8; --line: #2a2e3a; --accent: #60a5fa; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 8px 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 12px; font-weight: 600; margin: 4px 0; }
+  .btn.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  ol { padding-left: 22px; margin: 6px 0; } li { margin: 4px 0; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; } details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🏠 Local дома</h1>
+  <p class="muted">Local работает на компьютере в вашей домашней сети. Чтобы на телефоне работали сквозное шифрование, звонки, камера и уведомления, нужно соединение https. Для этого один раз установите «домашний сертификат» этого компьютера.</p>
+
+  <div class="card">
+    <h2>1. Скачайте сертификат</h2>
+    <a class="btn" href="/local-ca.crt">⬇ Скачать сертификат</a>
+    <p class="muted" style="margin:6px 0 0">Он подходит только к Local на этом компьютере. Сертификат не даёт доступа к вашим данным, им лишь подтверждается, что это действительно ваш компьютер.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Установите его</h2>
+    <details open><summary>📱 Android</summary>
+      <ol><li>Откройте <b>Настройки → Безопасность (или «Защита и конфиденциальность») → Другие настройки безопасности → Установить из памяти</b> (иногда: «Шифрование и учётные данные → Установить сертификат»).</li>
+        <li>Выберите <b>Сертификат ЦС</b> («CA certificate»), согласитесь с предупреждением и выберите скачанный файл <code>Local-home-CA.crt</code>.</li>
+        <li>Если пункт не находится, наберите в поиске настроек «сертификат».</li></ol></details>
+    <details><summary>🍏 iPhone и iPad</summary>
+      <ol><li>Откройте ссылку в <b>Safari</b> и нажмите «Разрешить» — профиль загрузится.</li>
+        <li><b>Настройки → Основные → VPN и управление устройством</b> → профиль Local → «Установить».</li>
+        <li><b>Настройки → Основные → Об этом устройстве → Доверие сертификатам</b> → включите переключатель у Local.</li></ol></details>
+    <details><summary>💻 Windows</summary>
+      <ol><li>Дважды щёлкните скачанный файл → «Установить сертификат».</li>
+        <li>«Текущий пользователь» → «Поместить все сертификаты в следующее хранилище» → <b>Доверенные корневые центры сертификации</b> → «Готово».</li>
+        <li>Перезапустите браузер.</li></ol></details>
+    <details><summary>🖥 Mac</summary>
+      <ol><li>Дважды щёлкните файл — он откроется в «Связке ключей».</li>
+        <li>Найдите сертификат Caddy Local Authority, откройте его → «Доверие» → «Всегда доверять».</li></ol></details>
+  </div>
+
+  <div class="card">
+    <h2>3. Откройте Local</h2>
+    <a class="btn" id="go" href="#">🔒 Открыть Local</a>
+    <a class="btn alt" id="pin" href="#">Как добавить на главный экран</a>
+    <p class="muted" style="margin:6px 0 0">Вход: введите свою почту, и на экране появится код. Покажите его тому, у кого запущен Local на компьютере, — он нажмёт «Разрешить». Письмо не нужно.</p>
+    <p class="muted" style="margin:6px 0 0" id="pinHelp" hidden>В браузере откройте меню (⋮ или «Поделиться») → «Добавить на главный экран» / «Установить приложение». Local откроется как обычное приложение.</p>
+  </div>
+  <p class="muted">Если пишет «Подключение не защищено» — сертификат ещё не установлен или установлен не как «сертификат ЦС». Если страница вообще не открывается — компьютер с Local выключен или телефон в другой сети Wi-Fi.</p>
+</main>
+<script>
+  document.getElementById('go').href = 'https://' + location.hostname + '/';
+  document.getElementById('pin').onclick = (e) => { e.preventDefault(); document.getElementById('pinHelp').hidden = false; };
+</script>
+</body>
+</html>

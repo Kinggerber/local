@@ -1,0 +1,131 @@
+# Продакшен. Подробно — DEPLOY.md. Коротко:
+#   bash deploy/init-env.sh                         (создаёт .env и случайные пароли)
+#   bash deploy/check.sh                            (проверка настроек перед запуском)
+#   bash deploy/up.sh                               (проверка, сборка, запуск: сайт + HTTPS через Caddy + TURN для звонков)
+# Вручную: docker compose --profile https --profile voice up -d --build
+# Без профиля https сайт слушает только 127.0.0.1:3000 — если HTTPS делает ваш прокси (deploy/up.sh --no-https).
+
+# Логи контейнеров не растут бесконечно: до 5 файлов по 10 МБ на сервис
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: battle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: battle
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U battle -d battle"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+    shm_size: 256mb
+    logging: *logging
+
+  # Резервные копии базы: сразу при запуске и затем раз в сутки, в папку ./db-backups на сервере.
+  # Старше BACKUP_KEEP_DAYS дней удаляются. Копируйте папку и на другой компьютер или хранилище.
+  backup:
+    image: pgvector/pgvector:pg16
+    environment:
+      PGHOST: db
+      PGUSER: battle
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: battle
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ./db-backups:/backups
+    entrypoint: ["sh", "/backup.sh"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+    restart: unless-stopped
+    logging: *logging
+
+  # Единственный сервис с доступом к Docker. Нет выхода в интернет и портов наружу.
+  runner:
+    build: { context: ., target: runner }
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?задайте RUNNER_TOKEN в .env (openssl rand -hex 32)}
+      SANDBOX: docker
+      SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-}
+      SANDBOX_CONCURRENCY: ${SANDBOX_CONCURRENCY:-4}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [sandbox]
+    restart: unless-stopped
+    logging: *logging
+
+  app:
+    build: { context: ., target: app }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://battle:${POSTGRES_PASSWORD}@db:5432/battle
+      SANDBOX: remote
+      RUNNER_URL: http://runner:8081
+      TRUST_PROXY: "1" # порт открыт только на 127.0.0.1, снаружи заходят через прокси
+    depends_on:
+      db: { condition: service_healthy }
+      runner: { condition: service_started }
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    networks: [backend, sandbox, web]
+    restart: unless-stopped
+    stop_grace_period: 15s
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    environment:
+      DOMAIN: ${DOMAIN:?задайте DOMAIN в .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    networks: [web]
+    restart: unless-stopped
+    logging: *logging
+
+  # TURN-сервер для голосового чата: нужен, когда собеседники за строгим NAT или в мобильной сети.
+  # Логины временные (VOICE_TURN_SECRET), пересылка во внутренние сети запрещена.
+  # Порты: 3478 tcp/udp и 49160-49200/udp должны быть открыты в файрволе.
+  turn:
+    image: coturn/coturn:4.6
+    profiles: [voice]
+    network_mode: host
+    command: >-
+      -n --log-file=stdout --no-cli --no-tls --no-dtls --fingerprint
+      --listening-port=3478 --min-port=49160 --max-port=49200
+      --use-auth-secret --static-auth-secret=${VOICE_TURN_SECRET:?задайте VOICE_TURN_SECRET в .env}
+      --realm=${DOMAIN} --external-ip=${TURN_EXTERNAL_IP:?задайте TURN_EXTERNAL_IP — публичный IP сервера}
+      --no-multicast-peers --total-quota=200 --user-quota=12
+      --denied-peer-ip=0.0.0.0-0.255.255.255 --denied-peer-ip=10.0.0.0-10.255.255.255
+      --denied-peer-ip=100.64.0.0-100.127.255.255 --denied-peer-ip=127.0.0.0-127.255.255.255
+      --denied-peer-ip=169.254.0.0-169.254.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255
+      --denied-peer-ip=192.0.0.0-192.0.0.255 --denied-peer-ip=192.168.0.0-192.168.255.255
+      --denied-peer-ip=198.18.0.0-198.19.255.255 --denied-peer-ip=::1
+      --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  backend: { internal: true } # база: только для app и резервных копий
+  sandbox: { internal: true } # раннер: только для app, без интернета
+  web: {}                     # выход в интернет: провайдеры ИИ, почта, Google, погода, карты, новости
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

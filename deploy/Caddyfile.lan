@@ -1,0 +1,40 @@
+# Домашний режим: Local на своём компьютере для близких в домашней сети (Wi-Fi).
+# https://IP-компьютера — свой сертификат от «домашнего» центра сертификации Caddy (его один раз ставят на телефоны);
+# http://IP-компьютера — страница с инструкцией и сам сертификат /local-ca.crt.
+{
+	local_certs
+	skip_install_trust
+	default_sni {$LAN_IP}
+	auto_https disable_redirects
+}
+
+https://{$LAN_IP} {
+	tls internal
+	encode zstd gzip
+	request_body {
+		max_size 10MB
+	}
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+	# пометка «пришло из сети»: сайт отличает телефоны от самого компьютера; такой же заголовок от клиента заменяется
+	reverse_proxy app:3000 {
+		header_up X-Local-Via caddy
+	}
+}
+
+http://{$LAN_IP}, http://localhost {
+	handle /local-ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=Local-home-CA.crt"
+		file_server
+	}
+	handle {
+		root * /srv/lan
+		file_server
+	}
+}

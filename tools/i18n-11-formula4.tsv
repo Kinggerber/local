@@ -1,0 +1,266 @@
+# «Формула UZ», версия с онлайн-гонкой: комната с друзьями, чат, онлайн-чемпионат, карьера, испытания, призрак, музыка
+Гонка с друзьями	Do'stlar bilan poyga	Race with friends
+Подключаемся…	Ulanmoqda…	Connecting…
+Ваш ник	Nikingiz	Your nickname
+Код комнаты	Xona kodi	Room code
+код комнаты	xona kodi	room code
+Код:	Kod:	Code:
+Создать комнату	Xona yaratish	Create a room
+Войти	Kirish	Join
+В комнату	Xonaga	To the room
+Скопировать	Nusxalash	Copy
+Скопировано	Nusxalandi	Copied
+В комнате	Xonada	In the room
+в комнате	xonada	in the room
+Выйти из комнаты	Xonadan chiqish	Leave the room
+Создайте комнату или войдите по коду друга.	Xona yarating yoki do'stingiz kodi bilan kiring.	Create a room or join with a friend's code.
+Создайте комнату и отправьте код друзьям. Друзья открывают «Формулу UZ» в Local под своим аккаунтом и вводят этот код. Друзья видят только ник в игре, команду, болид на трассе и чат комнаты.	Xona yarating va kodni do'stlaringizga yuboring. Do'stlar Local'da o'z akkauntidan «Formula UZ»ni ochib, shu kodni kiritadi. Do'stlar faqat o'yindagi nik, jamoa, trassadagi bolid va xona chatini ko'radi.	Create a room and send the code to your friends. They open Formula UZ in Local with their own account and enter this code. Friends only see your in-game nickname, team, car on the track and the room chat.
+Вы в комнате одни. Отправьте код друзьям — они появятся здесь.	Xonada yolg'izsiz. Kodni do'stlarga yuboring — ular shu yerda paydo bo'ladi.	You're alone in the room. Send the code to friends — they will appear here.
+Введите ник, под которым вас увидят друзья.	Do'stlaringiz sizni ko'radigan nikni kiriting.	Enter the nickname your friends will see.
+Введите ник, под которым вас увидят другие пилоты.	Boshqa uchuvchilar ko'radigan nikni kiriting.	Enter the nickname other drivers will see.
+Код комнаты — от 3 до 12 латинских букв и цифр.	Xona kodi — 3 dan 12 tagacha lotin harfi va raqam.	Room code — 3 to 12 Latin letters and digits.
+Не удалось войти в комнату. Попробуйте ещё раз.	Xonaga kirib bo'lmadi. Qayta urinib ko'ring.	Could not join the room. Please try again.
+В комнате уже 12 пилотов.	Xonada allaqachon 12 uchuvchi bor.	The room already has 12 drivers.
+Войдите в Local, чтобы гоняться с друзьями онлайн.	Do'stlar bilan onlayn poyga uchun Local'ga kiring.	Sign in to Local to race friends online.
+Нет связи с сервером Local. Обновите страницу.	Local serveri bilan aloqa yo'q. Sahifani yangilang.	No connection to the Local server. Reload the page.
+Связь с комнатой потеряна.	Xona bilan aloqa uzildi.	Lost connection to the room.
+Сообщение в комнату	Xonaga xabar	Message to the room
+Сообщение · Enter — отправить, Esc — закрыть	Xabar · Enter — yuborish, Esc — yopish	Message · Enter — send, Esc — close
+Сообщений пока нет. Поздоровайтесь!	Hozircha xabar yo'q. Salom bering!	No messages yet. Say hello!
+Не так быстро	Biroz sekinroq	Not so fast
+Удачи всем!	Hammaga omad!	Good luck everyone!
+Хорошая гонка!	Yaxshi poyga!	Good race!
+Извини за контакт	Kontakt uchun uzr	Sorry for the contact
+Пропусти, пожалуйста	O'tkazib yubor, iltimos	Let me through, please
+хост	xost	host
+Хост может собрать календарь из нескольких трасс — очки будут суммироваться.	Xost bir nechta trassadan taqvim tuzishi mumkin — ochkolar qo'shiladi.	The host can build a calendar from several tracks — points add up.
+Старт гонки на этой трассе	Shu trassada poyga starti	Start a race on this track
+старт через	start	start in
+— ждите огни	— chiroqlarni kuting	— wait for the lights
+Онлайн-гонка на	Onlayn poyga:	Online race:
+, контакты включены	, kontaktlar yoqilgan	, contacts on
+, без контактов	, kontaktsiz	, no contacts
+· без контактов	· kontaktsiz	· no contacts
+ещё едет	hali yo'lda	still racing
+финишировал	marraga keldi	finished
+засчитают, когда финишируют все	hamma marraga kelganda hisoblanadi	counted when everyone finishes
+Показать табло	Tabloni ko'rsatish	Show the board
+Скрыть табло	Tabloni yashirish	Hide the board
+Начать чемпионат	Chempionatni boshlash	Start the championship
+Завершить чемпионат	Chempionatni yakunlash	End the championship
+Точно завершить? Очки пропадут	Rostdan yakunlaysizmi? Ochkolar yo'qoladi	End for sure? Points will be lost
+Трасса для календаря	Taqvim uchun trassa	Track for the calendar
+Календарь:	Taqvim:	Calendar:
+Весь календарь	Butun taqvim	Whole calendar
+Гонка засчитана в чемпионат	Poyga chempionatga hisoblandi	Race counted in the championship
+Чемпионат завершён!	Chempionat yakunlandi!	Championship over!
+Чемпионат после этапа	Bosqichdan keyingi chempionat	Championship after round
+Очки по этапам у первой тройки	Birinchi uchlikning bosqichlar bo'yicha ochkolari	Points by round for the top three
+Кубок конструкторов:	Konstruktorlar kubogi:	Constructors' cup:
+Отрыв от второго места:	Ikkinchi o'ringa farq:	Gap to second place:
+Пилот	Uchuvchi	Driver
+пилот	uchuvchi	driver
+пилота	uchuvchi	drivers
+пилотов	uchuvchi	drivers
+Победы	G'alabalar	Wins
+Подиумы	Shohsupalar	Podiums
+Финиш!	Marra!	Finish!
+🏆 Церемония чемпиона	🏆 Chempion marosimi	🏆 Champion ceremony
+Онлайн-рекорды	Onlayn rekordlar	Online records
+Онлайн-рекорды в Local пока не подключены: ваши лучшие круги хранятся на этом устройстве.	Local'da onlayn rekordlar hozircha ulanmagan: eng yaxshi aylanalaringiz shu qurilmada saqlanadi.	Online records are not connected in Local yet: your best laps are kept on this device.
+Ваш ник в таблице	Jadvaldagi nikingiz	Your nickname in the table
+Участвовать	Qatnashish	Take part
+Убрать мои результаты	Natijalarimni olib tashlash	Remove my results
+Рекордов пока нет.	Hozircha rekord yo'q.	No records yet.
+Без помощников	Yordamchilarsiz	No assists
+без помощников	yordamchilarsiz	no assists
+Например, Тимур 44	Masalan, Temur 44	For example, Timur 44
+Например, Алишер Каримов	Masalan, Alisher Karimov	For example, Alisher Karimov
+Продолжить гонку	Poygani davom ettirish	Continue the race
+Сохранить гонку	Poygani saqlash	Save the race
+Сохранить и выйти в меню	Saqlash va menyuga chiqish	Save and exit to menu
+Гонка сохраняется автоматически каждый круг — если закрыть вкладку, её можно продолжить из меню.	Poyga har aylanada avtomatik saqlanadi — oynani yopsangiz, menyudan davom ettirish mumkin.	The race is saved automatically every lap — if you close the tab, you can continue it from the menu.
+· игра остановлена, пока вкладка была скрыта	· oyna yashirin bo'lganda o'yin to'xtatildi	· the game was paused while the tab was hidden
+Длинная гонка · 10–25 кругов	Uzun poyga · 10–25 aylana	Long race · 10–25 laps
+На старт →	Startga →	To the start →
+Призрак	Arvoh	Ghost
+Призрак:	Arvoh:	Ghost:
+Удалить призрак лучшего круга на этой трассе?	Shu trassadagi eng yaxshi aylana arvohini o'chirasizmi?	Delete the best-lap ghost on this track?
+— проедьте чистый круг, чтобы его записать	— uni yozish uchun toza aylana o'ting	— drive a clean lap to record it
+— теперь соревнуйтесь с ним	— endi u bilan bellashing	— now race against it
+Музыка	Musiqa	Music
+Общая громкость	Umumiy ovoz balandligi	Master volume
+Голос гоночного инженера	Poyga muhandisi ovozi	Race engineer voice
+Проверить: овация трибун	Tekshirish: tribunalar olqishi	Test: crowd ovation
+Музыка написана прямо в игре: тема меню в гармоническом миноре с ритмом дойры, праздничная тема для подиума и гимн с трубами и литаврами для церемонии чемпиона. M — выключить весь звук.	Musiqa o'yinning o'zida yozilgan: doira ritmli garmonik minordagi menyu mavzusi, shohsupa uchun bayramona mavzu va chempion marosimi uchun karnay va litavrali madhiya. M — barcha ovozni o'chirish.	The music is written right in the game: a harmonic-minor menu theme with a doira rhythm, a festive podium theme and an anthem with trumpets and timpani for the champion ceremony. M — mute all sound.
+Мотор вашего болида	Bolidingiz motori	Your car's engine
+Моторы соперников	Raqiblar motorlari	Rivals' engines
+Шины, ветер, трибуны и удары	Shinalar, shamol, tribunalar va zarbalar	Tyres, wind, stands and impacts
+Сложность и помощники	Qiyinlik va yordamchilar	Difficulty and assists
+Сложность:	Qiyinlik:	Difficulty:
+Помощь руления	Rul yordami	Steering assist
+Помощь при торможении	Tormozlashda yordam	Braking assist
+Линия торможения на трассе	Trassadagi tormozlash chizig'i	Braking line on the track
+подсказка тормоза	tormoz maslahati	brake hint
+подсказки торможения	tormozlash maslahatlari	braking hints
+стабилизация	barqarorlashtirish	stability
+Помощники выключаются сами, когда едет автопилот.	Avtopilot haydaganda yordamchilar o'zi o'chadi.	Assists switch off by themselves when the autopilot drives.
+все помощники	barcha yordamchilar	all assists
+медленные	sekin	slow
+быстрые	tez	fast
+очень быстрые	juda tez	very fast
+быстрейшие соперники	eng tez raqiblar	fastest rivals
+Износ шин	Shina eskirishi	Tyre wear
+Расход топлива	Yoqilg'i sarfi	Fuel use
+реальный	haqiqiy	real
+ускоренный ×2	tezlashtirilgan ×2	accelerated ×2
+длинная ×4	uzun ×4	long ×4
+полная	to'liq	full
+Погода гонки	Poyga ob-havosi	Race weather
+переменная погода	o'zgaruvchan ob-havo	changeable weather
+ясно	ochiq	clear
+облачно	bulutli	cloudy
+туман	tuman	fog
+под дождём	yomg'irda	in the rain
+день	kun	day
+закат	quyosh botishi	sunset
+ночь	tun	night
+включён	yoqilgan	on
+выключен	o'chirilgan	off
+показана	ko'rsatilgan	shown
+своя	o'zim	custom
+СИНИЙ ФЛАГ	KO'K BAYROQ	BLUE FLAG
+пропустите лидера	liderni o'tkazib yuboring	let the leader through
+Синий флаг: предупреждение	Ko'k bayroq: ogohlantirish	Blue flag: warning
+Штраф +5 с: синие флаги	Jarima +5 s: ko'k bayroqlar	Penalty +5 s: blue flags
+Штраф 5 секунд за игнорирование синих флагов.	Ko'k bayroqlarga e'tibor bermagani uchun 5 soniya jarima.	5-second penalty for ignoring blue flags.
++5 с · синие флаги	+5 s · ko'k bayroqlar	+5 s · blue flags
+ШТРАФ	JARIMA	PENALTY
+ПОЛОВИНА ДИСТАНЦИИ	MASOFANING YARMI	HALF DISTANCE
+Пять кругов до финиша.	Marragacha besh aylana.	Five laps to go.
+вас обогнали на круг	sizni bir aylanaga quvib o'tishdi	you were lapped
+Ещё заезд?	Yana bir zaezd?	Another run?
+Начать карьеру	Karyerani boshlash	Start a career
+Карьера ·	Karyera ·	Career ·
+Сезон	Mavsum	Season
+· сезон	· mavsum	· season
+Серия	Seriya	Series
+Мировая серия	Jahon seriyasi	World series
+Мировую серию	Jahon seriyasini	the World series
+Развитие:	Rivojlanish:	Development:
+Очки разработки:	Ishlab chiqish ochkolari:	Development points:
+Аэродинамика	Aerodinamika	Aerodynamics
+Шасси и подвеска	Shassi va osma	Chassis and suspension
+Пит-бригада	Pit-brigada	Pit crew
++0,6% мощности за уровень	darajasiga +0,6% quvvat	+0.6% power per level
++1% прижимной силы и +0,4% сцепления	+1% bosim kuchi va +0,4% tishlashish	+1% downforce and +0.4% grip
++1,5% тормозного усилия	+1,5% tormoz kuchi	+1.5% braking force
+−0,2 с на каждом пит-стопе	har pit-stopda −0,2 s	−0.2 s on every pit stop
+−5% износа шин и +0,3% сцепления	−5% shina eskirishi va +0,3% tishlashish	−5% tyre wear and +0.3% grip
+Начните с самой скромной команды —	Eng kamtar jamoadan boshlang —	Start with the humblest team —
+Чем слабее команда, тем быстрее соперники относительно вас. Карьера ведётся через чемпионат: начало карьеры обнулит текущий сезон Формулы UZ.	Jamoa qanchalik kuchsiz bo'lsa, raqiblar sizga nisbatan shunchalik tez. Karyera chempionat orqali yuritiladi: karyerani boshlash Formula UZ joriy mavsumini nolga tushiradi.	The weaker the team, the faster the rivals are relative to you. A career runs through the championship: starting one resets the current Formula UZ season.
+Текущий сезон обнулится — начать?	Joriy mavsum nolga tushadi — boshlaymizmi?	The current season will be reset — start?
+Удалить профиль пилота и всю историю карьеры?	Uchuvchi profili va butun karyera tarixini o'chirasizmi?	Delete the driver profile and the whole career history?
+Цели	Maqsadlar	Goals
+Цель	Maqsad	Goal
+Испытание дня	Kun sinovi	Challenge of the day
+Испытание завершено	Sinov yakunlandi	Challenge complete
+не выполнена	bajarilmagan	not done
+медали	medallar	medals
+Первые шаги	Birinchi qadamlar	First steps
+Первый быстрый круг	Birinchi tez aylana	First fast lap
+Выиграть гонку	Poygada g'alaba qozonish	Win a race
+Выиграть чемпионат	Chempionatda g'alaba qozonish	Win the championship
+Победитель	G'olib	Winner
+Чемпион	Chempion	Champion
+Легенда	Afsona	Legend
+Профи	Professional	Pro
+Звезда	Yulduz	Star
+Звезда Узбекистана	O'zbekiston yulduzi	Star of Uzbekistan
+Король Ташкента	Toshkent qiroli	King of Tashkent
+Король дождя	Yomg'ir qiroli	Rain king
+Мастер дождя	Yomg'ir ustasi	Rain master
+Победа под дождём	Yomg'irda g'alaba	Win in the rain
+Мастер испытаний	Sinovlar ustasi	Challenge master
+Испытатель	Sinovchi	Tester
+Перспективный	Istiqbolli	Promising
+Марафон	Marafon	Marathon
+Марафонец	Marafonchi	Marathoner
+Завсегдатай подиума	Shohsupa doimiy mehmoni	Podium regular
+Золотой пилот	Oltin uchuvchi	Golden driver
+Без единой царапины	Bitta tirnalishsiz	Without a scratch
+Чистая работа	Toza ish	Clean job
+Пит-стоп решает	Pit-stop hal qiladi	The pit stop decides
+С последнего ряда	Oxirgi qatordan	From the back row
+Против легенд	Afsonalarga qarshi	Against the legends
+Храм скорости	Tezlik ibodatxonasi	Temple of speed
+Ночные огни	Tungi chiroqlar	Night lights
+Дождь в Арденнах	Ardennda yomg'ir	Rain in the Ardennes
+10 побед	10 g'alaba	10 wins
+25 подиумов	25 shohsupa	25 podiums
+5 золотых медалей за круг	aylana uchun 5 oltin medal	5 gold medals for a lap
+Круг на 15 трассах	15 trassada aylana	A lap on 15 tracks
+Круг на каждой трассе	Har bir trassada aylana	A lap on every track
+Проехать круг на 3 трассах	3 trassada aylana o'tish	Drive a lap on 3 tracks
+Пройти 6 испытаний	6 sinovdan o'tish	Complete 6 challenges
+Пройти все испытания	Barcha sinovlardan o'tish	Complete all challenges
+Победы на 5 трассах Узбекистана	O'zbekistonning 5 trassasida g'alaba	Wins on 5 tracks in Uzbekistan
+Подиум на 5 мировых трассах	5 jahon trassasida shohsupa	Podium on 5 world tracks
+Финиш гонки от 10 кругов	10 aylanadan ortiq poyga marrasi	Finish a race of 10+ laps
+Гонка от 5 кругов без ударов о стену	Devorga urilmasdan 5+ aylanali poyga	A 5+ lap race without hitting a wall
+Победа без помощи руления и торможения	Rul va tormoz yordamisiz g'alaba	A win without steering and braking assists
+Победа при соперниках 90+ из 100	Raqiblar 100 dan 90+ bo'lganda g'alaba	A win with rivals at 90+ of 100
+Победа на Сузуке под дождём.	Suzukada yomg'irda g'alaba.	Win at Suzuka in the rain.
+Выиграйте гонку на 3 круга на уличной трассе.	Ko'cha trassasida 3 aylanali poygada g'alaba qozoning.	Win a 3-lap race on the street circuit.
+Баку: финиш в пятёрке без ударов о стену.	Boku: devorga urilmasdan beshlikda marra.	Baku: finish in the top five without hitting a wall.
+10 кругов Монцы с износом и топливом — финиш в пятёрке.	Monsada eskirish va yoqilg'i bilan 10 aylana — beshlikda marra.	10 laps of Monza with wear and fuel — finish in the top five.
+Интерлагос, 5 кругов с обязательным пит-стопом — только победа.	Interlagos, majburiy pit-stopli 5 aylana — faqat g'alaba.	Interlagos, 5 laps with a mandatory pit stop — only a win counts.
+Старт последним, финиш в тройке — 3 круга в Сильверстоуне.	Oxirgi bo'lib start, uchlikda marra — Silverstounda 3 aylana.	Start last, finish in the top three — 3 laps at Silverstone.
+Круг на Монце до +4% к эталону. Поздно тормозите в шиканах.	Monsada etalondan +4% gacha aylana. Shikanalarda kech tormozlang.	A lap at Monza within +4% of the reference. Brake late in the chicanes.
+Быстрый круг по центральному парку Самарканда: до +10% к эталону.	Samarqand markaziy bog'ida tez aylana: etalondan +10% gacha.	A fast lap of Samarkand central park: within +10% of the reference.
+Ночной Сингапур: круг до +6% к эталону при свете прожекторов.	Tungi Singapur: projektorlar yorug'ida etalondan +6% gacha aylana.	Night Singapore: a lap within +6% of the reference under floodlights.
+Чистый круг на Ташкент-Сити не медленнее эталона больше чем на 15%.	Tashkent City'da etalondan 15% dan ko'p sekin bo'lmagan toza aylana.	A clean lap at Tashkent City no more than 15% slower than the reference.
+Подписать	Imzolash	Sign
+Сохранить ник	Nikni saqlash	Save nickname
+Не удалось сохранить	Saqlab bo'lmadi	Could not save
+Не удалось загрузить таблицу. Попробуйте позже.	Jadvalni yuklab bo'lmadi. Keyinroq urinib ko'ring.	Could not load the table. Try later.
+Результат не отправлен: нет прав на запись в эту таблицу.	Natija yuborilmadi: bu jadvalga yozish huquqi yo'q.	Result not sent: no permission to write to this table.
+На этой трассе ещё нет онлайн-кругов. Станьте первым!	Bu trassada hali onlayn aylana yo'q. Birinchi bo'ling!	No online laps on this track yet. Be the first!
+Проедьте здесь круг вручную, чтобы попасть в таблицу.	Jadvalga tushish uchun bu yerda qo'lda aylana o'ting.	Drive a lap here by hand to get into the table.
+— вы лидер!	— siz liderisiz!	— you're the leader!
+Ваше место:	O'rningiz:	Your place:
+На вашей трассе	Trassangizda	On your track
+В таблице	Jadvalda	In the table
+· вы	· siz	· you
+· только что	· hozirgina	· just now
+· квалификация	· saralash	· qualifying
+· позиция	· pozitsiya	· position
+· круг	· aylana	· lap
+Где я ездил	Qayerda haydadim	Where I drove
+этап	bosqich	round
+этапа	bosqich	rounds
+этапов	bosqich	rounds
+в гонке	poygada	in the race
+из 2.	2 tadan.	of 2.
+или выше	yoki yuqori	or higher
+финиш P	marra P	finish P
+ударов о стену:	devorga urilishlar:	wall hits:
+Машина безопасности	Xavfsizlik mashinasi	Safety car
+Пропусти круговых! Это предупреждение	Aylanaga ortda qolganlarni o'tkaz! Bu ogohlantirish	Let the leaders by! This is warning
+Контакты между машинами	Mashinalar orasidagi kontaktlar	Contact between cars
+Онлайн-чемпионат	Onlayn chempionat	Online championship
+Соберите календарь из 2–8 трасс. Очки как в чемпионате: 25, 18, 15, 12, 10, 8, 6, 4.	2–8 trassadan taqvim tuzing. Ochkolar chempionatdagidek: 25, 18, 15, 12, 10, 8, 6, 4.	Build a calendar of 2–8 tracks. Points as in the championship: 25, 18, 15, 12, 10, 8, 6, 4.
+вы	siz	you
+Длинная гонка…	Uzun poyga…	Long race…
+Засчитать гонку сейчас	Poygani hozir hisoblash	Count the race now
+Испытания	Sinovlar	Challenges
+Испытания и цели	Sinovlar va maqsadlar	Challenges and goals
+К результатам	Natijalarga	To the results
+Карьера пилота	Uchuvchi karyerasi	Driver career
+Мировые	Jahon trassalari	World tracks
+Рекорды трасс	Trassa rekordlari	Track records
+Рестарт	Qayta start	Restart
+Сложность	Qiyinlik	Difficulty
+Удалить призрак	Arvohni o'chirish	Delete the ghost
+🏆 Подиум	🏆 Shohsupa	🏆 Podium
+🏆 Церемония	🏆 Marosim	🏆 Ceremony
