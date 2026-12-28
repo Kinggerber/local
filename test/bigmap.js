@@ -6,7 +6,7 @@ const sfx = Date.now().toString(36);
 
 (async () => {
   const J = JSON.parse(zlib.gunzipSync(fs.readFileSync('public/big/index.json.gz')));
-  assert(J.areas[0].id === 'tashkent' && J.areas[0].buildings > 15000, 'центр Ташкента: больше 15 000 домов');
+  assert(J.areas[0].id === 'tashkent' && J.areas[0].buildings > 250000 && J.areas[0].spots.length > 10, 'весь Ташкент: домов ' + J.areas[0].buildings);
   assert(J.places.length > 5000 && ['Ташкент', 'Самарканд', 'Бухара', 'Нукус', 'Термез', 'Андижан'].every((n) => J.places.some((p) => p[0] === 0 && p[3] === n)), 'города и посёлки страны');
   assert(J.d.every(([i, j]) => fs.existsSync(`public/big/d/${i}_${j}.json.gz`)) && J.r.every(([i, j]) => fs.existsSync(`public/big/r/${i}_${j}.json.gz`)) && J.h.every(([i, j]) => fs.existsSync(`public/big/h/${i}_${j}.png`)), 'все куски из списка на месте');
   const span = J.border.flatMap((r) => { let x = 0; const o = []; for (let i = 0; i < r.length; i += 2) { x += r[i]; o.push(x * 20); } return o; });
@@ -59,6 +59,9 @@ const sfx = Date.now().toString(36);
   s = await page.evaluate(async () => { await pbGame.goArea('tashkent'); for (let i = 0; i < 8; i++) pbGame.simulate(1); return pbGame.state(); });
   assert(s.traffic.length > 2 && s.traffic.some((t) => t.v > 3), 'на улицах едут машины: ' + s.traffic.length);
 
+  // районы города: дома и улицы есть и на окраинах
+  for (const n of ['Сергели', 'Юнусабад']) { await page.click(`[data-bigspot]:text-is("${n}")`); await page.waitForFunction((q) => { const t = pbGame.areas()[0].spots.find((v) => v.name === q), st = pbGame.state(); return st.loaded && Math.hypot(st.x - t.x, st.z - t.z) < 900; }, n, { timeout: 60000 }); s = await state(); assert(s.buildings > 150 && s.town + s.place, `${n}: домов вокруг ${s.buildings}, ${s.place}`); }
+
   // переезд из панели: Самарканд, другой конец страны
   await page.click('[data-biggo="Самарканд"]'); await page.waitForFunction(() => pbGame.state().loaded && pbGame.state().lon < 68, null, { timeout: 60000 }); s = await state();
   assert(Math.abs(s.lat - 39.65) < 0.2 && Math.abs(s.lon - 66.96) < 0.25 && s.off !== null && s.off < 15, 'Самарканд: на настоящей дороге, ' + s.place);
@@ -79,7 +82,7 @@ const sfx = Date.now().toString(36);
   assert(sig.stops > 5 && sig.green > 0 && sig.red === 0, 'светофоры: на красный никто не едет: ' + JSON.stringify(sig));
 
   // навигатор: найти улицу, построить путь, ехать вдоль него, перерасчёт при съезде
-  await page.click('[data-big="map"]'); await page.fill('.uzmapbar input', 'амира'); await page.waitForSelector('.bigfind button'); assert(/Амир/i.test(await page.textContent('.bigfind button')), 'поиск улицы: ' + (await page.textContent('.bigfind button')));
+  await page.click('[data-big="map"]'); await page.mouse.move(cx, cy); for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -200); await page.waitForTimeout(1500); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/big-streets.png' }); await page.fill('.uzmapbar input', 'амира'); await page.waitForSelector('.bigfind button'); assert(/Амир/i.test(await page.textContent('.bigfind button')), 'поиск улицы: ' + (await page.textContent('.bigfind button')));
   await page.click('.bigfind button >> text=/улица/'); await page.click('.bigpick [data-b="route"]'); await page.waitForFunction(() => pbGame.state().nav, null, { timeout: 30000 }); s = await state();
   assert(s.nav.dist > 200 && s.nav.steps.at(-1).type === 'arrive' && s.nav.off < 20 && await page.isVisible('.bignav b'), `путь: ${Math.round(s.nav.dist)} м, подсказок ${s.nav.steps.length}`); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/big-nav.png' });
   s = await page.evaluate(async () => { const [x, z] = pbGame.ll(41.3113, 69.279); await pbGame.route(x, z, 'Сквер'); const a = pbGame.state().nav, D = pbGame.debug; const at = D.navPoint(a.dist / 2); Object.assign(D.car, { x: at[0], z: at[1], v: 0 }); D.navJump(a.dist / 2); pbGame.simulate(0.6); const b = pbGame.state().nav; const e = D.navPoint(a.dist - 5); Object.assign(D.car, { x: e[0], z: e[1] }); D.navJump(a.dist - 30); pbGame.simulate(0.6); return { a, b, end: pbGame.state().nav }; });

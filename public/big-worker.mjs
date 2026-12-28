@@ -18,6 +18,12 @@ async function segsNear(x0, z0, x1, z1) { // дороги страны у кус
 const G = new Graph(); let areas = [];
 async function graph(...pts) { await Promise.all([['country', 1], ...areas.map((a) => [a.id, pts.some(([x, z]) => x > a.x0 - 40000 && x < a.x1 + 40000 && z > a.z0 - 40000 && z < a.z1 + 40000)])].map(async ([id, need]) => { if (need && !G.loaded.has(id)) G.add(id, await json(`/big/nav-${id}.json`)); })); return G; }
 const JOBS = {
+  async lines(m) { // улицы для карты: по классам — ломаные подряд, NaN между ними; названия — по одному на улицу в клетке
+    const g = await graph([(m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2]), out = [[], [], [], [], [], []], names = new Map(), C = (m.x1 - m.x0) / 5;
+    for (const e of g.edges) { if (e.cls > m.cls || e.x1 < m.x0 || e.x0 > m.x1 || e.z1 < m.z0 || e.z0 > m.z1) continue; const q = out[e.cls]; for (const p of e.P) q.push(p[0] - m.x0, p[1] - m.z0); q.push(NaN, NaN);
+      if (e.name != null) { const p = e.P[e.P.length >> 1], k = g.names[e.name][0] + Math.floor(p[0] / C) + '_' + Math.floor(p[1] / C), o = names.get(k); if (!o || e.L > o[3]) { const a = e.P[0], b = e.P[e.P.length - 1]; names.set(k, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]), e.L, e.cls, g.names[e.name]]); } } }
+    return { lines: out.map((q) => new Float32Array(q)), names: [...names.values()].sort((a, b) => a[4] - b[4] || b[3] - a[3]).slice(0, 160) };
+  },
   async route(m) { return { route: route(await graph([m.x, m.z], [m.tx, m.tz]), m.x, m.z, m.yaw, m.tx, m.tz) }; },
   async find(m) { return { list: find(await graph([m.x, m.z]), m.q, m.x, m.z) }; },
   init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; return {}; },

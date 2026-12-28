@@ -6,7 +6,7 @@ const J = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/big/${f}.jso
   let clash = 0, seen = new Set(); for (let t = 0; t < CYCLE * 2; t += 0.25) for (const id of [0, 7, 50]) { const a = signal(id, 0, t), b = signal(id, 1, t); seen.add(a.c); if (a.c !== 'r' && a.c !== 'ry' && b.c !== 'r' && b.c !== 'ry') clash++; if (!(a.left > 0 && a.left <= CYCLE)) clash++; }
   assert(!clash && ['g', 'y', 'r', 'ry'].every((c) => seen.has(c)), 'поперечным дорогам зелёный не горит одновременно');
   const I = J('index'), P = projection(I.proj), G = new Graph(); G.add('country', J('nav-country')); for (const a of I.areas) G.add(a.id, J('nav-' + a.id));
-  assert(G.edges.length > 40000 && G.poi.length > 300, 'граф дорог: отрезков ' + G.edges.length);
+  assert(G.edges.length > 120000 && G.poi.length > 1500, 'граф дорог: отрезков ' + G.edges.length);
   const go = (a, b, yaw = 0) => route(G, ...P.fwd(...a), yaw, ...P.fwd(...b)), T = [41.3137, 69.2487];
   for (const [n, to, lo, hi] of [['Самарканд', [39.6547, 66.9758], 270, 340], ['Нукус', [42.46, 59.61], 950, 1250], ['Термез', [37.22, 67.28], 600, 760], ['Фергана', [40.38, 71.78], 290, 380]]) { const t0 = Date.now(), r = go(T, to), km = r.dist / 1000; assert(km > lo && km < hi && r.time > 3600 && Date.now() - t0 < 3000, `Ташкент — ${n}: ${km.toFixed(0)} км, ${(r.time / 3600).toFixed(1)} ч`); }
   const r = go(T, [41.3113, 69.279]); assert(r.segs.every((s) => s.d === 1 || !G.edges.some((e) => e.a === s.a && e.b === s.b && e.one && Math.abs(e.L - (s.s1 - s.s0)) < 0.5)), 'против одностороннего движения не ведёт');

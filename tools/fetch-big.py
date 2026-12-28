@@ -68,7 +68,7 @@ def terrain():
 
 def detail(name):
     a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]
-    s, w, n, e = a['box']; k = a.get('split', 3)
+    s, w, n, e = a['box']; k = a.get('split', 3); name = a.get('src', name)
     def cell(tag, s, w, n, e, tries): # не отдали целиком — четырьмя частями
         bb = ','.join(f'{v:.5f}' for v in (s, w, n, e))
         if overpass(f'[out:json][timeout:250][bbox:{bb}];(way[highway];way[building];relation[building];way["building:part"];way[natural~"^(water|wood)$"];relation[natural=water];way[waterway~"^(river|canal|stream)$"];'

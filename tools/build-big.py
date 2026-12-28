@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SRC = os.environ.get('BIG_SRC') or sys.exit('задайте BIG_SRC')
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = f'{ROOT}/public/big'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = os.environ.get('BIG_OUT') or f'{ROOT}/public/big'
 DT, RT, HT, HC = 512, 16384, 65536, 512
 
 # ---------- проекция ----------
@@ -283,10 +283,10 @@ def main():
     ways = road_ways(); H = elevations(ways); print('дорог:', len(ways))
     AREAS = json.load(open(f'{HERE}/big-areas.json', encoding='utf8')); dt = set(); areas = []
     for k, a in AREAS.items():
-        if not glob.glob(f'{SRC}/d-{k}-*.json'): continue
+        if not glob.glob(f'{SRC}/d-{a.get("src", k)}-*.json'): continue
         s, w, n, e = a['box']; c = [fwd(s, w), fwd(s, e), fwd(n, w), fwd(n, e)]
         x0, x1 = math.ceil(max(c[0][0], c[2][0]) / DT), math.floor(min(c[1][0], c[3][0]) / DT); z0, z1 = math.ceil(max(c[2][1], c[3][1]) / DT), math.floor(min(c[0][1], c[1][1]) / DT)
-        T = {(i, j) for i in range(x0, x1) for j in range(z0, z1)}; dt |= T; areas.append(dict(id=k, title=a['title'], x0=x0 * DT, z0=z0 * DT, x1=x1 * DT, z1=z1 * DT, tiles=len(T)))
+        T = {(i, j) for i in range(x0, x1) for j in range(z0, z1) if any(inside((i + u) * DT, (j + v) * DT) for u in (0, 1) for v in (0, 1))}; dt |= T; areas.append(dict(id=k, src=a.get('src', k), spots=[[r, u] + [round(q) for q in fwd(la, lo)] for r, u, la, lo in a.get('spots', [])], title=a['title'], x0=x0 * DT, z0=z0 * DT, x1=x1 * DT, z1=z1 * DT, tiles=len(T)))
     # --- перекрёстки и рёбра
     use = collections.Counter()
     for w in ways.values():
@@ -420,7 +420,7 @@ def detail(A, dt, D, edges, name_idx):
     x0, z0, x1, z1 = A['x0'], A['z0'], A['x1'], A['z1']; W, Hh = x1 - x0, z1 - z0; rnd = random.Random(7)
     occ = Image.new('L', (W, Hh)); od = ImageDraw.Draw(occ); px = lambda p: [(x - x0, z - z0) for x, z in p]
     key = lambda x, z: (math.floor(x / DT), math.floor(z / DT)); ok = lambda k: k in dt
-    els = list(load(f'd-{A["id"]}-*.json')); cen = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+    els = list(load(f'd-{A.pop("src")}-*.json')); cen = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
     parts, outl = [], []
     for e in els:
         t = e.get('tags', {})
@@ -521,7 +521,7 @@ def detail(A, dt, D, edges, name_idx):
             if in_ring(x, z, p): tree(x, z, rnd.uniform(.8, 1.4))
     for i, j in dt: # дворы
         if not (x0 <= i * DT < x1 and z0 <= j * DT < z1): continue
-        for _ in range(420): tree((i + rnd.random()) * DT, (j + rnd.random()) * DT, rnd.uniform(.6, 1.1))
+        for _ in range(min(420, 60 + 3 * len(D[i, j]['b']))): tree((i + rnd.random()) * DT, (j + rnd.random()) * DT, rnd.uniform(.6, 1.1))
     write_json(f'{OUT}/sky-{A["id"]}.json', SKY); A['buildings'] = sum(cnt.values()); A['tall'] = len(SKY); print(A['title'], 'домов', sum(cnt.values()), dict(cnt), 'с высотой/этажностью', lev, 'заменено частями', swap, 'деревьев', nt)
 
 LAKES = lakes(); print('озёр и рек-полигонов:', len(LAKES))
