@@ -1130,20 +1130,22 @@ async function onWorld(ws, msg) {
     return;
   }
   // «Страна»: общая карта Узбекистана; комнаты по 60 человек; «только друзья» — видят и видны только друзьям
-  if (msg.type === 'world_join' && msg.place === 'uz') {
+  // «Большая карта» (place: 'big') — те же правила, но свои комнаты и координаты 1:1
+  if (msg.type === 'world_join' && (msg.place === 'uz' || msg.place === 'big')) {
+    const big = msg.place === 'big', lim = big ? BIG_LIM : UZ_LIM, hl = big ? 5000 : 400;
     const mode = msg.mode === 'friends' ? 'friends' : 'all';
     // всё, что ждёт базу, — до выбора комнаты: иначе два одновременных входа создают по своей комнате и один теряется
     const friends = new Set(await communityRepo.friendIds(user.id)), look = await plotLook(user);
     let key = null;
-    for (let i = 1; i <= 100 && !key; i++) { const k = `uz:${i}`, room = plotRooms.get(k); if (!room || room.size < UZ_CAP || room.has(user.id)) key = k; }
+    for (let i = 1; i <= 100 && !key; i++) { const k = `${big ? 'big' : 'uz'}:${i}`, room = plotRooms.get(k); if (!room || room.size < UZ_CAP || room.has(user.id)) key = k; }
     if (!key) return wsSend(ws, { type: 'world_error', message: 'В стране сейчас слишком много людей' });
     if (ws.world?.owner !== key) plotLeave(ws);
     const room = plotRooms.get(key) || new Map(), prev = room.get(user.id);
     if (prev && prev !== ws) { plotLeave(prev); wsSend(prev, { type: 'world_kicked', message: 'Вы зашли в страну из другой вкладки' }); }
     room.set(user.id, ws); plotRooms.set(key, room);
-    ws.world = { uz: true, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', ck: '', t: 0, said: 0, farT: 0 };
+    ws.world = { uz: true, big, lim, hl, ride: null, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, lim), y: num(msg.y, hl), z: num(msg.z, lim), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', ck: '', t: 0, said: 0, farT: 0 };
     const me = ws.world, peers = [...room.values()].filter((w) => w !== ws && w.world && uzSee(me, w.world, user.id, w.user.id)).map((w) => uzPeer(w.world));
-    wsSend(ws, { type: 'world_joined', owner: null, uz: true, access: 'uz', mode, me: user.id, peers });
+    wsSend(ws, { type: 'world_joined', owner: null, uz: !big, big, access: big ? 'big' : 'uz', mode, me: user.id, peers });
     uzBroadcast(ws, { type: 'world_peer', action: 'join', peer: uzPeer(me) });
     return;
   }
@@ -1166,15 +1168,16 @@ async function onWorld(ws, msg) {
   }
   const st = ws.world;
   if (msg.type === 'world_leave') return plotLeave(ws);
-  if (msg.type === 'world_invite' && msg.place === 'uz') { // позвать друга покататься по стране
+  if (msg.type === 'world_invite' && (msg.place === 'uz' || msg.place === 'big')) {
+    const place = msg.place; // позвать друга покататься по стране
     const target = await userByHandle(msg.handle);
     if (!target || !(await communityRepo.areFriends(user.id, target.id))) return wsSend(ws, { type: 'world_error', message: 'Позвать в страну можно только друга' });
     const key = 'uz>' + user.id + '>' + target.id;
     if (Date.now() - (plotInvites.get(key) || 0) < 15000) return wsSend(ws, { type: 'world_error', message: 'Подождите немного перед повторным приглашением' });
     plotInvites.set(key, Date.now());
-    const race = raceOf(user.id), raceName = race && race.state === 'lobby' ? String(msg.race || race.track).slice(0, 60) : null;
-    for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place: 'uz', race: raceName ? race.id : null, raceName });
-    notify(target.id, 'friend', { title: raceName ? '🏁 Зовут на гонку' : '🇺🇿 Зовут покататься', body: raceName ? `${user.handle} зовёт вас на гонку: ${raceName}` : `${user.handle} зовёт вас в «Страну»`, url: '/#world', tag: 'uz-invite-' + user.handle });
+    const race = raceOf(user.id), raceName = race && race.state === 'lobby' && !!race.pts === (place === 'big') ? (race.pts ? race.title || 'по улицам' : String(msg.race || race.track).slice(0, 60)) : null;
+    for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place, race: raceName ? race.id : null, raceName });
+    notify(target.id, 'friend', { title: raceName ? '🏁 Зовут на гонку' : '🇺🇿 Зовут покататься', body: raceName ? `${user.handle} зовёт вас на гонку: ${raceName}` : `${user.handle} зовёт вас ${place === 'big' ? 'на «Большую карту»' : 'в «Страну»'}`, url: '/#world', tag: place + '-invite-' + user.handle });
     return wsSend(ws, { type: 'world_invited', to: target.handle, online: socketsOf(target.id).length > 0 });
   }
   if (msg.type === 'world_invite') {
@@ -1207,10 +1210,10 @@ async function onWorld(ws, msg) {
 }
 
 // ---------- «Страна»: кто кого видит, кому что доходит ----------
-const UZ_LIM = 12000;
+const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
 const UZ_CARS = ['lochin', 'chaqqon', 'burgut', 'karvon', 'shunqor', 'qoplon']; // модели из public/autos.mjs
-const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck });
+const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null });
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
   const st = ws.world, room = plotRooms.get(st.owner); if (!room) return;
@@ -1227,9 +1230,10 @@ function onUzWorld(ws, msg, st) {
     const now = Date.now();
     const busy = now - st.t < 60; // рассылаем не чаще ~16 раз в секунду, но последнее положение запоминаем всегда
     if (!busy) st.t = now;
-    Object.assign(st, { x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '' });
+    const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = ridden?.car && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
+    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '' });
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride } : {}) };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);
@@ -1260,7 +1264,7 @@ function raceOf(uid) { for (const r of uzRaces.values()) if (r.players.has(uid) 
 function raceView(r) {
   const now = Date.now();
   return { id: r.id, track: r.track, laps: r.laps, host: r.hostHandle, state: r.state, in: r.state === 'count' ? Math.max(0, r.startAt - now) : 0,
-    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps };
+    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps, ...(r.pts ? { title: r.title, km: Math.round(r.len / 100) / 10, ...(r.state === 'lobby' || r.state === 'count' ? { pts: r.pts, marks: r.marks } : {}) } : {}) };
 }
 // кому показывать: участникам и всем в комнате, кто видит хозяина
 function raceSend(r, extra = {}) {
@@ -1302,10 +1306,28 @@ function raceLeave(uid) {
   } else if (p && !p.fin) p.out = true;
   raceSend(r); raceFinishCheck(r);
 }
+// гонка по улицам «Большой карты»: путь (точки) присылает хозяин, отметки сервер расставляет сам — каждые ~200 м и финиш (как raceMarks в big-peers.mjs)
+function openStreetRace(ws, msg, st) {
+  const user = ws.user, bad = (m) => wsSend(ws, { type: 'world_error', message: m });
+  const pts = Array.isArray(msg.pts) && msg.pts.length >= 2 && msg.pts.length <= 400 && msg.pts.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Math.abs(v) <= BIG_LIM)) ? msg.pts.map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]) : null;
+  if (!pts) return bad('Путь гонки не подходит');
+  let len = 0, l = 0, far = false; const marks = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len += d; l += d; if (d > 3000) far = true; if (l >= 200 && i < pts.length - 1) { marks.push(i); l = 0; } }
+  marks.push(pts.length - 1);
+  if (far || len < 300 || len > 16000) return bad('Гонка — от 300 метров до 16 километров');
+  if (Math.hypot(st.x - pts[0][0], st.z - pts[0][1]) > 200) return bad('Старт должен быть рядом с вами');
+  const c = chat.clean(String(msg.title || '').slice(0, 60)), title = c.error ? '' : chat.censor(c.text).slice(0, 60);
+  raceLeave(user.id);
+  const r = { id: 'r' + ++raceSeq + '-' + crypto.randomBytes(3).toString('hex'), room: st.owner, host: user.id, hostHandle: user.handle, track: 'street', title, pts, marks, laps: 1, cps: marks.length, len, state: 'lobby', created: Date.now(), startAt: 0, players: new Map(), timer: null };
+  r.players.set(user.id, { handle: user.handle, slot: 0, cp: 0, fin: 0, finAt: 0, place: 0, out: false });
+  uzRaces.set(r.id, r);
+  return raceSend(r);
+}
 function onUzRace(ws, msg, st) {
   const user = ws.user, op = msg.op, now = Date.now();
   if (op === 'list') return raceList(ws);
   if (op === 'open') {
+    if (st.big) return openStreetRace(ws, msg, st);
     const track = String(msg.track || ''), laps = Math.max(1, Math.min(3, msg.laps | 0)), cps = msg.cps | 0, len = Number(msg.len);
     if (!/^[a-z]{2,8}$/.test(track) || cps < 3 || cps > 300 || !(len >= 100 && len <= 6000)) return wsSend(ws, { type: 'world_error', message: 'Нет такой трассы' });
     raceLeave(user.id);
@@ -1338,7 +1360,8 @@ function onUzRace(ws, msg, st) {
     const p = r.players.get(user.id), n = msg.n | 0;
     if (!p || p.out || p.fin || (r.state !== 'run' && r.state !== 'count') || now < r.startAt) return;
     const t = (now - r.startAt) / 1000;
-    if (n <= p.cp || n > r.cps || t < (n * (r.len * r.laps)) / r.cps / 50) return; // только вперёд и не быстрее 50 м/с
+    if (n <= p.cp || n > r.cps || t < (n * (r.len * r.laps)) / r.cps / (r.pts ? 85 : 50)) return; // только вперёд и не быстрее 50 м/с
+    if (r.pts && (n !== p.cp + 1 || Math.hypot(st.x - r.pts[r.marks[n - 1]][0], st.z - r.pts[r.marks[n - 1]][1]) > 90)) return; // уличная гонка: отметки подряд и машина правда там
     p.cp = n;
     if (n >= r.cps) { p.fin = Math.round(t * 100) / 100; p.finAt = now; p.place = [...r.players.values()].filter((q) => q.fin).length; }
     raceSend(r); return raceFinishCheck(r);

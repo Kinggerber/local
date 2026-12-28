@@ -15,7 +15,7 @@ export function createWork(w) {
   async function order() {
     busy = true; const my = ++turn; try {
       const L = await w.places(), pickNear = (a, b) => { const q = L.filter((p) => p.d > a && p.d < b); return q[Math.floor(Math.random() * q.length)]; }, from = pickNear(120, 900) || pickNear(60, 1800); if (my !== turn || !kind) return;
-      if (!from || L.length < 4) { w.say(t('Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд или Бухару.')); wait = 40; return; }
+      if (!from || L.length < 4) { w.say(t('Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд, Бухару или Хиву.')); wait = 40; return; }
       const r = await w.route(from.x, from.z, from.title); if (my !== turn || !kind) return; if (!r || r.dist > 4000) { w.stopNav(); wait = 1; return; }
       const e = end(r), far = L.filter((p) => { const d = Math.hypot(p.x - e[0], p.z - e[1]); return d > 700 && d < 1800 + Math.min(4200, S.work.trips * 250); }), to = far[Math.floor(Math.random() * far.length)]; if (!to) { w.stopNav(); wait = 1; return; }
       job = { stage: 'go', from, to, x: e[0], z: e[1], fines: 0, crash: 0, harsh: 0, time: 0, limit: 0, dist: 0 }; w.mark({ x: e[0], z: e[1], kind, person: kind === 'taxi' }); w.say(`${JOBS[kind].icon} ${t(kind === 'taxi' ? 'Новый заказ. Пассажир ждёт' : 'Новый заказ. Посылка ждёт')}: ${from.title}`); note();
@@ -30,7 +30,7 @@ export function createWork(w) {
   const api = {
     last: null, get kind() { return kind; }, get job() { return job && { ...job }; }, get up() { return S.up; },
     line() { if (!job) return ''; if (job.stage === 'go') return t(kind === 'taxi' ? 'К пассажиру' : 'За посылкой'); const s = Math.round(job.limit - job.time), a = Math.abs(s); return `${JOBS[kind].icon} ${s < 0 ? '−' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')} · ${fare(kind, job.dist, 4).pay} 🪙`; },
-    start(k) { if (!JOBS[k] || kind === k) return false; if (!S.practice) { w.say(t('Для работы нужны права. Сдайте экзамен.')); return false; } if (w.rules.exam) return false; if (kind) api.stop(); kind = k; wait = 1; px = null; w.livery(k === 'taxi'); w.say(t('Вы на линии. Ищем заказ…')); note(); return true; },
+    start(k) { if (!JOBS[k] || kind === k) return false; if (!S.practice) { w.say(t('Для работы нужны права. Сдайте экзамен.')); return false; } if (w.rules.exam || w.racing?.()) return false; w.begin?.(); if (kind) api.stop(); kind = k; wait = 1; px = null; w.livery(k === 'taxi'); w.say(t('Вы на линии. Ищем заказ…')); note(); return true; },
     stop() { if (!kind) return; const had = job; kind = null; drop(had ? 'Смена закончена, заказ отменён' : 'Смена закончена'); w.livery(false); note(); },
     skip() { if (job) drop('Заказ отменён'); }, async again() { if (job) await w.route(job.x, job.z, (job.stage === 'go' ? job.from : job.to).title); },
     buy(k) { const U = UPS[k], n = S.up[k]; if (!U || n >= U.max) return false; if (!w.rules.spend(U.price[n])) { w.say(t('Не хватает монет')); return false; } S.up[k]++; w.rules.save(); w.say(t('Готово, поставили!')); return true; },

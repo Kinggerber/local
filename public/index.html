@@ -663,6 +663,7 @@
   .bigcam { position: absolute; right: 24px; bottom: 302px; padding: 5px 10px; border-radius: 12px; background: #000a; font-size: 14px; } .bigcam[hidden] { display: none; } .bigcam.over { background: #b91c1c; } .bigflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; } .bigflash.on { animation: bigflash .45s ease-out; } @keyframes bigflash { 0% { opacity: .75; } 100% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .bigflash.on { animation: none; } }
   .bigcars { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; } .bigcars button { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; } .bigcars small { font-weight: 500; opacity: .75; } .bigcars button.on { outline: 2px solid var(--accent, #4f6bff); }
   .bigpaints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bigpaints button { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #8886; } .bigpaints button.on { outline: 3px solid var(--accent, #4f6bff); outline-offset: 2px; }
+  .bigpeer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; } .bigpeer b { flex: 1 1 150px; } .bigsit { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); pointer-events: auto; padding: 10px 16px; border-radius: 14px; background: #7c3aed; color: #fff; font-weight: 700; } .bigsit[hidden] { display: none; }
   .bigups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; } .bigups button { display: grid; gap: 2px; justify-items: start; text-align: left; } .bigups small { font-weight: 500; opacity: .8; }
   .bigstat { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; } .bigfine { display: flex; align-items: center; gap: 10px; margin: 6px 0; } .bigfine > span { flex: 1; } .bigquiz { display: grid; gap: 8px; justify-items: stretch; } .bigquiz p { margin: 0; } .bigquiz button { text-align: left; } .bigquiz .ok { background: #15803d; color: #fff; opacity: 1; } .bigquiz .bad { background: #b91c1c; color: #fff; opacity: 1; }
   .bigmap .uzmapbar input { flex: 1; min-width: 150px; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 16px; } .bigfind { flex-basis: 100%; display: grid; gap: 4px; max-height: 260px; overflow: auto; } .bigfind button { text-align: left; background: #ffffff14; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; min-height: 0; }
@@ -5843,7 +5844,7 @@ async function visitPlot(handle) {
   closeGame(); worldOwner = own ? null : handle; worldTab = 'world';
   return openGame();
 }
-function worldJoin() { if (game?.big) return; /* большая карта пока без игроков рядом */ if (game?.uz) return uzJoin(); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(game.city ? { type: 'world_join', place: 'city', country: game.country()?.id || 'mix' } : { type: 'world_join', owner: worldOwner || account.handle })); }
+function worldJoin() { if (game?.big) return bigT?.join(); if (game?.uz) return uzJoin(); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(game.city ? { type: 'world_join', place: 'city', country: game.country()?.id || 'mix' } : { type: 'world_join', owner: worldOwner || account.handle })); }
 const isGameTab = () => worldTab === 'world' || worldTab === 'city';
 async function openGame() {
   if (worldTab !== 'city') worldTab = 'world';
@@ -5933,7 +5934,7 @@ async function openCountry() {
   } catch (e) { worldHint(''); gbox.remove(); $('worldView').classList.remove('game'); document.body.classList.remove('in-world'); gameControls(false); $('worldPanel').insertAdjacentHTML('afterbegin', `<p class="err">Не получилось загрузить страну${e?.message ? ': ' + esc(e.message) : ''}. Браузер должен поддерживать WebGL.</p>`); }
 }
 // --- «Большая карта»: Узбекистан 1:1, мир грузится кусками вокруг игрока (public/big.mjs) ---
-let BIG = null, BIGP = null, bigPanel = null, bigSave = 0;
+let BIG = null, BIGP = null, BIGT = null, bigPanel = null, bigT = null, bigCall = null, bigSave = 0;
 async function openBig() {
   const left = () => section !== 'world' || worldTab !== 'big';
   worldTabs(); worldHint('');
@@ -5943,24 +5944,26 @@ async function openBig() {
   av = await r.json();
   $('worldTitle').textContent = '🗺 Узбекистан 1:1';
   drawBigPanel(null);
-  try { BIG ??= await import('/big.mjs'); BIGP ??= await import('/big-panel.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить карту страны.'; return; }
+  try { BIG ??= await import('/big.mjs'); BIGP ??= await import('/big-panel.mjs'); BIGT ??= await import('/big-together.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить карту страны.'; return; }
   if (left() || game || document.querySelector('#worldView .gamebox')) return;
   $('worldView').classList.add('game'); document.body.classList.add('in-world'); gameControls(true);
   const gbox = document.createElement('div'); gbox.className = 'gamebox'; $('worldView').prepend(gbox);
   try {
-    const g = await BIG.createBig(gbox, { cfg: av.config, body: av.config.body, quality: local.get('pb_world_q') || undefined, at: local.get('pb_big_at') || undefined, onRules: () => bigPanel?.refresh() });
+    const g = await BIG.createBig(gbox, { cfg: av.config, body: av.config.body, quality: local.get('pb_world_q') || undefined, at: local.get('pb_big_at') || undefined, onRules: () => bigPanel?.refresh(), onCrew: () => bigT?.draw(), onRace: (q) => bigT?.openRace(q) });
     if (left() || !gbox.isConnected) { g.dispose(); return; }
     game = g; window.pbGame = g;
     drawBigPanel(g);
+    bigT?.dispose(); bigT = BIGT.createTogether({ game: g, root: $('worldPanel'), el: () => (game === g ? $('bigTogether') : null), esc, t: (x) => I18N.t(x), toast, store: local, send: (d) => !!(game === g && ws && ws.readyState === WebSocket.OPEN && (ws.send(JSON.stringify(d)), true)) }); bigT.draw(); if (bigCall) { bigT.invite(bigCall.from, bigCall.race); bigCall = null; }
+    connect(worldJoin);
     clearInterval(bigSave); bigSave = setInterval(() => { if (game !== g) return clearInterval(bigSave); const s = g.state(); if (s.loaded) local.set('pb_big_at', { x: s.x, z: s.z, yaw: s.yaw }); }, 5000); /* место в игре — только в этом браузере */
   } catch (e) { gbox.remove(); $('worldView').classList.remove('game'); document.body.classList.remove('in-world'); gameControls(false); if (!left()) $('worldPanel').insertAdjacentHTML('afterbegin', `<p class="err">Не получилось загрузить страну${e?.message ? ': ' + esc(e.message) : ''}. Браузер должен поддерживать WebGL.</p>`); }
 }
 function drawBigPanel(g) {
   $('worldPanel').innerHTML = `<p class="block-title">Большая карта: вся страна 1:1</p>
-    <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде и Бухаре. Другие города добавим по очереди.</p>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде, Бухаре и Хиве. Другие города добавим по очереди.</p>
     <div class="chipset"><button type="button" class="secondary" data-big="car">🚗 Сесть / выйти (F)</button><button type="button" class="secondary" data-big="map">🗺 Карта (M)</button><button type="button" class="secondary" data-big="view">🎥 Вид (C)</button>
       <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
-    ${g ? `<p class="block-title" style="margin-top:12px">Гараж</p><div id="bigGarage"></div><p class="block-title" style="margin-top:12px">Права и штрафы</p><div id="bigRules"></div><p class="block-title" style="margin-top:12px">Работа</p><div id="bigWork"></div>` : ''}
+    ${g ? `<p class="block-title" style="margin-top:12px">Вместе с друзьями</p><div id="bigTogether"></div><p class="block-title" style="margin-top:12px">Гараж</p><div id="bigGarage"></div><p class="block-title" style="margin-top:12px">Права и штрафы</p><div id="bigRules"></div><p class="block-title" style="margin-top:12px">Работа</p><div id="bigWork"></div>` : ''}
     <p class="block-title" style="margin-top:12px">Подробные районы</p>
     <div class="chipset">${g ? g.areas().map((a) => `<button type="button" class="secondary" data-bigarea="${esc(a.id)}">🏙 ${esc(a.title)}</button> <span class="muted" style="font-size:12px;align-self:center">${a.km2} км² · домов: ${a.buildings.toLocaleString('ru')}</span>${a.spots.map((q) => `<button type="button" class="secondary" data-bigspot="${q.x},${q.z}" data-noi18n>${esc(q.name)}</button>`).join('')}`).join('') : '<span class="muted">Загружаю…</span>'}</div>
     <p class="block-title" style="margin-top:12px">Поехать в город</p>
@@ -6176,14 +6179,17 @@ let worldMe = null;
 function worldSayLog(handle, text) { worldLog.push({ handle, text }); worldLog = worldLog.slice(-30); const el = $('wLog'); if (el) { el.innerHTML = worldLogHtml(); el.scrollTop = el.scrollHeight; } }
 const worldLogHtml = () => worldLog.map((l) => `<div><b>${esc(l.handle)}:</b> ${esc(l.text)}</div>`).join('') || `<span class="muted">Здесь будут реплики. Их видят только те, кто сейчас ${worldTab === 'city' ? 'в городе' : 'на участке'}, и они нигде не сохраняются.</span>`;
 function onWorldMsg(m) {
+  if (m.type === 'world_invite_in' && m.place === 'big') { appBar.show('invite', m.race ? `🏁 ${m.from} зовёт вас на гонку${m.raceName ? ': ' + m.raceName : ''}` : `🗺 ${m.from} зовёт вас на «Большую карту»`, { tone: 'ok', actionText: m.race ? 'Участвовать' : 'Поехать', action: () => { appBar.hide('invite'); if (game?.big) return bigT?.invite(m.from, m.race); bigCall = { from: m.from, race: m.race }; if (section !== 'world') { worldTab = 'big'; return showSection('world'); } closeGame(); worldTab = 'big'; openBig(); } }); Sound.chime(); return; }
   if (m.type === 'world_invite_in' && m.place === 'uz' && m.race) { appBar.show('invite', `🏁 ${m.from} зовёт вас на гонку${m.raceName ? ': ' + m.raceName : ''}`, { tone: 'ok', actionText: 'Участвовать', action: () => { appBar.hide('invite'); uzRaceJoin = m.race; if (game?.uz) { uzSendRace({ op: 'join', id: m.race }); uzRaceJoin = null; return; } if (section !== 'world') { worldTab = 'country'; return showSection('world'); } closeGame(); worldTab = 'country'; openCountry(); } }); Sound.chime(); return; }
   if (m.type === 'world_invite_in' && m.place === 'uz') { appBar.show('invite', `🇺🇿 ${m.from} зовёт вас покататься по стране`, { tone: 'ok', actionText: 'Поехать', action: () => { appBar.hide('invite'); uzMeetHandle = m.from; if (game?.uz) return uzMeetTry(); if (section !== 'world') { worldTab = 'country'; return showSection('world'); } closeGame(); worldTab = 'country'; openCountry(); } }); Sound.chime(); return; }
   if (m.type === 'world_invite_in') { appBar.show('invite', `🏡 ${m.from} зовёт вас в гости`, { tone: 'ok', actionText: 'Зайти', action: () => { appBar.hide('invite'); visitPlot(m.from); } }); Sound.chime(); return; }
   if (m.type === 'world_invited') return toast('🏡', 'Приглашение отправлено', m.online ? `${m.to} увидит его сейчас` : `${m.to} не в сети — придёт уведомление`);
   if (m.type === 'world_error') return toast('🏡', 'Не получилось', m.message);
   if (m.type === 'world_kicked' && game?.uz) { game.clearPeers(); worldHere = []; return toast('🇺🇿', 'Страна', m.message); }
+  if (m.type === 'world_kicked' && game?.big) return bigT?.onMsg(m);
   if (m.type === 'world_kicked') { toast('🏡', 'Вы снова дома', m.message); if (worldOwner) visitPlot(null); return; }
   if (!game) return;
+  if (game.big) return bigT?.onMsg(m);
   if (m.type === 'world_joined' && game.uz) { worldMe = m.me; game.setMe?.(m.me, account?.handle); game.clearPeers(); m.peers.forEach((p) => game.peerJoin(p)); worldHere = m.peers.map((p) => p.handle); setTimeout(uzMeetTry, 300); uzSendRace({ op: 'list' }); if (uzRaceJoin) { uzSendRace({ op: 'join', id: uzRaceJoin }); uzRaceJoin = null; } return drawUzPeople(); }
   if (m.type === 'world_race' && game.uz) { if (m.op === 'list') { uzRaces = m.races; return drawUzRace(); } if (m.op === 'state') { if (m.closed) { const was = m.race.players.some((p) => p.id === worldMe); uzRaces = uzRaces.filter((x) => x.id !== m.race.id); if (was && !m.race.players.some((p) => p.id === worldMe && p.slot === 0)) { game.cancelJob(); toast('🏁', 'Гонка', 'Хозяин закрыл заезд'); } return drawUzRace(); } return uzRaceState(m.race); } }
   if (m.type === 'world_peer' && game.uz) { if (m.action === 'join') { game.peerJoin(m.peer); worldHere = [...new Set([...worldHere, m.peer.handle])]; if (uzMeetHandle === m.peer.handle) setTimeout(uzMeetTry, 300); } else { const h = game.peers().find((p) => p.id === m.id)?.handle; game.peerLeave(m.id); worldHere = worldHere.filter((x) => x !== h); } return drawUzPeople(); }
@@ -6491,7 +6497,7 @@ function drawBuildSel() {
     <button type="button" class="secondary" data-btool="rotate">↻</button><button type="button" class="secondary" data-bsel="copy">⧉ Копия</button><button type="button" class="secondary" data-bsel="del" style="color:var(--bad)">🗑 Удалить</button></div></div>`;
   const c = $('bColor'); if (c) c.value = buildSel.c || d.color || '#c8a27a';
 }
-function closeGame() { leavePlace(true); clearInterval(cityTimer); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'world_leave' })); gameMode = 'walk'; buildTool = null; buildSel = null; if (game) { game.dispose(); game = null; window.pbGame = null; } $('worldView').classList.remove('game'); document.querySelectorAll('#worldView .gamebox').forEach((b) => b.remove()); document.body.classList.remove('in-world'); gameControls(false); }
+function closeGame() { leavePlace(true); bigT?.dispose(); bigT = null; clearInterval(cityTimer); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'world_leave' })); gameMode = 'walk'; buildTool = null; buildSel = null; if (game) { game.dispose(); game = null; window.pbGame = null; } $('worldView').classList.remove('game'); document.querySelectorAll('#worldView .gamebox').forEach((b) => b.remove()); document.body.classList.remove('in-world'); gameControls(false); }
 function drawGamePanel() {
   const d = av.config, B = W4.BODIES, city = skyCoords().name, t = local.get('pb_world_time'), wx = local.get('pb_world_wx') || 'auto';
   const modeBar = worldOwner || worldTab === 'city' ? '' : `<div class="ptabs" style="margin-bottom:10px"><button type="button" class="secondary ${gameMode === 'walk' ? 'on' : ''}" data-gmode="walk">🚶 Гулять</button><button type="button" class="secondary ${gameMode === 'build' ? 'on' : ''}" data-gmode="build">🔨 Строить</button></div>`;

@@ -278,6 +278,7 @@ def elevations(ways):
             if v > 0.2 and v > H.get(m, 0): H[m] = v; heapq.heappush(pq, (-v, m))
     print('мостов-эстакад:', n, 'точек на подъёмах:', len(H)); return H
 
+OLD = {"khiva": (41.3785, 60.3600, 1600), "bukhara": (39.7758, 64.4150, 1100)} # старые кварталы: центр и радиус, м
 POI = collections.defaultdict(list)
 def main():
     ways = road_ways(); H = elevations(ways); print('дорог:', len(ways))
@@ -453,7 +454,7 @@ def detail(A, dt, D, edges, name_idx):
         if hist in ('building', 'monument', 'mausoleum', 'madrasa', 'tomb', 'mosque', 'castle', 'fort', 'caravanserai', 'minaret', 'city_gate') or kind in ('mosque', 'mausoleum', 'madrasa', 'minaret') or re.search('madrasa|мадраса|медресе|masjid|мечет|maqbara|мавзол|minor[ai]|минарет|xonaqo', (src.get('name', '') + ' ' + src.get('name:uz', '') + ' ' + src.get('name:ru', '')).lower()): typ = 8 # старинное: кирпич, арки, изразцы
         if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 9 # крепость: глина и кирпич без изразцов
         elif hist and t.get('man_made') == 'tower' and 'brick' in t.get('building:material', ''): typ = 11 # кирпичный минарет ярусами, без куполов между ними
-        elif typ == 8 and A['id'] == 'bukhara' and a < 1500: typ = 10 # в Бухаре старина почти вся из голого кирпича
+        elif typ == 8 and A['id'] in ('bukhara', 'khiva') and a < 1500 and t.get('man_made') != 'tower': typ = 10 # в Бухаре и Хиве старина почти вся из голого кирпича
         h, lv = numf(t.get('height')), numf(t.get('building:levels')); jit = int(hashlib.md5(f'{c[0]:.0f},{c[1]:.0f}'.encode()).hexdigest()[:4], 16) / 65535
         if h or lv: lev += 1
         if not h: h = lv * 3.1 + 1 if lv else {1: 15.5 if ln > 30 else 12.5, 2: 5 + (jit > .5) * 3.5 + (a > 900) * 3.5, 3: 9.5 + (a > 900) * 3, 4: 3.4 + (a > 400) * 3, 5: 8, 8: 7 + (a > 500) * 3 + (a > 1500) * 2, 9: 10, 10: 6 + (a > 500) * 3, 6: 4.5}.get(typ) or (13.5 if 9 <= wd <= 17 and ln > 34 else 3.6 + jit * 1.6 if a < 260 else 5 + jit * 5)
@@ -461,6 +462,10 @@ def detail(A, dt, D, edges, name_idx):
         if typ in (0, 3) and h > 28: typ = 1 if typ == 0 and h < 45 else 2
         mh = numf(t.get('min_height')) or (numf(t.get('building:min_level')) or 0) * 3.1; h = min(max(h, mh + .5), 300)
         rs = {'dome': 1, 'onion': 1, 'pyramidal': 2, 'cone': 2, 'conical': 2, 'hipped': 3, 'gabled': 3}.get(t.get('roof:shape'), 3 if typ == 0 and a < 260 and len(p) <= 6 and jit > .35 and own is None else 0)
+        if 'Kalta Minor' in src.get('name', '') or t.get('roof:shape') == 'flat': rs = 4 # точно без купола
+        old = OLD.get(A['id'])
+        if typ == 2 and h < 20 and old: typ = 3 # стеклянных фасадов в старых городах почти нет
+        if typ == 0 and h < 9 and old and math.dist(c, fwd(*old[:2])) < old[2]: typ, rs = 12, 0 # старые кварталы: глиняные дома с плоской крышей
         rh = numf(t.get('roof:height')) or 0; T = D[k]; ox, oz = k[0] * DT, k[1] * DT
         T['b'].append([round(h * 10), round(mh * 10), typ, rs, round(rh * 10), name_idx(T, names(t)) if t.get('name') else -1, delta(p, ox, oz)] + [delta(simplify(q + q[:1], .25)[:-1], ox, oz) for q in inn if len(q) > 3])
         cnt[typ] += 1

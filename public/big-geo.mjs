@@ -152,7 +152,7 @@ const WALL = { // цвета стен по виду дома: светлая ш�
   0: [[226, 214, 190], [214, 196, 162], [232, 226, 212], [198, 176, 142], [220, 204, 180], [205, 190, 170], [190, 150, 120]],
   1: [[222, 214, 198], [206, 200, 188], [228, 208, 176], [198, 204, 206], [216, 190, 160], [236, 232, 222]],
   2: [[118, 142, 158], [150, 165, 172], [206, 202, 194], [96, 116, 132], [186, 178, 166]],
-  3: [[232, 222, 200], [220, 206, 178], [236, 232, 226]], 4: [[170, 168, 162], [186, 176, 160], [150, 154, 156]], 5: [[214, 184, 132], [226, 206, 168]], 6: [[190, 192, 194]], 8: [[216, 184, 136], [208, 174, 126], [222, 194, 150]], 9: [[204, 168, 122], [198, 162, 116]], 10: [[206, 172, 126], [198, 164, 118], [212, 182, 138]], 11: [[206, 172, 126]],
+  3: [[232, 222, 200], [220, 206, 178], [236, 232, 226]], 4: [[170, 168, 162], [186, 176, 160], [150, 154, 156]], 5: [[214, 184, 132], [226, 206, 168]], 6: [[190, 192, 194]], 8: [[216, 184, 136], [208, 174, 126], [222, 194, 150]], 9: [[204, 168, 122], [198, 162, 116]], 10: [[206, 172, 126], [198, 164, 118], [212, 182, 138]], 11: [[206, 172, 126]], 12: [[204, 176, 134], [196, 166, 122], [214, 188, 148], [188, 158, 118]],
 };
 const ROOF = [[122, 116, 110], [146, 92, 70], [104, 112, 118], [150, 140, 126], [98, 118, 104], [168, 164, 158]];
 export function buildingRings(b) { return b.slice(6).map((d) => undelta(d)); }
@@ -164,7 +164,7 @@ function buildingsGeo(list, H, ox, oz, filter) {
     const [h10, mh10, typ, rs, rh10] = b, rings = buildingRings(b), P = rings[0]; if (P.length < 3) continue;
     let y0 = 1e9, cx = 0, cz = 0; for (const [x, z] of P) { y0 = Math.min(y0, H.at(ox + x, oz + z)); cx += x; cz += z; } cx /= P.length; cz /= P.length;
     const s = hash(Math.round(ox + cx), Math.round(oz + cz)), s2 = hash(Math.round(oz + cz), Math.round(ox + cx)), pal = WALL[typ] || WALL[0], wc = pal[Math.floor(s * pal.length)], f = 0.92 + s2 * 0.14, col = wc.map((c) => Math.min(255, c * f)), rc = (typ > 8 ? [176, 150, 116] : typ === 0 ? ROOF[Math.floor(s2 * ROOF.length)] : ROOF[s2 > 0.5 ? 0 : 5]).map((c) => c * (0.92 + s * 0.14));
-    const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = typ === 2 && (s > 0.45 || h10 > 450) ? 1 : 0, kind = glass ? 7 : typ, seed = Math.floor(s2 * 97);
+    const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = typ === 2 && (s > 0.45 || h10 > 450) ? 1 : 0, kind = glass ? 7 : typ === 12 ? 0 : typ, seed = Math.floor(s2 * 97);
     rings.forEach((R, ri) => {
       let area = 0; for (let i = 0; i < R.length; i++) { const a = R[i], q = R[(i + 1) % R.length]; area += a[0] * q[1] - q[0] * a[1]; }
       const sg = (area > 0 ? 1 : -1) * (ri ? -1 : 1); let u = 0;
@@ -190,7 +190,7 @@ function buildingsGeo(list, H, ox, oz, filter) {
     const c2 = P.map(([x, z]) => new Vector2(x, z)), hs = rings.slice(1).map((r) => r.map(([x, z]) => new Vector2(x, z))); let tris = []; try { tris = ShapeUtils.triangulateShape(c2, hs); } catch { tris = []; }
     const all = [].concat(...rings), base = B.count; for (const [x, z] of all) vr(x, top, z, [0, 1, 0], rc);
     for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(base + t[0], base + t[1], base + t[2]); else B.i.push(base + t[0], base + t[2], base + t[1]); }
-    if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40) || ((typ === 8 || typ === 10) && P.length >= 7 && round(P, cx, cz))) { // купол или шатёр
+    if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40) || (rs !== 4 && (typ === 8 || typ === 10) && P.length >= 7 && round(P, cx, cz))) { // купол или шатёр
       let R = 1e9; for (const [x, z] of P) R = Math.min(R, Math.hypot(x - cx, z - cz)); R = Math.max(1, R); const rh = rh10 / 10 || R * (rs === 2 ? 0.7 : 0.95), n = 16, m = rs === 2 ? 1 : 6, k = D.count;
       for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, f2 = (j / m) * Math.PI / 2, r = rs === 2 ? R * (1 - j) : R * Math.cos(f2), y = rs === 2 ? rh * j : rh * Math.sin(f2), up = rs === 2 ? 0.6 : Math.sin(f2), sd = rs === 2 ? 0.8 : Math.cos(f2); D.v(cx + Math.cos(a) * r, top + y, cz + Math.sin(a) * r, Math.cos(a) * sd, up, Math.sin(a) * sd); }
       for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = k + j * (n + 1) + i, c = a + n + 1; D.i.push(a, c, a + 1, a + 1, c, c + 1); }

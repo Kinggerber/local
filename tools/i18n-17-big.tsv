@@ -2,7 +2,7 @@
 Большая карта	Katta xarita	Big map
 Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
 Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
-Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде и Бухаре. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand va Buxoroda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand and Bukhara. Other cities will be added one by one.
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде, Бухаре и Хиве. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand, Buxoro va Xivada. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand, Bukhara and Khiva. Other cities will be added one by one.
 Подробные районы	Batafsil hududlar	Detailed areas
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
@@ -183,8 +183,8 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 короче путь	yo'li qisqaroq	shorter stopping
 острее руль	rul o'tkirroq	sharper steering
 Подъедьте к зелёному столбу света и остановитесь. Оценку снижают штрафы, удары, резкая езда и опоздание, за 4,5 и выше дают чаевые. Перенестись по карте с заказом нельзя. Пассажиры и заказы вымышленные	Yashil nur ustuniga borib to'xtang. Jarimalar, urilishlar, keskin haydash va kechikish bahoni tushiradi, 4,5 va undan yuqorisiga choychaqa beriladi. Buyurtma bilan xarita orqali ko'chib o'tib bo'lmaydi. Yo'lovchilar va buyurtmalar to'qima	Drive to the green beam of light and stop. Fines, knocks, harsh driving and lateness lower the rating; 4.5 and above earns a tip. You cannot jump across the map with an order. Passengers and orders are fictional
-Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд или Бухару.	Bu yerda buyurtma deyarli yo'q. Toshkent, Samarqand yoki Buxoroga o'ting.	There are hardly any orders here. Move to Tashkent, Samarkand or Bukhara.
-Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд или Бухару.	Bu yerda imtihon o'tkazib bo'lmaydi. Toshkent, Samarqand yoki Buxoroga o'ting.	There is nowhere to hold the exam here. Jump to Tashkent, Samarkand or Bukhara.
+Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд, Бухару или Хиву.	Bu yerda buyurtma deyarli yo'q. Toshkent, Samarqand, Buxoro yoki Xivaga o'ting.	There are hardly any orders here. Move to Tashkent, Samarkand, Bukhara or Khiva.
+Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд, Бухару или Хиву.	Bu yerda imtihon o'tkazib bo'lmaydi. Toshkent, Samarqand, Buxoro yoki Xivaga o'ting.	There is nowhere to hold the exam here. Jump to Tashkent, Samarkand, Bukhara or Khiva.
 Новый заказ. Пассажир ждёт	Yangi buyurtma. Yo'lovchi kutmoqda	New order. Passenger waiting
 Новый заказ. Посылка ждёт	Yangi buyurtma. Jo'natma kutmoqda	New order. Parcel waiting
 Пассажир сел. Едем	Yo'lovchi o'tirdi. Ketdik	Passenger on board. Heading to
@@ -203,3 +203,37 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 Не хватает монет	Tanga yetmaydi	Not enough coins
 Готово, поставили!	Tayyor, o'rnatildi!	Done, fitted!
 Бухара	Buxoro	Bukhara
+Вместе с друзьями	Do'stlar bilan birga	With friends
+Вы играете одни: другие вас не видят, и вы их тоже	Siz yolg'iz o'ynayapsiz: boshqalar sizni ko'rmaydi, siz ham ularni	You play alone: others cannot see you, and you cannot see them
+К нему	Yoniga	Go to them
+Ехать следом	Ortidan yurish	Follow
+Не следовать	Kuzatmaslik	Stop following
+Подойдите пешком к машине друга и нажмите G — поедете пассажиром. H — сигнал, E — помахать	Do'stingiz mashinasiga piyoda borib, G ni bosing — yo'lovchi bo'lib ketasiz. H — signal, E — qo'l silkish	Walk up to a friend's car and press G to ride as a passenger. H — horn, E — wave
+Подвезу!	Olib boraman!	Need a lift?
+Гонки по улицам	Ko'cha poygalari	Street races
+Позвать на гонку	Poygaga chaqirish	Invite to the race
+Друзья жмут «🏁» в своём списке гонок или принимают приглашение ниже	Do'stlar o'z poygalar ro'yxatida «🏁» ni bosadi yoki quyidagi taklifni qabul qiladi	Friends press “🏁” in their list of races or accept the invitation below
+Устроить гонку отсюда до места (или нажмите 🏁 на карте)	Shu yerdan biror joygacha poyga (yoki xaritada 🏁 ni bosing)	Start a race from here to a place (or press 🏁 on the map)
+Рядом нет известных мест — выберите точку на карте	Yaqinda taniqli joy yo'q — xaritada nuqta tanlang	No known places nearby — pick a point on the map
+На гонке улицы пустые и без камер. Уличные машины и прохожие у каждого игрока свои	Poygada ko'chalar bo'sh va kamerasiz. Ko'chadagi mashinalar va o'tkinchilar har bir o'yinchida o'ziniki	During a race the streets are empty and have no cameras. Street cars and passers-by are different for each player
+Гонка сюда	Shu yergacha poyga	Race here
+Чтобы гоняться, выберите «Со всеми» или «Только с друзьями».	Poyga uchun «Hamma bilan» yoki «Faqat do'stlar bilan»ni tanlang.	To race, choose “With everyone” or “Friends only”.
+Гонка — от 500 метров до 15 километров	Poyga — 500 metrdan 15 kilometrgacha	A race is from 500 metres to 15 kilometres
+Гонка — от 300 метров до 16 километров	Poyga — 300 metrdan 16 kilometrgacha	A race is from 300 metres to 16 kilometres
+Путь гонки не подходит	Poyga yo'li mos emas	The race path is not valid
+Старт должен быть рядом с вами	Start yoningizda bo'lishi kerak	The start must be near you
+Друг уехал — вы вышли	Do'stingiz ketdi — siz tushdingiz	Your friend left — you got out
+Друг перенёсся — вы вышли	Do'stingiz ko'chib o'tdi — siz tushdingiz	Your friend jumped away — you got out
+Друг вышел из машины	Do'stingiz mashinadan tushdi	Your friend got out of the car
+едет с вами	siz bilan ketyapti	is riding with you
+Вы в машине у	Siz mashinadasiz:	You are in the car of
+G — выйти	G — tushish	G — get out
+Выйти (G)	Tushish (G)	Get out (G)
+Сесть к	O'tirish:	Ride with
+Финиш	Marra	Finish
+Старт!	Start!	Go!
+Финиш! Ждём остальных…	Marra! Qolganlarni kutyapmiz…	Finish! Waiting for the others…
+место из	-o'rin, jami	place of
+Вы рядом с	Siz yonidasiz:	You are next to
+по улицам	ko'chalar bo'ylab	through the streets
+Хива	Xiva	Khiva

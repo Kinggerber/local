@@ -8,13 +8,15 @@ import { createCharacter } from './world.mjs';
 import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isAuto } from './autos.mjs';
 import { createRules } from './big-rules.mjs';
 import { createWork } from './big-work.mjs';
+import { createPeers } from './big-peers.mjs';
+import { createPeople } from './big-people.mjs';
 import { signal } from './big-nav.mjs';
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
 const QUAL = { // det — радиус подробных кусков, near — рельеф вблизи (кусков 512 м), far — дальность ближней сцены
-  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, near: 2, far: 5200, wild: 1, leaf: 55 },
-  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, near: 3, far: 6500, wild: 2, leaf: 85 },
-  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, near: 4, far: 7500, wild: 3, leaf: 130 },
+  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, people: 4, near: 2, far: 5200, wild: 1, leaf: 55 },
+  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, people: 12, near: 3, far: 6500, wild: 2, leaf: 85 },
+  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, people: 20, near: 4, far: 7500, wild: 3, leaf: 130 },
 };
 const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const tl = (s) => globalThis.I18N?.t?.(s) ?? s;
@@ -350,7 +352,7 @@ export async function createBig(container, opts = {}) {
   }
   function tickTraffic(dt, p) {
     const now = clock();
-    if (traffic.length < Q.traffic && Math.random() < 0.25) spawnCar(p);
+    if (!crew.race && traffic.length < Q.traffic && Math.random() < 0.25) spawnCar(p);
     for (let q = traffic.length - 1; q >= 0; q--) {
       const t = traffic[q], e = t.e; if (!t.plan || t.for !== e) chooseNext(t); const left = t.dir > 0 ? e.L - t.s : t.s; let v0 = Math.min(28, (e.sp / 3.6) * t.max);
       let held = false; const ahead = []; { let q = e, qd = t.dir, base = t.dir > 0 ? -t.s : t.s - e.L; for (let k = 0; base < 60; k++) { for (const st of q.stops) if (st.dir === qd) ahead.push([st, base + (qd > 0 ? st.s : q.L - st.s)]); base += q.L; const g = t.plan[k]; if (!g) break; q = g.e; qd = g.dir; } }
@@ -381,15 +383,16 @@ export async function createBig(container, opts = {}) {
   hud.innerHTML = `<div class="uzplace"><b></b><small></small></div><div class="uzspeed"></div><div class="biglim" hidden></div><div class="bigcam" hidden data-noi18n>📷 <b></b></div><div class="bigflash"></div><canvas class="uzmini" width="180" height="180" aria-label="${tl('Мини-карта')}"></canvas><div class="uzmsg" role="status"></div>
     <div class="bigbtns"><button type="button" data-b="car" aria-label="Сесть или выйти">🚗</button><button type="button" data-b="view" aria-label="Вид">🎥</button><button type="button" data-b="map" aria-label="Карта">🗺</button></div>
     <div class="bignav" hidden><svg viewBox="0 0 24 28" width="46" height="54" aria-hidden="true"><path d="M12 24V4m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-noi18n><b></b><small></small><span class="biglanes"></span><span class="bigeta"></span><span class="bigjob"></span></div><button type="button" data-b="voice" aria-label="Голос навигатора">🔊</button><button type="button" data-b="navoff" aria-label="Закончить маршрут">✕</button></div><div class="bigsig" hidden data-noi18n><i></i><i></i><i></i><b></b></div>
-    <div class="bigload" role="status">Загружаю улицы…</div>
-    <div class="uzmap bigmap" hidden><canvas></canvas><div class="uzmapbar"><b>🗺 Карта</b><input type="search" placeholder="Куда едем? Город, улица, место" aria-label="Поиск на карте" autocomplete="off"><button type="button" class="secondary" data-b="close">Закрыть</button><div class="bigfind" hidden></div></div><div class="bigpick" hidden><div data-noi18n><b></b><small></small></div><button type="button" data-b="route">🧭 Маршрут</button><button type="button" class="secondary" data-b="jump">🚀 Перенестись</button><button type="button" class="secondary" data-b="unpick" aria-label="Убрать точку">✕</button></div></div>`;
+    <button type="button" class="bigsit" data-b="sit" data-noi18n hidden></button><div class="bigload" role="status">Загружаю улицы…</div>
+    <div class="uzmap bigmap" hidden><canvas></canvas><div class="uzmapbar"><b>🗺 Карта</b><input type="search" placeholder="Куда едем? Город, улица, место" aria-label="Поиск на карте" autocomplete="off"><button type="button" class="secondary" data-b="close">Закрыть</button><div class="bigfind" hidden></div></div><div class="bigpick" hidden><div data-noi18n><b></b><small></small></div><button type="button" data-b="route">🧭 Маршрут</button><button type="button" class="secondary" data-b="jump">🚀 Перенестись</button><button type="button" class="secondary" data-b="race">🏁 Гонка сюда</button><button type="button" class="secondary" data-b="unpick" aria-label="Убрать точку">✕</button></div></div>`;
   container.appendChild(hud); const $ = (s) => hud.querySelector(s); let msgT = 0;
   const say = (t) => { const el = $('.uzmsg'); el.textContent = t; el.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => el.classList.remove('on'), 4500); };
-  hud.addEventListener('click', (e) => { const b = e.target.closest('[data-b]')?.dataset.b; if (b === 'car') toggleCar(); else if (b === 'view') toggleView(); else if (b === 'map') toggleMap(); else if (b === 'close') toggleMap(false); else if (b === 'route' && pick) { const q = pick; unpick(); toggleMap(false); setRoute(q.x, q.z, q.title); } else if (b === 'jump' && pick) { const q = pick; unpick(); toggleMap(false); teleport(q.x, q.z, 30000); } else if (b === 'unpick') { unpick(); drawMap(); } else if (b === 'navoff') stopNav(); else if (b === 'voice') { voice = !voice; e.target.closest('button').classList.toggle('on', voice); if (voice) speak(tl('Голос включён')); } });
+  hud.addEventListener('click', (e) => { const b = e.target.closest('[data-b]')?.dataset.b; if (b === 'car') toggleCar(); else if (b === 'view') toggleView(); else if (b === 'map') toggleMap(); else if (b === 'close') toggleMap(false); else if (b === 'route' && pick) { const q = pick; unpick(); toggleMap(false); crew.unfollow(); setRoute(q.x, q.z, q.title); } else if (b === 'jump' && pick) { const q = pick; unpick(); toggleMap(false); teleport(q.x, q.z, 30000); } else if (b === 'race' && pick) { const q = pick; unpick(); toggleMap(false); opts.onRace?.(q); } else if (b === 'sit') { if (crew.ride) crew.out(); else crew.sit(); } else if (b === 'unpick') { unpick(); drawMap(); } else if (b === 'navoff') { crew.unfollow(); stopNav(); } else if (b === 'voice') { voice = !voice; e.target.closest('button').classList.toggle('on', voice); if (voice) speak(tl('Голос включён')); } });
   const mini = $('.uzmini'), mg = mini.getContext('2d'), RC = ['#f2a33c', '#f6c453', '#fbe08a', '#ffffff', '#ffffff', '#e5e7eb'];
   function strokeEdges(g, kx, x0, z0, W, Hh, list) { for (let c = 5; c >= 0; c--) { g.strokeStyle = RC[c]; g.lineWidth = Math.max(1, [5, 4.4, 3.8, 3, 2, 1][c] * Math.min(1.6, kx * 3.4)); g.beginPath(); for (const e of list) { if (e.cls !== c || (e.x1 - x0) * kx < 0 || (e.x0 - x0) * kx > W || (e.z1 - z0) * kx < 0 || (e.z0 - z0) * kx > Hh) continue; e.P.forEach(([x, z], i) => { const u = (x - x0) * kx, v = (z - z0) * kx; if (i) g.lineTo(u, v); else g.moveTo(u, v); }); } g.stroke(); } }
   const arrow = (g, x, y, yaw, k) => { g.save(); g.translate(x, y); g.rotate(-yaw + Math.PI); g.scale(k, k); g.fillStyle = '#ef4444'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill(); g.stroke(); g.restore(); };
-  function drawMini() { const p = focus(), S = 180, k = p === car && Math.abs(car.v) > 20 ? 0.13 : 0.24, x0 = p.x - S / 2 / k, z0 = p.z - S / 2 / k; mg.fillStyle = '#9fb08a'; mg.fillRect(0, 0, S, S); strokeEdges(mg, k, x0, z0, S, S, [...allEdges()]); drawRoute(mg, (x) => (x - x0) * k, (z) => (z - z0) * k, 5); if (!player.inCar) { mg.fillStyle = '#2563eb'; mg.fillRect((car.x - x0) * k - 4, (car.z - z0) * k - 4, 8, 8); } arrow(mg, S / 2, S / 2, p.yaw, 1); }
+  function drawMini() { const p = focus(), S = 180, k = p === car && Math.abs(car.v) > 20 ? 0.13 : 0.24, x0 = p.x - S / 2 / k, z0 = p.z - S / 2 / k; mg.fillStyle = '#9fb08a'; mg.fillRect(0, 0, S, S); strokeEdges(mg, k, x0, z0, S, S, [...allEdges()]); drawRoute(mg, (x) => (x - x0) * k, (z) => (z - z0) * k, 5); if (!player.inCar) { mg.fillStyle = '#2563eb'; mg.fillRect((car.x - x0) * k - 4, (car.z - z0) * k - 4, 8, 8); } drawPeers(mg, (x) => (x - x0) * k, (z) => (z - z0) * k, S, S); arrow(mg, S / 2, S / 2, p.yaw, 1); }
+  function drawPeers(g, X, Y, W, Hh, names) { for (const s of crew.peers.values()) { let x = X(s.x), y = Y(s.z); const outside = x < 0 || y < 0 || x > W || y > Hh; if (outside && names) continue; x = Math.max(7, Math.min(W - 7, x)); y = Math.max(7, Math.min(Hh - 7, y)); g.fillStyle = s.id === crew.following ? '#22c55e' : '#a855f7'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, outside ? 4 : 5.5, 0, 7); g.fill(); g.stroke(); if (names) { g.font = '700 12px system-ui'; g.lineWidth = 3; g.strokeText('@' + s.handle, x + 9, y); g.fillStyle = '#581c87'; g.fillText('@' + s.handle, x + 9, y); } } }
 
   // ---- большая карта: двигать, приближать, нажать — переехать ----
   const wrap = $('.bigmap'), mc = wrap.querySelector('canvas'), mv = { x: 0, z: 0, k: 0 }; let mapLines = null;
@@ -416,7 +419,7 @@ export async function createBig(container, opts = {}) {
     if (mv.k < 0.02) { g.strokeStyle = '#15803d'; g.lineWidth = 2; for (const a of D.areas) g.strokeRect(X(a.x0) - 3, Y(a.z0) - 3, Math.max(8, (a.x1 - a.x0) * mv.k + 6), Math.max(8, (a.z1 - a.z0) * mv.k + 6)); }
     drawRoute(g, X, Y, 6); if (nav) flag(g, X(nav.to[0]), Y(nav.to[1])); if (pick) flag(g, X(pick.x), Y(pick.z));
     const used = []; g.textBaseline = 'middle'; if (mv.k > 0.05) streetNames(g, X, Y, W, Hh); for (const p of PL) { if (p.k > (mv.k > 0.012 ? 2 : mv.k > 0.0022 ? 1 : 0)) break; const x = X(p.x), y = Y(p.z); if (x < -50 || y < -10 || x > W + 50 || y > Hh + 10) continue; const f = [13, 11.5, 10.5][p.k], w = nm(p.n).length * f * 0.58 + 10; if (used.some((u) => x < u[0] + u[2] && u[0] < x + w && Math.abs(y - u[1]) < f + 2)) continue; used.push([x, y, w]); g.fillStyle = p.k ? '#fff' : '#facc15'; g.strokeStyle = '#1f2937'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, p.k ? 2.6 : 4.2, 0, 7); g.fill(); g.stroke(); g.font = `600 ${f}px system-ui`; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.85)'; g.strokeText(nm(p.n), x + 7, y); g.fillStyle = '#1f2937'; g.fillText(nm(p.n), x + 7, y); }
-    const p = focus(); arrow(g, X(p.x), Y(p.z), p.yaw, 1.3); g.font = '11px system-ui'; const cr = tl('© участники OpenStreetMap, ODbL'), cw = g.measureText(cr).width; g.fillStyle = 'rgba(17,24,39,.75)'; g.fillRect(6, Hh - 24, cw + 12, 18); g.fillStyle = '#f8fafc'; g.fillText(cr, 12, Hh - 15);
+    drawPeers(g, X, Y, W, Hh, true); const p = focus(); arrow(g, X(p.x), Y(p.z), p.yaw, 1.3); g.font = '11px system-ui'; const cr = tl('© участники OpenStreetMap, ODbL'), cw = g.measureText(cr).width; g.fillStyle = 'rgba(17,24,39,.75)'; g.fillRect(6, Hh - 24, cw + 12, 18); g.fillStyle = '#f8fafc'; g.fillText(cr, 12, Hh - 15);
   }
   function toggleMap(on = wrap.hidden) { wrap.hidden = !on; container.parentElement?.classList.toggle('bigmapon', on); if (!on) unpick(); if (on) { const p = focus(); if (!mv.k) mv.k = 0.035; mv.x = p.x; mv.z = p.z; drawMap(); } else renderer.domElement.focus({ preventScroll: true }); }
   const zoomAt = (f, x, y) => { const r = mc.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, k = Math.max(0.00035, Math.min(0.6, mv.k * f)); mv.x += dx / mv.k - dx / k; mv.z += dy / mv.k - dy / k; mv.k = k; drawMap(); };
@@ -444,8 +447,8 @@ export async function createBig(container, opts = {}) {
   function navTick(dt) {
     if (!nav || loading) return; const p = focus(), N = nav; let bd = 1e9, bs = N.s, bi = N.i;
     for (let i = Math.max(1, N.i - 3); i < N.pts.length && N.S[i - 1] < N.s + 400; i++) { const a = N.pts[i - 1], b = N.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l = N.S[i] - N.S[i - 1] || 1, t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (l * l))), d = Math.hypot(a[0] + dx * t - p.x, a[1] + dz * t - p.z) + Math.max(0, N.S[i - 1] - N.s - 120) * 0.1; if (d < bd) { bd = d; bs = N.S[i - 1] + t * l; bi = i; } }
-    N.off = bd; if (bd < 45) { N.s = bs; N.i = bi; N.bad = 0; } else { N.bad += dt; if (N.bad > 2.5) { N.bad = -4; setRoute(N.x, N.z, N.title, true); } }
-    const left = N.dist - N.s; if (left < 22) { say(tl('Вы на месте') + (N.title ? ': ' + N.title : '')); speak(tl('Вы на месте')); stopNav(); return; }
+    N.off = bd; if (bd < 45) { N.s = bs; N.i = bi; N.bad = 0; } else { N.bad += dt; if (N.bad > 2.5 && !N.raw) { N.bad = -4; setRoute(N.x, N.z, N.title, true); } }
+    const left = N.dist - N.s; if (left < 22 && !N.raw) { say(tl('Вы на месте') + (N.title ? ': ' + N.title : '')); speak(tl('Вы на месте')); stopNav(); return; }
     const k = N.steps.findIndex((q) => q.s > N.s + 4), st = N.steps[k] || N.steps[N.steps.length - 1], d = st.s - N.s, far = d > 1500 && st.type !== 'uturn', box = $('.bignav');
     box.querySelector('path').setAttribute('d', ICON[far ? 'straight' : st.type]); box.querySelector('b').textContent = dist(d); box.querySelector('small').textContent = `${tl(WORD[st.type])}${st.name && st.type !== 'arrive' ? ' · ' + sayRoad(st.name) : st.type === 'arrive' && N.title ? ' · ' + N.title : ''}`;
     box.querySelector('.bigeta').textContent = `${dist(left)} · ${dur((left / N.dist) * N.time)}`; const ln = d < 350 && st.lanes.length > 1 ? st : null, lk = ln ? k + ':' : ''; if (box.dataset.l !== lk) { box.dataset.l = lk; box.querySelector('.biglanes').innerHTML = ln ? ln.lanes.map((b, i) => `<i class="${ln.ok[i] ? 'on' : ''}">${(b & 8 ? '↶' : '') + (b & 1 ? '↰' : '') + (b & 2 ? '↑' : '') + (b & 4 ? '↱' : '') || '↑'}</i>`).join('') : ''; }
@@ -455,7 +458,7 @@ export async function createBig(container, opts = {}) {
   // синяя линия на асфальте: ближние 700 м пути, по высоте дороги (мосты — по полотну)
   let line = null, lineAt = null; const dropLine = () => { if (line) drop(line); line = null; lineAt = null; };
   function routeLine() {
-    const N = nav; if (lineAt && Math.abs(lineAt[0] - N.s) < 60 && lineAt[1] === N && lineAt[2] === detail.size + region.size) return; dropLine(); lineAt = [N.s, N, detail.size + region.size]; const p = focus(), ox = Math.round(p.x), oz = Math.round(p.z), v = [], idx = [], P = [];
+    const N = nav; if (lineAt && Math.abs(lineAt[0] - N.s) < 60 && lineAt[1] === N && lineAt[2] === detail.size + region.size) return; dropLine(); lineAt = [N.s, N, detail.size + region.size]; const p = focus(), ox = Math.round(p.x), oz = Math.round(p.z), v = [], idx = [], P = []; if (N.raw) N.pts.forEach((q, i) => { if (N.S[i] >= N.s - 60 && N.S[i] <= N.s + 700) P.push([q[0], q[1], null]); });
     for (const g of N.segs) { if (g.s1 < N.s - 30 || g.s0 > N.s + 700) continue; let best = null; for (const e of nodes.get(g.a) || []) if (e.a === g.a && e.b === g.b && (!best || Math.abs(e.L - (g.s1 - g.s0)) < Math.abs(best.L - (g.s1 - g.s0)))) best = e;
       const pts = []; for (let i = 0; i < N.pts.length; i++) if (N.S[i] >= g.s0 - 0.01 && N.S[i] <= g.s1 + 0.01) pts.push(N.pts[i]); const whole = best && Math.abs(best.L - (g.s1 - g.s0)) < 8; // отрезок целиком — берём точную ось из куска
       const src = whole ? (g.d > 0 ? best.P : [...best.P].reverse()).map((q, i, a) => [q[0], q[1], best.E ? (g.d > 0 ? best.E[i] : best.E[a.length - 1 - i]) : 0]) : pts.map((q) => [q[0], q[1], null]), o = best ? laneOff(best, g.d, 0) * (best.one ? 0 : 1) : 0;
@@ -483,6 +486,7 @@ export async function createBig(container, opts = {}) {
   // ---- переезд: рядом с точкой найти дорогу и встать на неё ----
   let trip = 0;
   async function teleport(x, z, reach = 4000, yaw = null) {
+    if (crew.ride) crew.out();
     const my = ++trip; loading = true; $('.bigload').hidden = false;
     try {
       await needHeights(x, z); if (!running || my !== trip) return false;
@@ -504,7 +508,7 @@ export async function createBig(container, opts = {}) {
   // ---- управление ----
   const visible = () => container.isConnected && container.offsetParent !== null && !document.hidden;
   function toggleCar() {
-    if (loading) return;
+    if (loading) return; if (crew.ride) return crew.out();
     if (player.inCar) { if (Math.abs(car.v) > 3) return say(tl('Сначала остановитесь')); player.inCar = false; car.v = 0; player.x = car.x + Math.cos(car.yaw) * 2; player.z = car.z - Math.sin(car.yaw) * 2; player.y = surface(player.x, player.z, car.y); player.yaw = car.yaw; collide(player, 0.4, player.y); me.group.visible = true; camState.dist = 6; say(tl('Вы вышли из машины')); }
     else if (Math.hypot(player.x - car.x, player.z - car.z) < 6) { player.inCar = true; me.group.visible = false; camState.dist = 9; say(tl('За рулём: W — газ, S — тормоз и назад, A/D — руль, F — выйти')); } else say(tl('Машина далеко — подойдите к ней ближе (она отмечена на карте)'));
   }
@@ -513,6 +517,7 @@ export async function createBig(container, opts = {}) {
     if (!visible() || /input|textarea|select/i.test(e.target?.tagName || '')) return; const k = e.code; if (e.type === 'keyup') return keys.delete(k);
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'KeyF' && !e.repeat) { e.preventDefault(); return toggleCar(); } if (k === 'KeyM' && !e.repeat) { e.preventDefault(); return toggleMap(); } if (k === 'KeyC' && !e.repeat) { e.preventDefault(); return toggleView(); } if (k === 'Escape' && !wrap.hidden) return toggleMap(false);
+    if (k === 'KeyG' && !e.repeat) { if (crew.ride) crew.out(); else crew.sit(); return; } if (k === 'KeyH' && !e.repeat) return api.horn(); if (k === 'KeyE' && !e.repeat) return api.emote('wave');
     if (k === 'Space' && !player.inCar) api.jump(); if (/^(Arrow|Key[WASD]|Space)/.test(k)) e.preventDefault(); keys.add(k);
   };
   const clearKeys = () => keys.clear(); window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKey); window.addEventListener('blur', clearKeys);
@@ -538,7 +543,16 @@ export async function createBig(container, opts = {}) {
     if (m.person) createCharacter(GUESTS[Math.floor(Math.random() * GUESTS.length)], {}).then((c) => { if (!running || my !== markN) return; guest = c; c.group.traverse((q) => { if (q.isMesh) q.castShadow = true; }); c.play('idle'); scene.add(c.group); }).catch(() => {});
   }
   function drawMark(dt) { if (!mark) return; beam.position.set(mark.x - O.x, surface(mark.x, mark.z, 1e4) + 0.12, mark.z - O.z); if (guest) { const p = focus(); guest.group.position.set(mark.gx - O.x, H.at(mark.gx, mark.gz) + 0.12, mark.gz - O.z); guest.group.rotation.y = Math.atan2(p.x - mark.gx, p.z - mark.gz); if ((liftT -= dt) < 0) { liftT = 3.4; guest.play('wave'); setTimeout(() => guest?.play('idle'), 1700); } guest.mixer.update(dt); } }
-  const work = createWork({ car, inCar: () => player.inCar, rules, say, t: tl, route: setRoute, stopNav, mark: setMark, changed: () => opts.onRules?.(), livery(on) { livery = on ? 'taxi' : ''; const u = carG.userData; setCar(u.auto, u.paint); }, places: async () => (await ask({ type: 'places', x: car.x, z: car.z })).list.filter((p) => !/президент|резиденц|воинск|военн|тюрьм|колони|посольств|president|prison|embassy/i.test(p.n.join(' '))).map((p) => ({ title: nm(p.n), x: p.x, z: p.z, d: p.d })) });
+  const work = createWork({ racing: () => !!crew.race, begin: () => crew.unfollow(), car, inCar: () => player.inCar, rules, say, t: tl, route: setRoute, stopNav, mark: setMark, changed: () => opts.onRules?.(), livery(on) { livery = on ? 'taxi' : ''; const u = carG.userData; setCar(u.auto, u.paint); }, places: async () => (await ask({ type: 'places', x: car.x, z: car.z })).list.filter((p) => !/президент|резиденц|воинск|военн|тюрьм|колони|посольств|president|prison|embassy/i.test(p.n.join(' '))).map((p) => ({ title: nm(p.n), x: p.x, z: p.z, d: p.d })) });
+
+  // ---- вместе: другие игроки, пассажиром у друга, уличные гонки (big-peers.mjs); прохожие (big-people.mjs) ----
+  const solidAt = (x, z) => [...(grid.get(cell(x, z)) || [])].some((s) => inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h)));
+  let audio = null; const beep = (vol, hz) => { try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime; o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(vol * 0.12, n); g.gain.exponentialRampToValueAtTime(0.0005, n + 0.45); o.connect(g).connect(audio.destination); o.start(n); o.stop(n + 0.46); } catch {} };
+  const crew = createPeers({ scene, O, player, car, me, carG: () => carG, surface, collide, rules, t: tl, say, teleport, route: setRoute, stopNav, beep, camDist: (d) => { camState.dist = d; }, far: () => Q.det * 0.95, changed: () => opts.onCrew?.(), navRaw(pts, title) { const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const e = pts[pts.length - 1], dist = S[S.length - 1]; navAsk++; navOn(true); $('.bignav').hidden = false; $('.bignav').classList.remove('wait'); nav = { raw: true, pts, S, segs: [], steps: [{ s: dist, type: 'arrive', lanes: [], ok: [] }], dist, time: dist / 20, to: e, title, x: e[0], z: e[1], i: 0, s: 0, off: 0, said: -1, bad: 0 }; lineAt = null; navTick(0); } });
+  const people = createPeople({ scene, O, surface, pointOn, nodes, solidAt, focus, edges: allEdges, running: () => running, count: () => (crew.race || (player.inCar && Math.abs(car.v) > 24) ? 0 : Math.ceil(Q.people * (night ? 0.4 : 1))), cars: () => [...traffic, car, ...[...crew.peers.values()].filter((s) => s.inCar)] });
+  async function planRace(x, z) { // путь гонки от машины до места
+    if (!player.inCar) return { error: 'Сначала сядьте в машину' }; if (work.kind) work.stop(); const r = (await ask({ type: 'route', x: car.x, z: car.z, yaw: car.yaw, tx: x, tz: z })).route; if (!r) return { error: 'Дорога туда не нашлась' }; return r.dist < 500 || r.dist > 15000 ? { error: 'Гонка — от 500 метров до 15 километров' } : { pts: r.pts };
+  }
 
   // ---- кадр ----
   const v3 = new THREE.Vector3(), clampV = (x, a) => Math.max(-a, Math.min(a, x)); let waterT = 0;
@@ -569,9 +583,9 @@ export async function createBig(container, opts = {}) {
     simT += dt; if (loading) return;
     const fwd = clampV((keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + joy.y + (input?.throttle || 0), 1), side = clampV((keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x + (input?.steer || 0), 1);
     const p0 = focus(); if (!H.has(Math.floor(p0.x / HT), Math.floor(p0.z / HT))) return;
-    if (player.inCar) stepCar(dt, fwd, side); else stepWalk(dt, fwd, side);
+    if (player.inCar) stepCar(dt, crew.hold() ? 0 : fwd, side); else if (!crew.ride) stepWalk(dt, fwd, side);
     const p = focus(); if (Math.abs(p.x - O.x) > 2048 || Math.abs(p.z - O.z) > 2048) rebase(p.x, p.z);
-    rules.tick(dt); work.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
+    crew.tick(dt); people.tick(dt); if (!crew.race) rules.tick(dt); else while (traffic.length) dropCar(0); work.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
   }
   function drawScene(dt) {
     drawMark(dt);
@@ -598,7 +612,7 @@ export async function createBig(container, opts = {}) {
     const sp = $('.uzspeed'), kmh = Math.round(Math.abs(car.v) * 3.6), lim = $('.biglim'); sp.hidden = !player.inCar; sp.textContent = `${kmh} ${tl('км/ч')}`; lim.hidden = !player.inCar || !edge?.sp; if (edge) { lim.textContent = edge.sp; lim.classList.toggle('over', kmh > edge.sp + 5); }
     let sg = null; if (n && edge && player.inCar) { const dir = edge.one ? 1 : Math.cos(p.yaw - (pointOn(edge, n.s, tp), Math.atan2(tp.dx, tp.dz))) > 0 ? 1 : -1; for (const st of edge.stops) { const d = (st.s - n.s) * dir; if (st.dir === dir && d > -3 && d < 140 && (!sg || d < sg.d)) sg = { d, ...signal(st.id, st.ph, clock()) }; } } // светофор впереди
     api.sig = sg; const sb = $('.bigsig'); sb.hidden = !sg; if (sg) { sb.dataset.c = sg.c; sb.querySelector('b').textContent = Math.ceil(sg.left); }
-    const cm = rules.camera, cb = $('.bigcam'); cb.hidden = !cm; if (cm) { cb.querySelector('b').textContent = `${Math.max(10, Math.round(cm.d / 10) * 10)} ${tl('м')}`; cb.classList.toggle('over', kmh > cm.limit + 10); } placeCams(); const jb = $('.bigjob'), jl = work.line(); if (jb.textContent !== jl) jb.textContent = jl; $('.uzmsg').style.top = nav ? `${$('.bignav').offsetTop + $('.bignav').offsetHeight + 10}px` : ''; drawMini();
+    const cm = rules.camera, cb = $('.bigcam'); cb.hidden = !cm; if (cm) { cb.querySelector('b').textContent = `${Math.max(10, Math.round(cm.d / 10) * 10)} ${tl('м')}`; cb.classList.toggle('over', kmh > cm.limit + 10); } placeCams(); const jb = $('.bigjob'), jl = work.line(); if (jb.textContent !== jl) jb.textContent = jl; $('.uzmsg').style.top = nav ? `${$('.bignav').offsetTop + $('.bignav').offsetHeight + 10}px` : ''; const nc = crew.ride ? null : crew.nearCar(), sit = $('.bigsit'), sl = crew.ride ? `💺 ${crew.ride.handle} · ${tl('Выйти (G)')}` : nc ? `🚗 ${tl('Сесть к')} ${nc.handle} (G)` : ''; sit.hidden = !sl; if (sit.textContent !== sl) sit.textContent = sl; drawMini();
   }
   function resize() { const w = container.clientWidth || 800, h = container.clientHeight || 500; renderer.setSize(w, h); camera.aspect = w / h; if (!wrap.hidden) drawMap(); }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
@@ -612,7 +626,7 @@ export async function createBig(container, opts = {}) {
 
   function dispose() {
     running = false; globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
     night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
@@ -623,11 +637,12 @@ export async function createBig(container, opts = {}) {
     ll: (lat, lon) => PR.fwd(lat, lon), teleportLL(lat, lon, reach) { return teleport(...PR.fwd(lat, lon), reach); }, areas: () => D.areas.map((a) => ({ id: a.id, title: a.title, spots: (a.spots || []).map((q) => ({ name: nm(q), x: q[2], z: q[3] })), buildings: a.buildings, km2: Math.round((a.tiles * DT * DT) / 1e5) / 10 })),
     goArea(id) { const a = D.areas.find((q) => q.id === id); return a ? teleport((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) : false; },
     cities: () => cities.map((c) => ({ name: nm(c.n), key: c.n[0], x: c.x, z: c.z, real: D.areas.some((a) => c.x > a.x0 && c.x < a.x1 && c.z > a.z0 && c.z < a.z1) })), travel(key) { const c = cities.find((q) => q.n[0] === key); if (!c) return false; say('🚗 ' + nm(c.n)); return teleport(c.x, c.z, 30000); },
-    joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, emote(k) { if (player.inCar) return; player.emote = k; player.until = simT + 2.2; },
+    joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, horn() { if (!player.inCar) return false; beep(0.5, 380); crew.sendEmote('horn'); return true; }, emote(k) { if (player.inCar || crew.ride) return; crew.sendEmote(k); player.emote = k; player.until = simT + 2.2; },
     snapshot() { drawScene(0); return renderer.domElement.toDataURL('image/jpeg', 0.9); },
-    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, work, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
+    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, work, planRace, race: () => crew.race, raceSet(v, slot, send) { if (!crew.race && v.pts) { if (work.kind) work.stop(); if (rules.exam) rules.stopExam(); crew.unfollow(); } crew.raceSet(v, slot, send); }, raceEnd: crew.raceEnd, peers: crew.list, peerJoin: crew.join, peerLeave: crew.leave, peerMove: crew.moved, peerSay: crew.say, peerEmote: crew.emote, clearPeers: crew.clear, onMove: crew.onMove, onEmote: crew.onEmote, setMe: crew.setMe, meet: crew.meet, follow: crew.follow, unfollow: crew.unfollow, following: () => crew.following, sit: crew.sit, sitOut: crew.out,
+    raceSpots() { const p = focus(); return D.areas.flatMap((a) => a.spots || []).map((q) => ({ title: nm(q), x: q[2], z: q[3], d: Math.hypot(q[2] - p.x, q[3] - p.z) })).filter((q) => q.d > 700 && q.d < 9000).sort((a, b) => a.d - b.d).slice(0, 8); }, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
     state() { const p = focus(), T = [...detail.values()].filter((t) => t.state === 2), [lat, lon] = PR.inv(p.x, p.z); return { loaded: shown && !loading, x: p.x, y: p.y, z: p.z, lat, lon, ground: H.at(p.x, p.z), yaw: p.yaw, inCar: player.inCar, speed: Math.abs(car.v) * 3.6, bumps: car.bumps, street: edge?.name || null, limit: edge?.sp || 0, off: nearestEdge(p.x, p.z, 80)?.d ?? null, tiles: T.length, buildings: T.reduce((s, t) => s + t.nB, 0), trees: T.reduce((s, t) => s + t.nTrees, 0), traffic: traffic.map((t) => ({ x: t.x, z: t.z, v: t.v })), waiting: inFlight(), quality, ratio, fps, night, map: !wrap.hidden, view: camState.mode, signal: api.sig ? { ...api.sig } : null, nav: nav ? { s: nav.s, dist: nav.dist, time: nav.time, off: nav.off, title: nav.title, steps: nav.steps, next: nav.steps.find((q) => q.s > nav.s + 4) } : null, origin: { ...O }, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, place: $('.uzplace b').textContent, town: $('.uzplace small').textContent }; },
-    debug: { traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt: (x, z) => [...(grid.get(cell(x, z)) || [])].some((s) => inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h))) },
+    debug: { crew, people, traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt },
   };
   try {
     const at = opts.at; await (at && Number.isFinite(at.x) && Number.isFinite(at.z) && inUz(at.x, at.z) ? teleport(at.x, at.z, 30000, at.yaw) : teleport(...PR.fwd(41.3137, 69.2487)));

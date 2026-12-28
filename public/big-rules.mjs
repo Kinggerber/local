@@ -59,7 +59,7 @@ export function createRules(w) {
     async startExam() { // маршрут 1–2 км от места, где стоит машина
       if (!S.theory || exam) return false; w.busy?.(); if (!w.inCar()) { w.say(w.t('Сначала сядьте в машину')); return false; } const c = w.car, L = [...w.edges()].filter((e) => e.cls <= 3 && e.L > 40 && e.name).map((e) => [e, e.P[e.P.length >> 1]]).filter(([, p]) => { const d = Math.hypot(p[0] - c.x, p[1] - c.z); return d > 450 && d < 1300; });
       for (let k = 0; k < 5 && L.length; k++) { const [e, p] = L.splice(Math.floor(Math.random() * L.length), 1)[0], title = w.t('Экзамен'), r = await w.route(p[0], p[1], title); if (r && r.dist > 600 && r.dist < 4500) { exam = { x: p[0], z: p[1], title, errors: [], e }; w.say(w.t('Экзамен начался: доедьте по навигатору. Красный, встречная или три ошибки — не сдан.')); w.changed?.(); return true; } }
-      w.stopNav(); w.say(w.t('Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд или Бухару.')); return false;
+      w.stopNav(); w.say(w.t('Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд, Бухару или Хиву.')); return false;
     },
   };
   return api;
