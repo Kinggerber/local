@@ -1,0 +1,25 @@
+// Большая карта: фоновый поток. Скачивает куски и строит из них геометрию, чтобы картинка не замирала при подгрузке.
+import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, DT, RT } from './big-geo.mjs';
+
+const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
+const raw = new Map(); // ключ → обещание с данными куска
+const json = (url) => { if (!raw.has(url)) { raw.set(url, fetch(url + '?v=' + ver).then((r) => { if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); }).catch((e) => { raw.delete(url); throw e; })); if (raw.size > 260) raw.delete(raw.keys().next().value); } return raw.get(url); };
+const urban = (x, z) => { if (det.has(Math.floor(x / DT) + ',' + Math.floor(z / DT))) return 1; let u = 0; for (const t of towns) { const d = Math.hypot(x - t[0], z - t[1]); if (d < t[2]) u = Math.max(u, Math.min(1, (t[2] - d) / (t[2] * 0.35))); } return u; };
+async function segsNear(x0, z0, x1, z1) { // дороги страны у куска: деревья на них не растут
+  const out = [];
+  for (let i = Math.floor((x0 - 60) / RT); i <= Math.floor((x1 + 60) / RT); i++) for (let j = Math.floor((z0 - 60) / RT); j <= Math.floor((z1 + 60) / RT); j++) {
+    if (!reg.has(i + ',' + j)) continue; const T = await json(`/big/r/${i}_${j}.json`);
+    for (const [arr, k, w] of [...(T.r || []).map((r) => [r[8], 10, r[1] / 20]), ...(T.l || []).map((l) => [l[1], 1, l[0] / 20])]) { const P = undelta(arr, i * RT, j * RT, k); for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q]; if (Math.max(a[0], b[0]) < x0 - 20 || Math.min(a[0], b[0]) > x1 + 20 || Math.max(a[1], b[1]) < z0 - 20 || Math.min(a[1], b[1]) > z1 + 20) continue; out.push([...a, ...b, w]); } }
+  }
+  return out;
+}
+const JOBS = {
+  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; return {}; },
+  height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
+  terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
+  async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
+  async detail(m) { const T = await json(`/big/d/${m.i}_${m.j}.json`); return { geo: detailGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: T.b || [], n: T.n || [] } }; },
+  async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
+  async sky(m) { return { geo: skyGeo(await json(`/big/sky-${m.area.id}.json`), m.area, H) }; },
+};
+onmessage = async ({ data: m }) => { try { const r = await JOBS[m.type](m); postMessage({ id: m.id, ...r }, [...new Set(buffersOf(r.geo).concat(buffersOf(r.trees)))]); } catch (e) { postMessage({ id: m.id, error: String(e?.message || e) }); } };

@@ -633,6 +633,7 @@
   .world-view canvas { display: block; touch-action: none; }
   .world-view.game { height: min(78vh, 760px); background: #9fc4e8; }
   .gamebox { position: absolute; inset: 0; }
+  #worldView { scroll-margin-top: 122px; }
   /* «Страна»: место, скорость, мини-карта, большая карта */
   .uzhud { position: absolute; inset: 0; pointer-events: none; z-index: 2; color: #fff; font: 600 14px system-ui, sans-serif; text-shadow: 0 1px 3px #000a; }
   .uzplace { position: absolute; left: 14px; top: 46px; display: grid; }
@@ -650,6 +651,14 @@
   .uzgate { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); pointer-events: auto; z-index: 6; background: rgba(15, 23, 42, .85); color: #fff; border: 2px solid #fbbf24; border-radius: 999px; padding: 8px 16px; font: 700 15px system-ui; cursor: pointer; box-shadow: 0 4px 16px #0006; }
   .uzmap { position: absolute; inset: 0; background: #0b1220e6; pointer-events: auto; display: grid; place-content: center; gap: 8px; padding: 12px; text-shadow: none; }
   .uzmap[hidden] { display: none; }
+  .bighud .biglim { position: absolute; right: 150px; bottom: 206px; min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 5px solid #dc2626; color: #111; font-size: 16px; text-shadow: none; box-sizing: border-box; }
+  .bighud .biglim.over { background: #fecaca; } .bighud .biglim[hidden], .bighud .uzspeed[hidden], .bigload[hidden] { display: none; }
+  .bigbtns { position: absolute; left: 14px; top: 104px; display: grid; gap: 8px; pointer-events: auto; } .bigbtns button { width: 44px; height: 44px; padding: 0; border-radius: 12px; background: #0008; color: #fff; font-size: 20px; }
+  .bigload { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); background: #000b; padding: 12px 20px; border-radius: 14px; font-size: 16px; }
+  .uzmap.bigmap { display: block; padding: 0; overflow: hidden; z-index: 3; } .uzmap.bigmap[hidden] { display: none; } .bigmap canvas { display: block; border-radius: 0; max-width: none; touch-action: none; cursor: grab; }
+  .bigmap .uzmapbar { position: absolute; left: 0; right: 0; top: 0; padding: 8px 12px; background: #0b1220d9; color: #fff; font-size: 13px; } .bigmap .uzmapbar .muted { color: #cbd5e1; flex: 1; min-width: 200px; font-weight: 500; }
+  @media (pointer: coarse) { .bighud .biglim { right: 18px; top: 186px; bottom: auto; } .bighud .uzplace { right: 140px; } .bighud .uzplace b { font-size: 17px; line-height: 1.2; } }
+  .bigmapon > .world-title, .bigmapon > .gctl { display: none; }
   .uzmap canvas { cursor: pointer; border-radius: 10px; max-width: 100%; }
   .uzmapbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .uzracecard { background: var(--card2, #f1f5f9); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 14px; }
@@ -1335,7 +1344,7 @@
   <div class="world-wrap" id="worldPage" hidden>
     <div class="world-view" id="worldView"><div class="world-title" id="worldTitle"></div><div class="world-hint" id="worldHint" hidden></div></div>
     <section class="card">
-      <div class="ptabs" id="worldTabs"><button type="button" class="secondary on" data-wtab="world">🌍 Мой мир</button><button type="button" class="secondary" data-wtab="city">🏙 Город</button><button type="button" class="secondary" data-wtab="country">🇺🇿 Страна</button><button type="button" class="secondary" data-wtab="avatar">🧍 Аватар</button><button type="button" class="secondary" data-wtab="rooms">🏠 Комнаты</button></div>
+      <div class="ptabs" id="worldTabs"><button type="button" class="secondary on" data-wtab="world">🌍 Мой мир</button><button type="button" class="secondary" data-wtab="city">🏙 Город</button><button type="button" class="secondary" data-wtab="country">🇺🇿 Страна</button><button type="button" class="secondary" data-wtab="big">🗺 Большая карта</button><button type="button" class="secondary" data-wtab="avatar">🧍 Аватар</button><button type="button" class="secondary" data-wtab="rooms">🏠 Комнаты</button></div>
       <div id="worldPanel" class="muted">Войдите, чтобы создать аватар.</div>
     </section>
   </div>
@@ -5790,6 +5799,7 @@ async function openWorld() {
   try { W3 ??= await import('/world3d.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить 3D.'; return; }
   if (section !== 'world') return; // пока грузилось, ушли из раздела
   if (worldTab === 'country' && !roomToOpen) return openCountry();
+  if (worldTab === 'big' && !roomToOpen) return openBig();
   if ((worldTab === 'world' || worldTab === 'city') && !roomToOpen) return openGame();
   if (!viewer) {
     try { viewer = W3.createViewer($('worldView'), { onSelect: onItemSelect, onFloor: onFloorClick }); }
@@ -5816,7 +5826,7 @@ async function visitPlot(handle) {
   closeGame(); worldOwner = own ? null : handle; worldTab = 'world';
   return openGame();
 }
-function worldJoin() { if (game?.uz) return uzJoin(); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(game.city ? { type: 'world_join', place: 'city', country: game.country()?.id || 'mix' } : { type: 'world_join', owner: worldOwner || account.handle })); }
+function worldJoin() { if (game?.big) return; /* большая карта пока без игроков рядом */ if (game?.uz) return uzJoin(); if (game && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(game.city ? { type: 'world_join', place: 'city', country: game.country()?.id || 'mix' } : { type: 'world_join', owner: worldOwner || account.handle })); }
 const isGameTab = () => worldTab === 'world' || worldTab === 'city';
 async function openGame() {
   if (worldTab !== 'city') worldTab = 'world';
@@ -5905,6 +5915,48 @@ async function openCountry() {
     connect(worldJoin);
   } catch (e) { worldHint(''); gbox.remove(); $('worldView').classList.remove('game'); document.body.classList.remove('in-world'); gameControls(false); $('worldPanel').insertAdjacentHTML('afterbegin', `<p class="err">Не получилось загрузить страну${e?.message ? ': ' + esc(e.message) : ''}. Браузер должен поддерживать WebGL.</p>`); }
 }
+// --- «Большая карта»: Узбекистан 1:1, мир грузится кусками вокруг игрока (public/big.mjs) ---
+let BIG = null, bigSave = 0;
+async function openBig() {
+  const left = () => section !== 'world' || worldTab !== 'big';
+  worldTabs(); worldHint('');
+  if (viewer) { viewer.dispose(); viewer = null; }
+  if (game || document.querySelector('#worldView .gamebox')) return;
+  const r = await fetch('/api/3d/avatar'); if (!r.ok || left()) return;
+  av = await r.json();
+  $('worldTitle').textContent = '🗺 Узбекистан 1:1';
+  drawBigPanel(null);
+  try { BIG ??= await import('/big.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить карту страны.'; return; }
+  if (left() || game || document.querySelector('#worldView .gamebox')) return;
+  $('worldView').classList.add('game'); document.body.classList.add('in-world'); gameControls(true);
+  const gbox = document.createElement('div'); gbox.className = 'gamebox'; $('worldView').prepend(gbox);
+  try {
+    const g = await BIG.createBig(gbox, { cfg: av.config, body: av.config.body, quality: local.get('pb_world_q') || undefined, at: local.get('pb_big_at') || undefined });
+    if (left() || !gbox.isConnected) { g.dispose(); return; }
+    game = g; window.pbGame = g;
+    drawBigPanel(g);
+    clearInterval(bigSave); bigSave = setInterval(() => { if (game !== g) return clearInterval(bigSave); const s = g.state(); if (s.loaded) local.set('pb_big_at', { x: s.x, z: s.z, yaw: s.yaw }); }, 5000); /* место в игре — только в этом браузере */
+  } catch (e) { gbox.remove(); $('worldView').classList.remove('game'); document.body.classList.remove('in-world'); gameControls(false); if (!left()) $('worldPanel').insertAdjacentHTML('afterbegin', `<p class="err">Не получилось загрузить страну${e?.message ? ': ' + esc(e.message) : ''}. Браузер должен поддерживать WebGL.</p>`); }
+}
+function drawBigPanel(g) {
+  $('worldPanel').innerHTML = `<p class="block-title">Большая карта: вся страна 1:1</p>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора пока только в центре Ташкента. Остальные районы добавим по очереди.</p>
+    <div class="chipset"><button type="button" class="secondary" data-big="car">🚗 Сесть / выйти (F)</button><button type="button" class="secondary" data-big="map">🗺 Карта (M)</button><button type="button" class="secondary" data-big="view">🎥 Вид (C)</button>
+      <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
+    <p class="block-title" style="margin-top:12px">Подробные районы</p>
+    <div class="chipset">${g ? g.areas().map((a) => `<button type="button" class="secondary" data-bigarea="${esc(a.id)}">🏙 ${esc(a.title)}</button> <span class="muted" style="font-size:12px;align-self:center">${a.km2} км² · домов: ${a.buildings.toLocaleString('ru')}</span>`).join('') : '<span class="muted">Загружаю…</span>'}</div>
+    <p class="block-title" style="margin-top:12px">Поехать в город</p>
+    <div class="chipset">${g ? g.cities().map((c) => `<button type="button" class="secondary" data-biggo="${esc(c.key)}" data-noi18n>${c.real ? '🏙 ' : ''}${esc(c.name)}</button>`).join('') : '<span class="muted">Загружаю…</span>'}</div>
+    <p class="muted" style="font-size:12px;margin-top:10px">W — газ, S — тормоз и назад, A/D — руль, пробел — ручник, F — выйти или сесть, C — вид, M — карта, мышь — осмотреться, колесо — ближе и дальше. На карте нажмите на любое место — окажетесь на ближайшей дороге.</p>
+    <p class="muted" style="font-size:11px">Карта: © участники OpenStreetMap (ODbL), граница — Natural Earth, рельеф — Terrain Tiles (Mapzen / AWS: SRTM, GMTED и др.). Высота домов, где её нет в данных, — примерная.</p>`;
+}
+$('worldPanel').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-big],[data-bigarea],[data-biggo]'); if (!b || !game?.big) return; const d = b.dataset; Sound.click();
+  if (d.bigarea) game.goArea(d.bigarea); else if (d.biggo) game.travel(d.biggo);
+  else if (d.big === 'car') game.toggleCar(); else if (d.big === 'map') game.toggleMap(); else if (d.big === 'view') game.toggleView(); else if (d.big === 'day') game.setNight(false); else if (d.big === 'night') game.setNight(true);
+  else if (d.big === 'photo') { const a = document.createElement('a'); a.href = game.snapshot(); a.download = 'local-map.jpg'; a.click(); }
+  $('worldView').scrollIntoView({ block: 'nearest', behavior: 'instant' }); document.querySelector('#worldView canvas')?.focus({ preventScroll: true });
+});
 // --- единый мир: ворота из «Страны» на участок, в живой квартал, на биржу Rocket, в гараж «Формулы UZ» ---
 function uzGate(q) {
   local.set('pb_uz_ret', { ...q.at, city: q.city, from: q.kind });
@@ -6586,8 +6638,9 @@ $('worldTabs').onclick = async (e) => {
   const b = e.target.closest('[data-wtab]'); if (!b || !account) return; Sound.click();
   room = null;
   const tab = b.dataset.wtab;
+  if (tab === 'big') { if (game?.big) return; closeGame(); worldTab = 'big'; return openBig(); }
   if (tab === 'country') { if (game?.uz) return; closeGame(); worldTab = 'country'; return openCountry(); }
-  if (tab === 'world' || tab === 'city') { if (game && !game.uz && !!game.city === (tab === 'city')) return; closeGame(); worldTab = tab; return openGame(); }
+  if (tab === 'world' || tab === 'city') { if (game && !game.uz && !game.big && !!game.city === (tab === 'city')) return; closeGame(); worldTab = tab; return openGame(); }
   closeGame();
   if (!viewer) { W3 ??= await import('/world3d.mjs'); viewer = W3.createViewer($('worldView'), { onSelect: onItemSelect, onFloor: onFloorClick }); }
   if (b.dataset.wtab === 'avatar') openAvatar(); else drawRooms();

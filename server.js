@@ -1559,7 +1559,7 @@ let swCache = null;
 function swSource() {
   if (swCache) return swCache;
   const h = crypto.createHash('sha256');
-  const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = path.join(dir, f.name); if (f.isDirectory()) walk(p); else h.update(f.name).update(fs.readFileSync(p)); } };
+  const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = path.join(dir, f.name); if (f.isDirectory()) { if (p !== path.join(__dirname, 'public', 'big')) walk(p); else h.update(fs.readFileSync(path.join(p, 'index.json.gz'))); } /* куски большой карты: их версия — в index.json */ else h.update(f.name).update(fs.readFileSync(p)); } };
   walk(path.join(__dirname, 'public'));
   swCache = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').replace('__VERSION__', h.digest('hex').slice(0, 12));
   return swCache;
@@ -3331,16 +3331,19 @@ async function handleHttp(req, res) {
   const file = url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^([/\\])+/, '').replace(/(^|[/\\])$/, '$1index.html'); // папка → её index.html
   const full = path.join(__dirname, 'public', file);
   if (!full.startsWith(path.join(__dirname, 'public'))) return res.writeHead(403).end();
-  fs.readFile(full, (err, data) => {
+  // «Большая карта»: куски лежат сжатыми (index.json → index.json.gz), браузер распаковывает сам
+  const packed = /^big[/\\].+\.json$/.test(file);
+  fs.readFile(packed ? full + '.gz' : full, (err, data) => {
     if (err) return res.writeHead(404).end('Not found');
     const html = path.extname(full) === '.html';
     res.writeHead(200, {
       'content-type': MIME[path.extname(full)] || 'application/octet-stream',
+      ...(packed ? { 'content-encoding': 'gzip' } : {}),
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'SAMEORIGIN', // чужой сайт не может встроить страницу; свои плавающие окна — могут
       'referrer-policy': 'same-origin',
       // библиотеки меняются только с версией сайта; страницу и свои скрипты браузер перепроверяет
-      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') ? 'public, max-age=604800' : file.startsWith('formula/') && !html ? 'public, max-age=86400' : 'no-cache',
+      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') ? 'public, max-age=604800' : (file.startsWith('formula/') && !html) || (file.startsWith('big/') && file !== path.join('big', 'index.json')) ? 'public, max-age=86400' : 'no-cache',
       ...(html ? { 'content-security-policy': CSP, 'permissions-policy': 'geolocation=(self), microphone=(self "https://meet.jit.si"), camera=(self "https://meet.jit.si"), display-capture=(self "https://meet.jit.si"), payment=(), usb=()' } : {}),
     });
     res.end(data);

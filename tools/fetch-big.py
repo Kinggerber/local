@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Большая карта 1:1 — скачивание исходных данных (в папку BIG_SRC, в репозиторий она не попадает).
+
+  BIG_SRC=/путь python3 tools/fetch-big.py roads            # главные дороги и вода всей страны
+  BIG_SRC=/путь python3 tools/fetch-big.py places           # города, посёлки, кишлаки с названиями
+  BIG_SRC=/путь python3 tools/fetch-big.py terrain          # рельеф (Terrain Tiles, z9)
+  BIG_SRC=/путь python3 tools/fetch-big.py detail tashkent  # улицы, дома, парки, деревья участка из tools/big-areas.json
+
+Дороги, вода, дома © участники OpenStreetMap, ODbL. Запросы идут по одному, с паузой; скачанное не запрашивается снова.
+"""
+import json, math, os, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+SRC = os.environ.get('BIG_SRC') or sys.exit('задайте BIG_SRC — папку для исходных данных')
+HERE = os.path.dirname(os.path.abspath(__file__))
+UA = {'User-Agent': 'Local-map-builder/1.0'}
+MIRRORS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+BOX = (37.1, 55.9, 45.7, 73.3)  # юг, запад, север, восток
+
+def overpass(q, path):
+    if os.path.exists(path): print('есть', os.path.basename(path)); return
+    for k in range(9):
+        url = MIRRORS[k % len(MIRRORS)]
+        try:
+            t = time.time()
+            r = urllib.request.urlopen(urllib.request.Request(url, urllib.parse.urlencode({'data': q}).encode(), UA), timeout=280).read()
+            d = json.loads(r)
+            if 'runtime error' in d.get('remark', ''): raise RuntimeError(d['remark'][:120])
+            with open(path + '.part', 'wb') as f: f.write(r)
+            os.replace(path + '.part', path)
+            print(os.path.basename(path), len(d['elements']), 'объектов', len(r) // 1024, 'КБ', round(time.time() - t), 'с', flush=True)
+            time.sleep(1.5); return
+        except Exception as e:
+            print('  повтор', os.path.basename(path), url.split('/')[2], str(e)[:120], flush=True); time.sleep(3 + 3 * k)
+    raise SystemExit('не скачалось: ' + path)
+
+def cells(n, m):
+    s, w, nn, e = BOX
+    for i in range(n):
+        for j in range(m):
+            yield i, j, (s + (nn - s) * i / n, w + (e - w) * j / m, s + (nn - s) * (i + 1) / n, w + (e - w) * (j + 1) / m)
+
+def roads():
+    for i, j, b in cells(4, 6):
+        bb = ','.join(f'{v:.4f}' for v in b)
+        overpass(f'[out:json][timeout:250][bbox:{bb}];(way[highway~"^(motorway|trunk|primary|secondary)(_link)?$"];);out body geom qt;', f'{SRC}/roads-{i}-{j}.json')
+        overpass(f'[out:json][timeout:250][bbox:{bb}];(way[waterway~"^(river|canal)$"][name];way[natural=water](if:length()>3000);relation[natural=water](if:length()>5000););out body geom qt;', f'{SRC}/water-{i}-{j}.json')
+
+def places():
+    bb = ','.join(map(str, BOX))
+    overpass(f'[out:json][timeout:250];area["ISO3166-1"="UZ"][admin_level=2]->.a;node[place~"^(city|town|village)$"](area.a);out body qt;', f'{SRC}/places.json')
+
+def terrain():
+    z, n = 9, 512
+    tx = lambda lon: int((lon + 180) / 360 * n)
+    ty = lambda lat: int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    os.makedirs(f'{SRC}/terrain', exist_ok=True)
+    todo = [(x, y) for x in range(tx(BOX[1]) - 1, tx(BOX[3]) + 2) for y in range(ty(BOX[2]) - 1, ty(BOX[0]) + 2) if not os.path.exists(f'{SRC}/terrain/{x}_{y}.png')]
+    def one(t):
+        for k in range(5):
+            try:
+                r = urllib.request.urlopen(urllib.request.Request(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{t[0]}/{t[1]}.png', headers=UA), timeout=60).read()
+                open(f'{SRC}/terrain/{t[0]}_{t[1]}.png', 'wb').write(r); return 1
+            except Exception as e: time.sleep(1 + k)
+        raise SystemExit(f'рельеф не скачался: {t}')
+    with ThreadPoolExecutor(6) as p: print('рельеф, новых тайлов:', sum(p.map(one, todo)))
+
+def detail(name):
+    a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]
+    s, w, n, e = a['box']; k = a.get('split', 3)
+    for i in range(k):
+        for j in range(k):
+            bb = ','.join(f'{v:.5f}' for v in (s + (n - s) * i / k, w + (e - w) * j / k, s + (n - s) * (i + 1) / k, w + (e - w) * (j + 1) / k))
+            overpass(f'[out:json][timeout:250][bbox:{bb}];(way[highway];way[building];relation[building];way["building:part"];way[natural~"^(water|wood)$"];relation[natural=water];way[waterway~"^(river|canal|stream)$"];'
+                     f'way[leisure~"^(park|garden|pitch|playground|stadium)$"];relation[leisure=park];way[landuse~"^(grass|forest|cemetery)$"];way[railway~"^(rail|tram)$"];way[natural=tree_row];node[natural=tree];node[highway~"^(traffic_signals|crossing|bus_stop)$"];'
+                     f'way[barrier~"^(wall|fence)$"];node[amenity=fountain];);out body geom qt;', f'{SRC}/d-{name}-{i}-{j}.json')
+
+os.makedirs(SRC, exist_ok=True)
+cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+if cmd == 'roads': roads()
+elif cmd == 'places': places()
+elif cmd == 'terrain': terrain()
+elif cmd == 'detail': [detail(n) for n in sys.argv[2:]]
+else: sys.exit(__doc__)

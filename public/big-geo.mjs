@@ -1,0 +1,257 @@
+// Большая карта 1:1 — чистая геометрия: проекция, высоты, дороги, дома, рельеф. Без экрана: работает и в фоновом потоке, и в тестах.
+// Всё в метрах: x — на восток, z — на юг, y — вверх. Геометрия куска считается от его угла, чтобы не терять точность вдали от начала координат.
+import { ShapeUtils, Vector2 } from './vendor/three/three.module.min.js';
+
+export const DT = 512, RT = 16384, HT = 65536, HC = 512, TALL = 32; // шаги кусков; дома выше TALL рисуются силуэтом города
+const rad = Math.PI / 180;
+
+// ---------- проекция (равноугольная коническая) ----------
+export function projection(p) {
+  const t = (f) => Math.tan(Math.PI / 4 + f / 2), a1 = p.p1 * rad, a2 = p.p2 * rad, l0 = p.lon0 * rad;
+  const n = Math.log(Math.cos(a1) / Math.cos(a2)) / Math.log(t(a2) / t(a1)), F = (p.R * Math.cos(a1) * t(a1) ** n) / n, r0 = F / t(p.lat0 * rad) ** n;
+  return {
+    fwd(lat, lon) { const r = F / t(lat * rad) ** n, a = n * (lon * rad - l0); return [r * Math.sin(a), r * Math.cos(a) - r0]; },
+    inv(x, z) { const q = r0 + z, r = Math.hypot(x, q); return [(2 * Math.atan((F / r) ** (1 / n)) - Math.PI / 2) / rad, (l0 + Math.atan2(x, q) / n) / rad]; },
+  };
+}
+export const undelta = (d, ox = 0, oz = 0, k = 10) => { const p = []; let x = 0, z = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; z += d[i + 1]; p.push([ox + x / k, oz + z / k]); } return p; };
+
+// ---------- мелочи ----------
+export const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function vnoise(x, z) { const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); return (hash(ix, iz) * (1 - u) + hash(ix + 1, iz) * u) * (1 - v) + (hash(ix, iz + 1) * (1 - u) + hash(ix + 1, iz + 1) * u) * v; }
+export function inRing(x, z, r) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; }
+
+// ---------- высоты: куски 131×131 (по одному ряду запаса), между точками — гладкая кривая ----------
+export class Heights {
+  constructor() { this.tiles = new Map(); }
+  add(i, j, h, m) { this.tiles.set(i + ',' + j, { h, m }); }
+  has(i, j) { return this.tiles.has(i + ',' + j); }
+  at(x, z) {
+    const gx = x / HC, gz = z / HC, ci = Math.floor(gx), cj = Math.floor(gz), ti = Math.floor(ci / 128), tj = Math.floor(cj / 128), T = this.tiles.get(ti + ',' + tj);
+    if (!T) return 250;
+    const i = ci - ti * 128, j = cj - tj * 128, fx = gx - ci, fz = gz - cj, h = T.h, W = 131;
+    const cr = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+    const o = j * W + i, r0 = cr(h[o], h[o + 1], h[o + 2], h[o + 3], fx), r1 = cr(h[o + W], h[o + W + 1], h[o + W + 2], h[o + W + 3], fx), r2 = cr(h[o + 2 * W], h[o + 2 * W + 1], h[o + 2 * W + 2], h[o + 2 * W + 3], fx), r3 = cr(h[o + 3 * W], h[o + 3 * W + 1], h[o + 3 * W + 2], h[o + 3 * W + 3], fx);
+    return cr(r0, r1, r2, r3, fz);
+  }
+  zone(x, z, bit) { // доля зоны 0..1
+    const gx = x / HC, gz = z / HC, ci = Math.floor(gx), cj = Math.floor(gz), ti = Math.floor(ci / 128), tj = Math.floor(cj / 128), T = this.tiles.get(ti + ',' + tj); if (!T) return 0;
+    const o = (cj - tj * 128 + 1) * 131 + (ci - ti * 128 + 1), fx = gx - ci, fz = gz - cj, b = (k) => (T.m[k] & bit ? 1 : 0);
+    return (b(o) * (1 - fx) + b(o + 1) * fx) * (1 - fz) + (b(o + 131) * (1 - fx) + b(o + 132) * fx) * fz;
+  }
+}
+
+// ---------- накопитель вершин ----------
+class Buf {
+  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; this.i = []; }
+  get count() { return this.p.length / 3; }
+  v(x, y, z, nx, ny, nz) { this.p.push(x, y, z); this.n.push(nx * 127, ny * 127, nz * 127); return this.p.length / 3 - 1; }
+  out(attr = 0) {
+    if (!this.p.length) return null;
+    const o = { p: new Float32Array(this.p), n: new Int8Array(this.n), i: this.count > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) };
+    if (this.c.length) o.c = new Uint8Array(this.c);
+    if (attr) { o.a = new Float32Array(this.a); o.as = attr; }
+    return o;
+  }
+}
+export const buffersOf = (o, out = []) => { if (o && typeof o === 'object') { if (ArrayBuffer.isView(o)) out.push(o.buffer); else for (const k in o) buffersOf(o[k], out); } return out; };
+
+// ---------- дороги ----------
+export function polyNormals(P) { // «вправо» в каждой точке, на изломе — биссектриса
+  const N = [], n = P.length;
+  for (let i = 0; i < n; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[Math.min(n - 1, i + 1)];
+    let x1 = b[0] - a[0], z1 = b[1] - a[1], x2 = c[0] - b[0], z2 = c[1] - b[1]; const l1 = Math.hypot(x1, z1), l2 = Math.hypot(x2, z2);
+    if (l1 > 1e-6) { x1 /= l1; z1 /= l1; } if (l2 > 1e-6) { x2 /= l2; z2 /= l2; } if (l1 <= 1e-6) { x1 = x2; z1 = z2; } if (l2 <= 1e-6) { x2 = x1; z2 = z1; }
+    let mx = -(z1 + z2), mz = x1 + x2; const L = Math.hypot(mx, mz); if (L < 0.2) { mx = -z1; mz = x1; N.push([mx, mz]); continue; }
+    mx /= L; mz /= L; const k = 1 / Math.max(0.6, mx * -z1 + mz * x1); N.push([mx * k, mz * k]);
+  }
+  return N;
+}
+// точки через ≤ step, чтобы лента лежала на рельефе; e — подъём (мост)
+export function densify(P, E, step) {
+  const q = [], e = [];
+  for (let i = 0; i < P.length; i++) {
+    if (i) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(L / step); for (let k = 1; k <= n; k++) { const t = k / (n + 1); q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); e.push(E ? E[i - 1] + (E[i] - E[i - 1]) * t : 0); } }
+    q.push(P[i]); e.push(E ? E[i] : 0);
+  }
+  return [q, e];
+}
+// лента по осевой; attr(u, v, L) → добавочные числа вершины
+function ribbon(B, P, Y, hw, lift, meta) {
+  const N = polyNormals(P); let v = 0, L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  for (let i = 0; i < P.length; i++) {
+    if (i) v += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    for (const s of [-1, 1]) { B.v(P[i][0] + N[i][0] * hw * s, Y(i, s) + lift, P[i][1] + N[i][1] * hw * s, 0, 1, 0); if (meta != null) B.a.push(hw * s, v, L, meta); }
+    if (i) { const c = B.count - 2, a = c - 2; B.i.push(a, a + 1, c, a + 1, c + 1, c); }
+  }
+}
+export const roadCode = (r) => r[2] + (r[3] & 1 ? 16 : 0) + r[0] * 32 + (r[3] & 2 ? 256 : 0) + (r[3] & 32 ? 512 : 0) + (r[3] & 64 ? 1024 : 0);
+
+function roadsGeo(list, H, ox, oz, step, city) {
+  const road = new Buf(), side = new Buf(), path = new Buf(), zebra = new Buf(), conc = new Buf(), lamps = [], elev = [];
+  // полотна всех дорог куска: где дороги сходятся, перила раскрываются, а фонари не ставятся на проезжую часть
+  const decks = []; list.forEach((r) => { if (r[0] > 5) return; const P = undelta(r[8]), hw = r[1] / 20; for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i]; decks.push([r, ax, az, bx - ax, bz - az, hw, r[9] ? r[9][i - 1] / 10 : 0, r[9] ? r[9][i] / 10 : 0, Math.min(ax, bx) - hw, Math.max(ax, bx) + hw, Math.min(az, bz) - hw, Math.max(az, bz) + hw]); } });
+  const onDeck = (r, x, z, e) => decks.some((d) => { if (d[0] === r || x < d[8] || x > d[9] || z < d[10] || z > d[11]) return false; const L2 = d[3] * d[3] + d[4] * d[4] || 1, t = Math.max(0, Math.min(1, ((x - d[1]) * d[3] + (z - d[2]) * d[4]) / L2)); return Math.abs(d[6] + (d[7] - d[6]) * t - e) < 1.6 && Math.hypot(d[1] + d[3] * t - x, d[2] + d[4] * t - z) < d[5] - 0.1; });
+  for (const r of list) {
+    const [cls, w10, , fl] = r, hw = w10 / 20; if (cls === 7 && !city) continue;
+    const [P, E] = densify(undelta(r[8]), r[9]?.map((e) => e / 10), r[9] && city ? 5 : step), up = !!r[9], g = P.map((p) => H.at(ox + p[0], oz + p[1]));
+    const N = up ? polyNormals(P) : null;
+    // на ровном месте край ленты лежит на земле, на мосту — на одной высоте с осью
+    const NN = N || polyNormals(P), Y = (off) => (i, s) => (up && E[i] > 0.05 ? g[i] + E[i] : H.at(ox + P[i][0] + NN[i][0] * off * s, oz + P[i][1] + NN[i][1] * off * s));
+    if (cls <= 5) {
+      const order = 0.05 + (5 - cls) * 0.006;
+      ribbon(road, P, Y(hw), hw, order, roadCode(r));
+      if (city && cls <= 4 && !(fl & 8)) { const extra = cls <= 3 ? 2.6 : 1.3; if (!up) ribbon(side, P, Y(hw + extra), hw + extra, 0.02); }
+      if (up) {
+        const br = !!(fl & 4);
+        for (let i = 0; i < P.length; i++) {
+          const y = g[i] + E[i] + 0.02, dn = br && E[i] > 2 ? y - 1 : g[i] - 0.6;
+          for (const s of [-1, 1]) { const x = P[i][0] + N[i][0] * (hw + 0.25) * s, z = P[i][1] + N[i][1] * (hw + 0.25) * s, top = E[i] > 1.4 && !onDeck(r, x, z, E[i]) ? y + 0.85 : y - 0.12; conc.v(x, top, z, N[i][0] * s, 0, N[i][1] * s); conc.v(x, dn, z, N[i][0] * s, 0, N[i][1] * s); conc.c.push(172, 170, 164, 150, 147, 140); }
+          if (br && E[i] > 2) for (const s of [-1, 1]) { conc.v(P[i][0] + N[i][0] * (hw + 0.25) * s, dn, P[i][1] + N[i][1] * (hw + 0.25) * s, 0, -1, 0); conc.c.push(120, 118, 114); } else for (let k = 0; k < 2; k++) { conc.v(P[i][0], g[i] - 0.6, P[i][1], 0, -1, 0); conc.c.push(120, 118, 114); }
+          if (i) { const c = conc.count - 6, a = c - 6; conc.i.push(a, c, a + 1, a + 1, c, c + 1, a + 2, a + 3, c + 2, a + 3, c + 3, c + 2, a + 4, c + 4, a + 5, a + 5, c + 4, c + 5); }
+          if (i) elev.push([ox + P[i - 1][0], oz + P[i - 1][1], g[i - 1] + E[i - 1], ox + P[i][0], oz + P[i][1], g[i] + E[i], hw + 0.2]);
+        }
+        if (br) { let acc = 14; for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc < 26 || E[i] < 4) continue; acc = 0; for (const s of [-0.5, 0.5]) box(conc, P[i][0] + N[i][0] * hw * s, g[i] - 0.5, P[i][1] + N[i][1] * hw * s, 0.6, E[i] - 0.4, 0.6, [160, 158, 152]); } }
+      }
+      if (city && cls <= 3 && !(fl & 8)) { let acc = 20; for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc < 34) continue; acc = 0; const s = lamps.length % 2 ? 1 : -1, off = hw + 0.9; if (onDeck(r, P[i][0] + NN[i][0] * off * s, P[i][1] + NN[i][1] * off * s, up ? E[i] : 0)) { acc = 28; continue; } lamps.push([P[i][0] + NN[i][0] * off * s, Y(off)(i, s), P[i][1] + NN[i][1] * off * s, Math.atan2(-NN[i][0] * s, -NN[i][1] * s)]); } }
+    } else if (cls === 7) ribbon(zebra, P, (i, s) => Y(hw)(i, s), hw, 0.1, 0);
+    else ribbon(path, P, Y(hw), hw, 0.03);
+  }
+  return { road: road.out(4), side: side.out(), path: path.out(), zebra: zebra.out(4), conc: conc.out(), lamps: new Float32Array(lamps.flat()), elev };
+}
+function box(B, x, y, z, hx, h, hz, col) {
+  const F = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
+  for (const [nx, , nz] of F) { const tx = -nz, tz = nx, a = B.count; for (const [s, t] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { B.v(x + (nx + tx * s) * (hx / 1), y + t * h, z + (nz + tz * s) * hz, nx, 0, nz); B.c.push(...col); } B.i.push(a, a + 2, a + 1, a, a + 3, a + 2); }
+}
+
+// ---------- плоские участки: газоны, вода ----------
+function flat(B, ring, holes, yOf, maxEdge, col) {
+  const c = ring.map(([x, z]) => new Vector2(x, z)), h = holes.map((r) => r.map(([x, z]) => new Vector2(x, z)));
+  let tris; try { tris = ShapeUtils.triangulateShape(c, h); } catch { return; }
+  const pts = ring.concat(...holes), st = tris.map((t) => t.map((k) => pts[k])); let guard = 6000;
+  while (st.length && guard-- > 0) {
+    const t = st.pop(), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), e = [d(t[0], t[1]), d(t[1], t[2]), d(t[2], t[0])], m = Math.max(...e), k = e.indexOf(m);
+    if (m > maxEdge) { const a = t[k], b = t[(k + 1) % 3], q = t[(k + 2) % 3], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; st.push([a, mid, q], [mid, b, q]); continue; }
+    const cr = (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]), id = t.map(([x, z]) => { const i = B.v(x, yOf(x, z), z, 0, 1, 0); if (col) B.c.push(...col); return i; });
+    if (cr > 0) B.i.push(id[0], id[1], id[2]); else B.i.push(id[0], id[2], id[1]);
+  }
+}
+
+// ---------- дома ----------
+const WALL = { // цвета стен по виду дома: светлая штукатурка, панель, стекло, кирпич
+  0: [[226, 214, 190], [214, 196, 162], [232, 226, 212], [198, 176, 142], [220, 204, 180], [205, 190, 170], [190, 150, 120]],
+  1: [[222, 214, 198], [206, 200, 188], [228, 208, 176], [198, 204, 206], [216, 190, 160], [236, 232, 222]],
+  2: [[118, 142, 158], [150, 165, 172], [206, 202, 194], [96, 116, 132], [186, 178, 166]],
+  3: [[232, 222, 200], [220, 206, 178], [236, 232, 226]], 4: [[170, 168, 162], [186, 176, 160], [150, 154, 156]], 5: [[214, 184, 132], [226, 206, 168]], 6: [[190, 192, 194]],
+};
+const ROOF = [[122, 116, 110], [146, 92, 70], [104, 112, 118], [150, 140, 126], [98, 118, 104], [168, 164, 158]];
+export function buildingRings(b) { return b.slice(6).map((d) => undelta(d)); }
+function buildingsGeo(list, H, ox, oz, filter) {
+  const B = new Buf(), D = new Buf();
+  for (const b of list) {
+    if (!filter(b)) continue;
+    const [h10, mh10, typ, rs, rh10] = b, rings = buildingRings(b), P = rings[0]; if (P.length < 3) continue;
+    let y0 = 1e9, cx = 0, cz = 0; for (const [x, z] of P) { y0 = Math.min(y0, H.at(ox + x, oz + z)); cx += x; cz += z; } cx /= P.length; cz /= P.length;
+    const s = hash(Math.round(ox + cx), Math.round(oz + cz)), s2 = hash(Math.round(oz + cz), Math.round(ox + cx)), pal = WALL[typ] || WALL[0], wc = pal[Math.floor(s * pal.length)], f = 0.92 + s2 * 0.14, col = wc.map((c) => Math.min(255, c * f)), rc = (typ === 0 ? ROOF[Math.floor(s2 * ROOF.length)] : ROOF[s2 > 0.5 ? 0 : 5]).map((c) => c * (0.92 + s * 0.14));
+    const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = typ === 2 && (s > 0.45 || h10 > 450) ? 1 : 0, kind = glass ? 7 : typ, seed = Math.floor(s2 * 97);
+    rings.forEach((R, ri) => {
+      let area = 0; for (let i = 0; i < R.length; i++) { const a = R[i], q = R[(i + 1) % R.length]; area += a[0] * q[1] - q[0] * a[1]; }
+      const sg = (area > 0 ? 1 : -1) * (ri ? -1 : 1); let u = 0;
+      for (let i = 0; i < R.length; i++) {
+        const a = R[i], q = R[(i + 1) % R.length], dx = q[0] - a[0], dz = q[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
+        const nx = (dz / L) * sg, nz = (-dx / L) * sg, k = B.count;
+        for (const [p, y, t] of [[a, bot, 0], [q, bot, L], [a, top, 0], [q, top, L]]) { B.v(p[0], y, p[1], nx, 0, nz); B.c.push(...col); B.a.push(t, y - y0, L, kind + seed * 16); }
+        if (sg > 0) B.i.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); else B.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); u += L;
+      }
+    });
+    const vr = (x, y, z, n, c) => { const i = B.v(x, y, z, ...n); B.c.push(...c); B.a.push(0, 0, 0, 15); return i; };
+    if (rs === 3 && P.length === 4 && h10 < 160) { // двускатная с вальмами: конёк вдоль длинной стороны
+      const e = (i) => Math.hypot(P[(i + 1) % 4][0] - P[i][0], P[(i + 1) % 4][1] - P[i][1]), o = e(0) + e(2) > e(1) + e(3) ? 0 : 1, q = [0, 1, 2, 3].map((k) => P[(k + o) % 4]);
+      const m1 = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2], m0 = [(q[3][0] + q[0][0]) / 2, (q[3][1] + q[0][1]) / 2], wd = Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1]), ln = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) || 1, ins = Math.min(0.45, (wd * 0.35) / ln), rh = rh10 / 10 || Math.min(3.2, wd * 0.28);
+      const r0 = [m0[0] + (m1[0] - m0[0]) * ins, m0[1] + (m1[1] - m0[1]) * ins], r1 = [m1[0] + (m0[0] - m1[0]) * ins, m1[1] + (m0[1] - m1[1]) * ins];
+      for (const t of [[q[0], q[1], r1, 0], [q[0], r1, r0, 0], [q[2], q[3], r0, 1], [q[2], r0, r1, 1], [q[1], q[2], r1, 2], [q[3], q[0], r0, 2]]) {
+        const y = (p) => (p === r0 || p === r1 ? top + rh : top - 0.05), A = [t[0][0], y(t[0]), t[0][1]], C = [t[1][0], y(t[1]), t[1][1]], G = [t[2][0], y(t[2]), t[2][1]];
+        let nx = (C[1] - A[1]) * (G[2] - A[2]) - (C[2] - A[2]) * (G[1] - A[1]), ny = (C[2] - A[2]) * (G[0] - A[0]) - (C[0] - A[0]) * (G[2] - A[2]), nz = (C[0] - A[0]) * (G[1] - A[1]) - (C[1] - A[1]) * (G[0] - A[0]); const L = Math.hypot(nx, ny, nz) || 1, sg = ny < 0 ? -1 : 1, n = [(nx / L) * sg, (ny / L) * sg, (nz / L) * sg];
+        const i = [A, C, G].map((p) => vr(...p, n, rc)); if (sg > 0) B.i.push(...i); else B.i.push(i[0], i[2], i[1]);
+      }
+      continue;
+    }
+    const c2 = P.map(([x, z]) => new Vector2(x, z)), hs = rings.slice(1).map((r) => r.map(([x, z]) => new Vector2(x, z))); let tris = []; try { tris = ShapeUtils.triangulateShape(c2, hs); } catch { tris = []; }
+    const all = [].concat(...rings), base = B.count; for (const [x, z] of all) vr(x, top, z, [0, 1, 0], rc);
+    for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(base + t[0], base + t[1], base + t[2]); else B.i.push(base + t[0], base + t[2], base + t[1]); }
+    if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40)) { // купол или шатёр
+      let R = 1e9; for (const [x, z] of P) R = Math.min(R, Math.hypot(x - cx, z - cz)); R = Math.max(1, R); const rh = rh10 / 10 || R * (rs === 2 ? 0.7 : 0.95), n = 16, m = rs === 2 ? 1 : 6, k = D.count;
+      for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, f2 = (j / m) * Math.PI / 2, r = rs === 2 ? R * (1 - j) : R * Math.cos(f2), y = rs === 2 ? rh * j : rh * Math.sin(f2), up = rs === 2 ? 0.6 : Math.sin(f2), sd = rs === 2 ? 0.8 : Math.cos(f2); D.v(cx + Math.cos(a) * r, top + y, cz + Math.sin(a) * r, Math.cos(a) * sd, up, Math.sin(a) * sd); }
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = k + j * (n + 1) + i, c = a + n + 1; D.i.push(a, c, a + 1, a + 1, c, c + 1); }
+    }
+  }
+  return { walls: B.out(4), domes: D.out() };
+}
+
+// ---------- подробный кусок 512 м ----------
+const GREEN = { 1: [80, 104, 52], 2: [76, 102, 50], 3: [138, 104, 76] };
+export function detailGeo(T, i, j, H) {
+  const ox = i * DT, oz = j * DT, gr = new Buf(), wt = new Buf(), fn = new Buf(), y = (x, z) => H.at(ox + x, oz + z);
+  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => b[0] <= TALL * 10);
+  for (const [k, d] of T.g || []) flat(gr, undelta(d), [], (x, z) => y(x, z) + (k === 3 ? 0.03 : k === 2 ? 0.015 : 0.01), 48, GREEN[k]);
+  for (const d of T.w || []) { const r = undelta(d), lv = Math.min(...r.map(([x, z]) => y(x, z))); flat(wt, r, [], (x, z) => Math.max(lv, y(x, z)) + 0.035, 48); }
+  for (const [w10, d] of T.l || []) { const [P] = densify(undelta(d), null, 24); ribbon(wt, P, (q) => y(P[q][0], P[q][1]), w10 / 20, 0.03); }
+  for (const [k, d] of T.f || []) { const [P] = densify(undelta(d), null, 40), h = k ? 1.5 : 2.1, c = k ? [92, 98, 96] : [206, 192, 164], N = polyNormals(P); for (let q = 0; q < P.length; q++) { const g = y(P[q][0], P[q][1]); fn.v(P[q][0], g + h, P[q][1], N[q][0], 0, N[q][1]); fn.v(P[q][0], g - 0.3, P[q][1], N[q][0], 0, N[q][1]); fn.c.push(...c, ...c); if (q) { const e = fn.count - 2, a = e - 2; fn.i.push(a, a + 1, e, a + 1, e + 1, e); } } }
+  const t = T.t || [], trees = new Float32Array((t.length / 3) * 4); for (let k = 0, q = 0; k < t.length; k += 3, q += 4) { const x = t[k] / 2, z = t[k + 1] / 2; trees[q] = x; trees[q + 1] = y(x, z); trees[q + 2] = z; trees[q + 3] = t[k + 2] / 10; }
+  const sig = (T.s || []).map(([k, a, b]) => [k, a / 10, y(a / 10, b / 10), b / 10]);
+  return { ...R, ...B, green: gr.out(), water: wt.out(), fence: fn.out(), trees, sig };
+}
+export function skyGeo(list, area, H) { return buildingsGeo(list, H, area.x0, area.z0, () => true); }
+
+// ---------- кусок дорог и воды страны, 16 км ----------
+export function regionGeo(T, i, j, H) {
+  const ox = i * RT, oz = j * RT, wt = new Buf(), R = roadsGeo(T.r || [], H, ox, oz, 24, false);
+  for (const [lv, d] of T.w || []) flat(wt, undelta(d, 0, 0, 1), [], lv == null ? (x, z) => H.at(ox + x, oz + z) + 0.9 : () => lv / 10, lv == null ? 260 : 1e9);
+  for (const [w10, d] of T.l || []) { const [P] = densify(undelta(d, 0, 0, 1), null, 40); ribbon(wt, P, (q) => H.at(ox + P[q][0], oz + P[q][1]), w10 / 20, 0.12); }
+  return { road: R.road, conc: R.conc, elev: R.elev, water: wt.out() };
+}
+
+// ---------- рельеф: сетка n×n с цветом земли ----------
+const mix = (a, b, t) => { a[0] += (b[0] - a[0]) * t; a[1] += (b[1] - a[1]) * t; a[2] += (b[2] - a[2]) * t; };
+const FIELDS = [[79, 111, 42], [95, 127, 48], [170, 156, 90], [138, 118, 80], [85, 112, 47], [111, 143, 53], [63, 95, 38], [150, 148, 90]];
+export const field = (x, z) => [Math.floor((x + Math.sin(z * 0.002) * 60) / 330), Math.floor((z + Math.sin(x * 0.0016) * 50) / 210)];
+function groundColor(H, mk, x, z, e, ny, urban) {
+  const n = vnoise(x * 0.0021, z * 0.0021), n2 = vnoise(x * 0.011, z * 0.011), c = [157, 150, 103]; mix(c, [133, 127, 85], n * 0.7);
+  const hills = smooth(500, 900, e) * (1 - smooth(1800, 2400, e)); if (hills > 0) mix(c, [111, 123, 69], hills * 0.65);
+  const s = H.zone(x, z, mk.sand); if (s > 0) mix(c, [218 - n2 * 14, 194 - n2 * 18, 144 - n2 * 20], s);
+  const st = H.zone(x, z, mk.stone); if (st > 0) mix(c, [178, 166, 142], st);
+  const g = H.zone(x, z, mk.green); if (g > 0) { const [a, b] = field(x, z); mix(c, FIELDS[Math.floor(hash(a, b) * FIELDS.length)], g * 0.9); }
+  const rock = smooth(1500, 2300, e) * 0.9 + (1 - smooth(0.7, 0.9, ny)) * smooth(300, 900, e); if (rock > 0) mix(c, [133, 123, 112], Math.min(1, rock));
+  const snow = smooth(2900, 3500, e + n * 400) * smooth(0.5, 0.75, ny); if (snow > 0) mix(c, [241, 243, 245], snow);
+  if (urban > 0) mix(c, n2 > 0.52 ? [118, 128, 82] : [150, 138, 112], urban * 0.9);
+  const f = 0.94 + hash(Math.round(x), Math.round(z)) * 0.1; return [c[0] * f, c[1] * f, c[2] * f];
+}
+export function terrainGeo(H, mk, x0, z0, n, step, lower, urban) {
+  const N = n + 1, p = new Float32Array(N * N * 3), nr = new Int8Array(N * N * 3), c = new Uint8Array(N * N * 3), ix = new Uint16Array(n * n * 6), h = new Float32Array((N + 2) * (N + 2));
+  for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) h[(j + 1) * (N + 2) + i + 1] = H.at(x0 + i * step, z0 + j * step);
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 3) {
+    const o = (j + 1) * (N + 2) + i + 1, y = h[o], nx = h[o - 1] - h[o + 1], nz = h[o - N - 2] - h[o + N + 2], ny = 2 * step, L = Math.hypot(nx, ny, nz), x = x0 + i * step, z = z0 + j * step;
+    p[k] = i * step; p[k + 1] = y - lower; p[k + 2] = j * step; nr[k] = (nx / L) * 127; nr[k + 1] = (ny / L) * 127; nr[k + 2] = (nz / L) * 127;
+    const q = groundColor(H, mk, x, z, y, ny / L, urban(x, z)); c[k] = q[0]; c[k + 1] = q[1]; c[k + 2] = q[2];
+  }
+  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * N + i, b = a + 1, d = a + N, e = d + 1; ix[k++] = a; ix[k++] = d; ix[k++] = b; ix[k++] = b; ix[k++] = d; ix[k++] = e; }
+  return { p, n: nr, c, i: ix };
+}
+
+// ---------- растительность вне городов: ряды деревьев по краям полей, кусты в степи и песках ----------
+export function wildTrees(H, mk, ci, cj, segs, urban) {
+  const ox = ci * DT, oz = cj * DT, out = []; let s = Math.floor(hash(ci, cj) * 2147483000) || 1; const R = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const clear = (x, z, d) => segs.every(([ax, az, bx, bz, hw]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - x, az + dz * t - z) > hw + d; });
+  const put = (x, z, k, d) => { if (clear(x, z, d) && H.zone(x, z, mk.lake) < 0.2) out.push(x - ox, H.at(x, z), z - oz, k); };
+  for (let q = 0; q < 150; q++) {
+    const x = ox + R() * DT, z = oz + R() * DT, u = urban(x, z), g = H.zone(x, z, mk.green), sand = H.zone(x, z, mk.sand), e = H.at(x, z), r = R();
+    if (u > 0.3) { if (r < 0.5) put(x, z, 0.7 + R() * 0.5, 4); } else if (g > 0.4) { if (r < 0.05) put(x, z, 0.8 + R() * 0.5, 5); } else if (r < (sand > 0.5 ? 0.35 : e > 900 && e < 2400 ? 0.4 : 0.16)) put(x, z, e > 900 ? 0.4 + R() * 0.5 : 0.12 + R() * 0.16, 3);
+  }
+  for (let x = ox; x < ox + DT; x += 8) for (let z = oz; z < oz + DT; z += 8) { // межа между полями
+    if (H.zone(x, z, mk.green) < 0.5) continue; const [a, b] = field(x, z), [a2] = field(x + 8, z), [, b2] = field(x, z + 8);
+    if ((a !== a2 && hash(a, b + 9) > 0.45) || (b !== b2 && hash(a + 5, b) > 0.55)) put(x + R() * 2, z + R() * 2, 0.9 + R() * 0.5, 5);
+  }
+  return new Float32Array(out);
+}

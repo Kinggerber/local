@@ -1,0 +1,27 @@
+# «Большая карта» 1:1
+Большая карта	Katta xarita	Big map
+Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
+Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора пока только в центре Ташкента. Остальные районы добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa hozircha faqat Toshkent markazida. Qolgan hududlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard are only in central Tashkent for now. Other areas will be added one by one.
+Подробные районы	Batafsil hududlar	Detailed areas
+Ташкент — центр	Toshkent — markaz	Tashkent — centre
+Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
+Вид (C)	Ko'rinish (C)	View (C)
+W — газ, S — тормоз и назад, A/D — руль, пробел — ручник, F — выйти или сесть, C — вид, M — карта, мышь — осмотреться, колесо — ближе и дальше. На карте нажмите на любое место — окажетесь на ближайшей дороге.	W — gaz, S — tormoz va orqaga, A/D — rul, probel — qo'l tormozi, F — chiqish yoki o'tirish, C — ko'rinish, M — xarita, sichqoncha — atrofga qarash, g'ildirak — yaqin va uzoq. Xaritada istalgan joyni bosing — eng yaqin yo'lda bo'lasiz.	W — gas, S — brake and reverse, A/D — steer, Space — handbrake, F — get in or out, C — view, M — map, mouse — look around, wheel — zoom. Click anywhere on the map to appear on the nearest road.
+Карта: © участники OpenStreetMap (ODbL), граница — Natural Earth, рельеф — Terrain Tiles (Mapzen / AWS: SRTM, GMTED и др.). Высота домов, где её нет в данных, — примерная.	Xarita: © OpenStreetMap ishtirokchilari (ODbL), chegara — Natural Earth, relyef — Terrain Tiles (Mapzen / AWS: SRTM, GMTED va b.). Ma'lumotlarda balandligi yo'q uylar balandligi — taxminiy.	Map: © OpenStreetMap contributors (ODbL), border — Natural Earth, terrain — Terrain Tiles (Mapzen / AWS: SRTM, GMTED and others). Where the data has no building height, it is approximate.
+© участники OpenStreetMap, ODbL	© OpenStreetMap ishtirokchilari, ODbL	© OpenStreetMap contributors, ODbL
+Это за границей Узбекистана	Bu O'zbekiston chegarasidan tashqarida	That is outside Uzbekistan
+Сначала остановитесь	Avval to'xtang	Stop first
+Вы вышли из машины	Siz mashinadan tushdingiz	You got out of the car
+За рулём: W — газ, S — тормоз и назад, A/D — руль, F — выйти	Ruldasiz: W — gaz, S — tormoz va orqaga, A/D — rul, F — chiqish	At the wheel: W — gas, S — brake and reverse, A/D — steer, F — get out
+Машина далеко — подойдите к ней ближе (она отмечена на карте)	Mashina uzoqda — unga yaqinroq boring (xaritada belgilangan)	The car is far away — walk closer (it is marked on the map)
+Вид сзади	Orqadan ko'rinish	Rear view
+Вид с капота	Kapotdan ko'rinish	Bonnet view
+Вид сверху	Yuqoridan ko'rinish	Top view
+Дальше вода	Bu yog'i suv	Water ahead
+Граница Узбекистана — дальше дороги нет	O'zbekiston chegarasi — bu yog'iga yo'l yo'q	The border of Uzbekistan — no road beyond
+Настоящие улицы, масштаб 1:1. W — газ, A/D — руль, F — выйти, M — карта, C — вид.	Haqiqiy ko'chalar, 1:1 masshtab. W — gaz, A/D — rul, F — chiqish, M — xarita, C — ko'rinish.	Real streets at 1:1 scale. W — gas, A/D — steer, F — get out, M — map, C — view.
+Загружаю улицы…	Ko'chalar yuklanmoqda…	Loading streets…
+Сесть или выйти	O'tirish yoki chiqish	Get in or out
+Нажмите на любое место — окажетесь на ближайшей дороге. Колесо или два пальца — ближе и дальше.	Istalgan joyni bosing — eng yaqin yo'lda bo'lasiz. G'ildirak yoki ikki barmoq — yaqin va uzoq.	Click anywhere to appear on the nearest road. Use the wheel or two fingers to zoom.
+Большая карта: WASD или стрелки — ехать или идти, F — сесть в машину или выйти, M — карта, C — вид	Katta xarita: WASD yoki strelkalar — haydash yoki yurish, F — mashinaga o'tirish yoki tushish, M — xarita, C — ko'rinish	Big map: WASD or arrows — drive or walk, F — get in or out of the car, M — map, C — view

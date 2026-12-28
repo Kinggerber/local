@@ -6,6 +6,7 @@ import glob, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATTERNS = [  # русский шаблон, узбекский, английский
+    (r'([\d.]+) км² · домов: ([\d\s]+)', '{0} km² · uylar: {1}', '{0} km² · buildings: {1}'),
     (r'(Доброе утро|Добрый день|Добрый вечер|Доброй ночи), (.+?)!?', '{0}, {1}', '{0}, {1}'),
     (r'Совет дня: (.+?)\.?', 'Kun maslahati: {0}', 'Tip of the day: {0}'),
     (r'(\d+) / (\d+) опыта', '{0} / {1} tajriba', '{0} / {1} XP'),
