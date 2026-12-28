@@ -451,9 +451,12 @@ def detail(A, dt, D, edges, name_idx):
         typ = 5 if kind in ('mosque', 'church', 'cathedral', 'temple') or 'place_of_worship' in am else 4 if kind in ('garage', 'garages', 'industrial', 'warehouse', 'service', 'shed', 'hangar') else 6 if kind in ('roof', 'carport') or t.get('building:part') == 'roof' else 1 if kind in ('apartments', 'residential', 'dormitory') else 3 if kind in ('school', 'university', 'kindergarten', 'hospital', 'civic', 'public', 'government', 'college') or re.search('school|univers|college|theatre|museum|hospital|clinic|kindergarten|library', am) else 2 if kind in ('commercial', 'office', 'hotel', 'retail', 'supermarket', 'mall') or am else 0
         src = own or t; hist = src.get('historic', '')
         if hist in ('building', 'monument', 'mausoleum', 'madrasa', 'tomb', 'mosque', 'castle', 'fort', 'caravanserai', 'minaret', 'city_gate') or kind in ('mosque', 'mausoleum', 'madrasa', 'minaret') or re.search('madrasa|мадраса|медресе|masjid|мечет|maqbara|мавзол|minor[ai]|минарет|xonaqo', (src.get('name', '') + ' ' + src.get('name:uz', '') + ' ' + src.get('name:ru', '')).lower()): typ = 8 # старинное: кирпич, арки, изразцы
+        if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 9 # крепость: глина и кирпич без изразцов
+        elif hist and t.get('man_made') == 'tower' and 'brick' in t.get('building:material', ''): typ = 11 # кирпичный минарет ярусами, без куполов между ними
+        elif typ == 8 and A['id'] == 'bukhara' and a < 1500: typ = 10 # в Бухаре старина почти вся из голого кирпича
         h, lv = numf(t.get('height')), numf(t.get('building:levels')); jit = int(hashlib.md5(f'{c[0]:.0f},{c[1]:.0f}'.encode()).hexdigest()[:4], 16) / 65535
         if h or lv: lev += 1
-        if not h: h = lv * 3.1 + 1 if lv else {1: 15.5 if ln > 30 else 12.5, 2: 5 + (jit > .5) * 3.5 + (a > 900) * 3.5, 3: 9.5 + (a > 900) * 3, 4: 3.4 + (a > 400) * 3, 5: 8, 8: 7 + (a > 500) * 3 + (a > 1500) * 2, 6: 4.5}.get(typ) or (13.5 if 9 <= wd <= 17 and ln > 34 else 3.6 + jit * 1.6 if a < 260 else 5 + jit * 5)
+        if not h: h = lv * 3.1 + 1 if lv else {1: 15.5 if ln > 30 else 12.5, 2: 5 + (jit > .5) * 3.5 + (a > 900) * 3.5, 3: 9.5 + (a > 900) * 3, 4: 3.4 + (a > 400) * 3, 5: 8, 8: 7 + (a > 500) * 3 + (a > 1500) * 2, 9: 10, 10: 6 + (a > 500) * 3, 6: 4.5}.get(typ) or (13.5 if 9 <= wd <= 17 and ln > 34 else 3.6 + jit * 1.6 if a < 260 else 5 + jit * 5)
         if typ == 0 and own is None and 9 <= wd <= 17 and ln > 34 and h > 9: typ = 1
         if typ in (0, 3) and h > 28: typ = 1 if typ == 0 and h < 45 else 2
         mh = numf(t.get('min_height')) or (numf(t.get('building:min_level')) or 0) * 3.1; h = min(max(h, mh + .5), 300)

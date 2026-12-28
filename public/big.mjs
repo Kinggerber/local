@@ -7,6 +7,7 @@ import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 import { createCharacter } from './world.mjs';
 import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isAuto } from './autos.mjs';
 import { createRules } from './big-rules.mjs';
+import { createWork } from './big-work.mjs';
 import { signal } from './big-nav.mjs';
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
@@ -66,8 +67,13 @@ function makeMats() {
     s.fragmentShader = 'uniform float uNight; varying vec4 vX; float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         float code = floor(vX.w + 0.5), kind = mod(code, 16.0), seed = floor(code / 16.0), win = 0.0, lit = 0.0, gl = 0.0;
-        if (kind > 7.5 && kind < 8.5 && vX.y > 0.0) { // старина: жжёный кирпич, стрельчатые ниши, изразцовые пояса; узкие грани (минареты) — ромбы
+        if (kind > 8.5 && kind < 9.5) { // крепость: оплывшая глина, ряды кладки, редкие торцы балок
+          float u = vX.x, y = vX.y, fw = max(fwidth(u), fwidth(y)), nr = 1.0 - smoothstep(0.03, 0.12, fw), md = 1.0 - smoothstep(0.3, 1.2, fw);
+          diffuseColor.rgb *= 0.93 + 0.07 * sin(u * 0.55 + sin(y * 0.4) * 1.3); diffuseColor.rgb *= mix(1.0, 0.88 + 0.12 * step(0.16, fract(y * 5.0)), nr);
+          vec2 b = abs(fract(vec2(u / 3.2 + 0.5 * mod(floor(y / 2.6), 2.0), y / 2.6)) - 0.5) * vec2(3.2, 2.6); diffuseColor.rgb *= 1.0 - 0.6 * step(max(b.x, b.y), 0.13) * step(2.0, y) * md; diffuseColor.rgb *= 0.74 + 0.26 * smoothstep(0.0, 3.0, y);
+        } else if (kind > 7.5 && kind < 11.5 && vX.y > 0.0) { // старина: жжёный кирпич, стрельчатые ниши, изразцовые пояса; узкие грани (минареты) — ромбы
           float u = vX.x, y = vX.y, L = vX.z, fw = max(fwidth(u), fwidth(y)), far = smoothstep(0.35, 1.4, fw); vec3 turq = vec3(0.03, 0.34, 0.40), blue = vec3(0.03, 0.08, 0.32), white = vec3(0.72, 0.70, 0.60);
+          if (kind > 9.5) { turq = vec3(0.42, 0.31, 0.19); blue = vec3(0.30, 0.21, 0.12); white = vec3(0.60, 0.47, 0.31); }
           float br = step(0.12, fract(y * 7.0)) * step(0.06, fract(u * 3.0 + 0.5 * mod(floor(y * 7.0), 2.0))); diffuseColor.rgb *= mix(1.0, 0.86 + 0.14 * br, 1.0 - smoothstep(0.02, 0.08, fw));
           if (L < 3.2) { vec2 q = vec2(fract((u + y) * 0.7), fract((u - y) * 0.7)); float r = step(q.x, 0.24) + step(q.y, 0.24); vec3 tl = r > 1.5 ? white : turq; float bnd = step(0.86, fract(y / 5.0)); diffuseColor.rgb = mix(diffuseColor.rgb, tl, mix(min(1.0, r), 0.45, far) * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, blue, bnd * 0.9); }
           else { float n = max(1.0, floor(L / 4.6)), cw = L / n, x = (fract(u / cw) - 0.5) * cw, fh = 5.4, v = mod(y, fh), hw = cw * 0.33, k = clamp((v - 2.7) / 1.7, 0.0, 1.0), ed = hw * sqrt(max(0.0, 1.0 - k * k * 0.98)) * (1.0 - 0.25 * k); float ins = step(0.25, v) * step(v, 4.4) * step(abs(x), ed), rim = step(0.05, v) * step(v, 4.75) * step(abs(x), ed + 0.28) * (1.0 - ins), box = step(abs(x), hw + 0.55) * step(v, 4.95);
@@ -306,7 +312,8 @@ export async function createBig(container, opts = {}) {
   // ---- я: персонаж и машина (x, y, z — координаты мира) ----
   const me = await createCharacter(opts.body, opts.cfg || {}); me.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(me.group);
   const carColor = /^#[0-9a-f]{6}$/i.test(opts.cfg?.top || '') ? opts.cfg.top : '#2f6fb0', mine = savedCar(); let carG = makeAuto(mine.id, mine.color || carColor, { hi: true }); scene.add(carG);
-  function setCar(id, color) { if (!isAuto(id)) return false; const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : carG.userData.paint; scene.remove(carG); carG = makeAuto(id, c, { hi: true }); scene.add(carG); saveCar(id, c); return true; }
+  let livery = '';
+  function setCar(id, color) { if (!isAuto(id)) return false; const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : carG.userData.paint; scene.remove(carG); carG = makeAuto(id, c, { hi: true, livery }); scene.add(carG); saveCar(id, c); return true; }
   const player = { x: 0, y: 0, z: 0, yaw: 0, vy: 0, inCar: true, ground: true, anim: 'idle' }, car = { x: 0, y: 0, z: 0, yaw: 0, v: 0, steer: 0, vy: 0, bumps: 0, pitch: 0, roll: 0 };
   const focus = () => (player.inCar ? car : player), keys = new Set(), joy = { x: 0, y: 0, run: false }, camState = { yaw: 0, pitch: 0.24, dist: 9, target: new THREE.Vector3(), free: 0, mode: 0 };
   let simT = 0, edge = null, loading = true, night = false;
@@ -365,7 +372,7 @@ export async function createBig(container, opts = {}) {
       }
       pointOn(t.e, t.s, tp); const o = laneOff(t.e, t.dir, t.k), gx = tp.x - tp.dz * t.dir * o, gz = tp.z + tp.dx * t.dir * o, f = 1 - Math.exp(-dt * 5), ox = t.x, oz = t.z; t.x += t.v * dt * Math.sin(t.yaw); t.z += t.v * dt * Math.cos(t.yaw); t.x += (gx - t.x) * f; t.z += (gz - t.z) * f;
       t.yaw += angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw) * (1 - Math.exp(-dt * 4)); const d = Math.hypot(t.x - p.x, t.z - p.z); if (d > 520 || (t.stuck > 70 && d > 60)) { dropCar(q); continue; }
-      t.g.position.set(t.x - O.x, H.at(t.x, t.z) + tp.e + 0.06, t.z - O.z); t.g.rotation.y = t.yaw; const ud = t.g.userData; ud.brake.visible = t.v < 0.3 || v0 < t.v - 0.6; const tr = angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw); for (const w of ud.wheels) w.rotation.x += Math.hypot(t.x - ox, t.z - oz) / ud.wheelR; for (const w of ud.front) w.rotation.y = Math.max(-0.5, Math.min(0.5, tr));
+      t.g.position.set(t.x - O.x, H.at(t.x, t.z) + tp.e + 0.1, t.z - O.z); t.g.rotation.y = t.yaw; const ud = t.g.userData; ud.brake.visible = t.v < 0.3 || v0 < t.v - 0.6; const tr = angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw); for (const w of ud.wheels) w.rotation.x += Math.hypot(t.x - ox, t.z - oz) / ud.wheelR; for (const w of ud.front) w.rotation.y = Math.max(-0.5, Math.min(0.5, tr));
     }
   }
 
@@ -373,7 +380,7 @@ export async function createBig(container, opts = {}) {
   const hud = document.createElement('div'); hud.className = 'uzhud bighud';
   hud.innerHTML = `<div class="uzplace"><b></b><small></small></div><div class="uzspeed"></div><div class="biglim" hidden></div><div class="bigcam" hidden data-noi18n>📷 <b></b></div><div class="bigflash"></div><canvas class="uzmini" width="180" height="180" aria-label="${tl('Мини-карта')}"></canvas><div class="uzmsg" role="status"></div>
     <div class="bigbtns"><button type="button" data-b="car" aria-label="Сесть или выйти">🚗</button><button type="button" data-b="view" aria-label="Вид">🎥</button><button type="button" data-b="map" aria-label="Карта">🗺</button></div>
-    <div class="bignav" hidden><svg viewBox="0 0 24 28" width="46" height="54" aria-hidden="true"><path d="M12 24V4m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-noi18n><b></b><small></small><span class="biglanes"></span><span class="bigeta"></span></div><button type="button" data-b="voice" aria-label="Голос навигатора">🔊</button><button type="button" data-b="navoff" aria-label="Закончить маршрут">✕</button></div><div class="bigsig" hidden data-noi18n><i></i><i></i><i></i><b></b></div>
+    <div class="bignav" hidden><svg viewBox="0 0 24 28" width="46" height="54" aria-hidden="true"><path d="M12 24V4m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-noi18n><b></b><small></small><span class="biglanes"></span><span class="bigeta"></span><span class="bigjob"></span></div><button type="button" data-b="voice" aria-label="Голос навигатора">🔊</button><button type="button" data-b="navoff" aria-label="Закончить маршрут">✕</button></div><div class="bigsig" hidden data-noi18n><i></i><i></i><i></i><b></b></div>
     <div class="bigload" role="status">Загружаю улицы…</div>
     <div class="uzmap bigmap" hidden><canvas></canvas><div class="uzmapbar"><b>🗺 Карта</b><input type="search" placeholder="Куда едем? Город, улица, место" aria-label="Поиск на карте" autocomplete="off"><button type="button" class="secondary" data-b="close">Закрыть</button><div class="bigfind" hidden></div></div><div class="bigpick" hidden><div data-noi18n><b></b><small></small></div><button type="button" data-b="route">🧭 Маршрут</button><button type="button" class="secondary" data-b="jump">🚀 Перенестись</button><button type="button" class="secondary" data-b="unpick" aria-label="Убрать точку">✕</button></div></div>`;
   container.appendChild(hud); const $ = (s) => hud.querySelector(s); let msgT = 0;
@@ -454,7 +461,7 @@ export async function createBig(container, opts = {}) {
       const src = whole ? (g.d > 0 ? best.P : [...best.P].reverse()).map((q, i, a) => [q[0], q[1], best.E ? (g.d > 0 ? best.E[i] : best.E[a.length - 1 - i]) : 0]) : pts.map((q) => [q[0], q[1], null]), o = best ? laneOff(best, g.d, 0) * (best.one ? 0 : 1) : 0;
       src.forEach((q, i) => { const a = src[Math.max(0, i - 1)], b = src[Math.min(src.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; P.push([q[0] - ((b[1] - a[1]) / l) * o, q[1] + ((b[0] - a[0]) / l) * o, q[2]]); }); }
     const F = []; P.forEach((q, i) => { if (i) { const a = P[i - 1], l = Math.hypot(q[0] - a[0], q[1] - a[1]), n = Math.min(60, Math.floor(l / 10)); for (let k = 1; k <= n; k++) { const t = k / (n + 1); F.push([a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t, a[2] == null || q[2] == null ? null : a[2] + (q[2] - a[2]) * t]); } if (l < 0.3) return; } F.push(q); });
-    F.forEach((q, i) => { const a = F[Math.max(0, i - 1)], b = F[Math.min(F.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, rx = -(b[1] - a[1]) / l, rz = (b[0] - a[0]) / l; for (const w of [-0.9, 0.9]) { const x = q[0] + rx * w, z = q[1] + rz * w; v.push(x - ox, (q[2] == null ? surface(x, z, p.y + 3) : H.at(x, z) + q[2]) + 0.13, z - oz); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
+    F.forEach((q, i) => { const a = F[Math.max(0, i - 1)], b = F[Math.min(F.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, rx = -(b[1] - a[1]) / l, rz = (b[0] - a[0]) / l; for (const w of [-0.9, 0.9]) { const x = q[0] + rx * w, z = q[1] + rz * w; v.push(x - ox, (q[2] == null ? surface(x, z, p.y + 3) : H.at(x, z) + q[2]) + 0.115, z - oz); } if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
     if (F.length < 2) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.route); m.material.side = THREE.DoubleSide; line = put(m, ox, oz);
   }
   const drawRoute = (g, X, Y, w) => { if (!nav) return; g.strokeStyle = '#1d4ed8'; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); let px = 1e9, py = 1e9, on = false; for (let i = Math.max(0, nav.i - 1); i < nav.pts.length; i++) { const x = X(nav.pts[i][0]), y = Y(nav.pts[i][1]); if (on && i < nav.pts.length - 1 && Math.abs(x - px) + Math.abs(y - py) < 2) continue; if (on) g.lineTo(x, y); else g.moveTo(x, y); on = true; px = x; py = y; } g.stroke(); };
@@ -488,7 +495,7 @@ export async function createBig(container, opts = {}) {
       Object.assign(car, { x, z, y: H.at(x, z), v: 0, vy: 0, steer: 0 }); player.inCar = true; me.group.visible = false; while (traffic.length) dropCar(0); rebase(x, z); midAt = null; streaming(car);
       const t0 = performance.now(); while (running && my === trip && !ready(car) && performance.now() - t0 < 60000) { streaming(car); await new Promise((r) => setTimeout(r, 40)); }
       if (!running || my !== trip) return false;
-      const n = nearestEdge(x, z, 700, 2) || nearestEdge(x, z, 700, 4) || nearestEdge(x, z, 900);
+      const n = nearestEdge(x, z, 250, 2) || nearestEdge(x, z, 250, 5) || nearestEdge(x, z, 700, 2) || nearestEdge(x, z, 700, 4) || nearestEdge(x, z, 900);
       if (n) { pointOn(n.e, n.s, tp); const o = laneOff(n.e, 1, 0); car.x = tp.x - tp.dz * o; car.z = tp.z + tp.dx * o; car.yaw = yaw ?? Math.atan2(tp.dx, tp.dz); car.y = H.at(car.x, car.z) + tp.e; }
       rebase(car.x, car.z); camState.yaw = car.yaw + Math.PI; camState.target.set(car.x - O.x, car.y + 1.5, car.z - O.z); streaming(car); hudTick(true); return true;
     } finally { if (my === trip) { loading = false; $('.bigload').hidden = true; } }
@@ -520,22 +527,33 @@ export async function createBig(container, opts = {}) {
     for (const q of on) { let g = camObjs.get(q); if (!g) { g = new THREE.Group(); const p = new THREE.Mesh(camG, camPole), arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.08), camPole), b = new THREE.Mesh(camBox, camWhite), e = new THREE.Mesh(camEye, camDark); p.position.y = 2.7; arm.position.set(0.55, 5.35, 0); b.position.set(1.15, 5.2, 0); e.position.set(1.15, 5.2, -0.33); b.rotation.x = e.rotation.x = -0.2; g.add(p, arm, b, e); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.rotation.y = Math.atan2(q.dx, q.dz); scene.add(g); camObjs.set(q, g); }
       const o = q.e.hw + 0.9, x = q.x - q.dz * o, z = q.z + q.dx * o; g.position.set(x - O.x, H.at(x, z) + q.up, z - O.z); }
   }
-  const rules = createRules({ car, inCar: () => player.inCar, edges: allEdges, pointOn, nearestEdge, signal, clock, say, t: tl, route: setRoute, stopNav, changed: () => opts.onRules?.(), flash() { const f = $('.bigflash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
+  const rules = createRules({ car, inCar: () => player.inCar, edges: allEdges, pointOn, nearestEdge, signal, clock, say, t: tl, route: setRoute, stopNav, busy: () => work.stop(), changed: () => opts.onRules?.(), flash() { const f = $('.bigflash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
     twin: (e, c) => { for (const q of allEdges()) if (q !== e && q.cls <= 3 && c.x > q.x0 - 9 && c.x < q.x1 + 9 && c.z > q.z0 - 9 && c.z < q.z1 + 9) for (let i = 1; i < q.P.length; i++) { const a = q.P[i - 1], b = q.P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((c.x - a[0]) * dx + (c.z - a[1]) * dz) / l)); if (Math.hypot(a[0] + dx * t - c.x, a[1] + dz * t - c.z) < q.hw + 0.5 && (dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw)) / Math.sqrt(l) > 0.85) return true; } return false; } });
+
+  // ---- работа: такси и доставка (big-work.mjs); место заказа — столб света, у дороги ждёт пассажир ----
+  const beamG = new THREE.CylinderGeometry(1.5, 1.5, 26, 20, 1, true).translate(0, 13, 0), ringG = new THREE.RingGeometry(3.1, 3.7, 40).rotateX(-Math.PI / 2), beamM = new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, fog: false }), ringM = new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.8, depthWrite: false });
+  const GUESTS = ['w_casual', 'm_casual', 'w_formal', 'm_hoodie', 'w_suit', 'm_adventurer'], beam = new THREE.Group(); beam.add(new THREE.Mesh(beamG, beamM), new THREE.Mesh(ringG, ringM)); beam.visible = false; scene.add(beam); let mark = null, guest = null, markN = 0, liftT = 0;
+  function setMark(m) {
+    mark = m; markN++; beam.visible = !!m; if (guest) { scene.remove(guest.group); guest = null; } if (!m) return; const my = markN, n = nearestEdge(m.x, m.z, 40); if (n) { pointOn(n.e, n.s, tp); const o = n.e.hw + 1.5; m.gx = tp.x - tp.dz * o; m.gz = tp.z + tp.dx * o; } else { m.gx = m.x + 5; m.gz = m.z; }
+    if (m.person) createCharacter(GUESTS[Math.floor(Math.random() * GUESTS.length)], {}).then((c) => { if (!running || my !== markN) return; guest = c; c.group.traverse((q) => { if (q.isMesh) q.castShadow = true; }); c.play('idle'); scene.add(c.group); }).catch(() => {});
+  }
+  function drawMark(dt) { if (!mark) return; beam.position.set(mark.x - O.x, surface(mark.x, mark.z, 1e4) + 0.12, mark.z - O.z); if (guest) { const p = focus(); guest.group.position.set(mark.gx - O.x, H.at(mark.gx, mark.gz) + 0.12, mark.gz - O.z); guest.group.rotation.y = Math.atan2(p.x - mark.gx, p.z - mark.gz); if ((liftT -= dt) < 0) { liftT = 3.4; guest.play('wave'); setTimeout(() => guest?.play('idle'), 1700); } guest.mixer.update(dt); } }
+  const work = createWork({ car, inCar: () => player.inCar, rules, say, t: tl, route: setRoute, stopNav, mark: setMark, changed: () => opts.onRules?.(), livery(on) { livery = on ? 'taxi' : ''; const u = carG.userData; setCar(u.auto, u.paint); }, places: async () => (await ask({ type: 'places', x: car.x, z: car.z })).list.filter((p) => !/президент|резиденц|воинск|военн|тюрьм|колони|посольств|president|prison|embassy/i.test(p.n.join(' '))).map((p) => ({ title: nm(p.n), x: p.x, z: p.z, d: p.d })) });
 
   // ---- кадр ----
   const v3 = new THREE.Vector3(), clampV = (x, a) => Math.max(-a, Math.min(a, x)); let waterT = 0;
+  const topV = () => carG.userData.spec.vmax * (1 + work.up.engine * 0.05);
   function stepCar(dt, thr, st) {
     const brake = keys.has('Space'); // ручной тормоз
-    if (thr > 0) car.v += (car.v < 0 ? 14 : 6.4 * carG.userData.spec.acc * Math.max(0.12, 1 - Math.abs(car.v) / (carG.userData.spec.vmax + 8))) * thr * dt; else if (thr < 0) car.v += (car.v > 0.2 ? -13 : -4.5) * -thr * dt;
-    if (brake) car.v -= Math.sign(car.v) * Math.min(Math.abs(car.v), 11 * dt); car.v -= car.v * (thr ? 0.012 : 0.16) * dt; if (!thr && Math.abs(car.v) < 0.25) car.v = 0; car.v = Math.max(-8, Math.min(carG.userData.spec.vmax, car.v));
-    const maxS = 0.62 / (1 + Math.max(0, Math.abs(car.v) - 5) * 0.11); car.steer += (st * maxS - car.steer) * Math.min(1, dt * 7); car.yaw -= (car.v / carG.userData.spec.base) * Math.tan(car.steer) * dt;
+    if (thr > 0) car.v += (car.v < 0 ? 14 : 6.4 * carG.userData.spec.acc * (1 + work.up.engine * 0.09) * Math.max(0.12, 1 - Math.abs(car.v) / (topV() + 8))) * thr * dt; else if (thr < 0) car.v += (car.v > 0.2 ? -9.5 * (1 + work.up.brakes * 0.15) : -4.5) * -thr * dt;
+    if (brake) car.v -= Math.sign(car.v) * Math.min(Math.abs(car.v), 11 * dt); car.v -= car.v * (thr ? 0.012 : 0.16) * dt; if (!thr && Math.abs(car.v) < 0.25) car.v = 0; car.v = Math.max(-8, Math.min(topV(), car.v));
+    const maxS = 0.62 * (1 + work.up.tires * 0.07) / (1 + Math.max(0, Math.abs(car.v) - 5) * 0.11); car.steer += (st * maxS - car.steer) * Math.min(1, dt * 7); car.yaw -= (car.v / carG.userData.spec.base) * Math.tan(car.steer) * dt;
     const ox = car.x, oz = car.z, fx = Math.sin(car.yaw), fz = Math.cos(car.yaw); car.x += fx * car.v * dt; car.z += fz * car.v * dt;
     let hit = false; for (const f of [1.35, -1.35, 0]) { const c = { x: car.x + fx * f, z: car.z + fz * f }; if (collide(c, 0.95, car.y)) { car.x = c.x - fx * f; car.z = c.z - fz * f; hit = true; } } // нос, корма, середина
     for (const t of traffic) { const dx = car.x - t.x, dz = car.z - t.z, d = Math.hypot(dx, dz); if (d < 3.4 && d > 1e-3 && Math.abs(car.y - t.g.position.y) < 2.5) { car.x += (dx / d) * (3.4 - d); car.z += (dz / d) * (3.4 - d); t.v *= 0.2; hit = true; } }
     if (hit) { if (Math.abs(car.v) > 3) { car.bumps++; car.hitV = Math.abs(car.v); } const went = ((car.x - ox) * fx + (car.z - oz) * fz) / dt; car.v = Math.abs(went) < Math.abs(car.v) ? went * 0.9 : car.v * 0.9; }
     if (water(car.x, car.z) || !inUzFast(car.x, car.z, ox, oz)) { const w = water(car.x, car.z); car.x = ox; car.z = oz; car.v *= -0.2; if (simT > waterT) { waterT = simT + 3; say(tl(w ? 'Дальше вода' : 'Граница Узбекистана — дальше дороги нет')); } }
-    const s = (a, b) => surface(car.x + fx * a + fz * b, car.z + fz * a - fx * b, car.y), hf = s(1.4, 0), hb = s(-1.4, 0), hl = s(0, 0.8), hr = s(0, -0.8), gy = (hf + hb + hl + hr) / 4 + 0.06;
+    const s = (a, b) => surface(car.x + fx * a + fz * b, car.z + fz * a - fx * b, car.y), hf = s(1.4, 0), hb = s(-1.4, 0), hl = s(0, 0.8), hr = s(0, -0.8), gy = (hf + hb + hl + hr) / 4 + 0.1;
     if (car.y > gy + 0.35) { car.vy -= 14 * dt; car.y = Math.max(gy, car.y + car.vy * dt); } else { car.y += (gy - car.y) * Math.min(1, dt * 18); car.vy = 0; }
     car.pitch += (clampV(-Math.atan2(hf - hb, 2.8), 0.4) - car.pitch) * Math.min(1, dt * 10); car.roll += (clampV(Math.atan2(hl - hr, 1.6), 0.3) - car.roll) * Math.min(1, dt * 10);
     const ud = carG.userData; for (const w of ud.wheels) w.rotation.x += (car.v * dt) / ud.wheelR; for (const w of ud.front) w.rotation.y = -car.steer; ud.brake.visible = brake || (thr < 0 && car.v > 0.2); player.x = car.x; player.y = car.y; player.z = car.z; player.yaw = car.yaw;
@@ -553,9 +571,10 @@ export async function createBig(container, opts = {}) {
     const p0 = focus(); if (!H.has(Math.floor(p0.x / HT), Math.floor(p0.z / HT))) return;
     if (player.inCar) stepCar(dt, fwd, side); else stepWalk(dt, fwd, side);
     const p = focus(); if (Math.abs(p.x - O.x) > 2048 || Math.abs(p.z - O.z) > 2048) rebase(p.x, p.z);
-    rules.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
+    rules.tick(dt); work.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
   }
   function drawScene(dt) {
+    drawMark(dt);
     const p = focus(); carG.position.set(car.x - O.x, car.y, car.z - O.z); carG.rotation.set(0, 0, 0); carG.rotateY(car.yaw); carG.rotateX(car.pitch); carG.rotateZ(car.roll); me.group.position.set(player.x - O.x, player.y, player.z - O.z);
     if (camState.free > 0) camState.free -= dt; else if (player.inCar && Math.abs(car.v) > 1.5) camState.yaw += angDiff(car.yaw + (car.v < -1 ? 0 : Math.PI), camState.yaw) * Math.min(1, dt * 2.6);
     camState.target.lerp(v3.set(p.x - O.x, p.y + (player.inCar ? 1.5 : 1.55), p.z - O.z), 1 - Math.exp(-dt * 16));
@@ -579,7 +598,7 @@ export async function createBig(container, opts = {}) {
     const sp = $('.uzspeed'), kmh = Math.round(Math.abs(car.v) * 3.6), lim = $('.biglim'); sp.hidden = !player.inCar; sp.textContent = `${kmh} ${tl('км/ч')}`; lim.hidden = !player.inCar || !edge?.sp; if (edge) { lim.textContent = edge.sp; lim.classList.toggle('over', kmh > edge.sp + 5); }
     let sg = null; if (n && edge && player.inCar) { const dir = edge.one ? 1 : Math.cos(p.yaw - (pointOn(edge, n.s, tp), Math.atan2(tp.dx, tp.dz))) > 0 ? 1 : -1; for (const st of edge.stops) { const d = (st.s - n.s) * dir; if (st.dir === dir && d > -3 && d < 140 && (!sg || d < sg.d)) sg = { d, ...signal(st.id, st.ph, clock()) }; } } // светофор впереди
     api.sig = sg; const sb = $('.bigsig'); sb.hidden = !sg; if (sg) { sb.dataset.c = sg.c; sb.querySelector('b').textContent = Math.ceil(sg.left); }
-    const cm = rules.camera, cb = $('.bigcam'); cb.hidden = !cm; if (cm) { cb.querySelector('b').textContent = `${Math.max(10, Math.round(cm.d / 10) * 10)} ${tl('м')}`; cb.classList.toggle('over', kmh > cm.limit + 10); } placeCams(); drawMini();
+    const cm = rules.camera, cb = $('.bigcam'); cb.hidden = !cm; if (cm) { cb.querySelector('b').textContent = `${Math.max(10, Math.round(cm.d / 10) * 10)} ${tl('м')}`; cb.classList.toggle('over', kmh > cm.limit + 10); } placeCams(); const jb = $('.bigjob'), jl = work.line(); if (jb.textContent !== jl) jb.textContent = jl; $('.uzmsg').style.top = nav ? `${$('.bignav').offsetTop + $('.bignav').offsetHeight + 10}px` : ''; drawMini();
   }
   function resize() { const w = container.clientWidth || 800, h = container.clientHeight || 500; renderer.setSize(w, h); camera.aspect = w / h; if (!wrap.hidden) drawMap(); }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
@@ -593,7 +612,7 @@ export async function createBig(container, opts = {}) {
 
   function dispose() {
     running = false; globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); camG.dispose(); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
     night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
@@ -606,7 +625,7 @@ export async function createBig(container, opts = {}) {
     cities: () => cities.map((c) => ({ name: nm(c.n), key: c.n[0], x: c.x, z: c.z, real: D.areas.some((a) => c.x > a.x0 && c.x < a.x1 && c.z > a.z0 && c.z < a.z1) })), travel(key) { const c = cities.find((q) => q.n[0] === key); if (!c) return false; say('🚗 ' + nm(c.n)); return teleport(c.x, c.z, 30000); },
     joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, emote(k) { if (player.inCar) return; player.emote = k; player.until = simT + 2.2; },
     snapshot() { drawScene(0); return renderer.domElement.toDataURL('image/jpeg', 0.9); },
-    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
+    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, work, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
     state() { const p = focus(), T = [...detail.values()].filter((t) => t.state === 2), [lat, lon] = PR.inv(p.x, p.z); return { loaded: shown && !loading, x: p.x, y: p.y, z: p.z, lat, lon, ground: H.at(p.x, p.z), yaw: p.yaw, inCar: player.inCar, speed: Math.abs(car.v) * 3.6, bumps: car.bumps, street: edge?.name || null, limit: edge?.sp || 0, off: nearestEdge(p.x, p.z, 80)?.d ?? null, tiles: T.length, buildings: T.reduce((s, t) => s + t.nB, 0), trees: T.reduce((s, t) => s + t.nTrees, 0), traffic: traffic.map((t) => ({ x: t.x, z: t.z, v: t.v })), waiting: inFlight(), quality, ratio, fps, night, map: !wrap.hidden, view: camState.mode, signal: api.sig ? { ...api.sig } : null, nav: nav ? { s: nav.s, dist: nav.dist, time: nav.time, off: nav.off, title: nav.title, steps: nav.steps, next: nav.steps.find((q) => q.s > nav.s + 4) } : null, origin: { ...O }, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, place: $('.uzplace b').textContent, town: $('.uzplace small').textContent }; },
     debug: { traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt: (x, z) => [...(grid.get(cell(x, z)) || [])].some((s) => inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h))) },
   };

@@ -25,6 +25,7 @@ const JOBS = {
     return { lines: out.map((q) => new Float32Array(q)), names: [...names.values()].sort((a, b) => a[4] - b[4] || b[3] - a[3]).slice(0, 160) };
   },
   async route(m) { return { route: route(await graph([m.x, m.z], [m.tx, m.tz]), m.x, m.z, m.yaw, m.tx, m.tz) }; },
+  async places(m) { const g = await graph([m.x, m.z]); return { list: g.poi.map((p) => ({ n: [p[0], p[1]], x: p[2], z: p[3], d: Math.hypot(p[2] - m.x, p[3] - m.z) })).filter((p) => p.d < 7000) }; }, // откуда и куда бывают заказы
   async find(m) { return { list: find(await graph([m.x, m.z]), m.q, m.x, m.z) }; },
   init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },

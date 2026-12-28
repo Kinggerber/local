@@ -1141,7 +1141,7 @@ async function onWorld(ws, msg) {
     const room = plotRooms.get(key) || new Map(), prev = room.get(user.id);
     if (prev && prev !== ws) { plotLeave(prev); wsSend(prev, { type: 'world_kicked', message: 'Вы зашли в страну из другой вкладки' }); }
     room.set(user.id, ws); plotRooms.set(key, room);
-    ws.world = { uz: true, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', t: 0, said: 0, farT: 0 };
+    ws.world = { uz: true, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', ck: '', t: 0, said: 0, farT: 0 };
     const me = ws.world, peers = [...room.values()].filter((w) => w !== ws && w.world && uzSee(me, w.world, user.id, w.user.id)).map((w) => uzPeer(w.world));
     wsSend(ws, { type: 'world_joined', owner: null, uz: true, access: 'uz', mode, me: user.id, peers });
     uzBroadcast(ws, { type: 'world_peer', action: 'join', peer: uzPeer(me) });
@@ -1209,7 +1209,8 @@ async function onWorld(ws, msg) {
 // ---------- «Страна»: кто кого видит, кому что доходит ----------
 const UZ_LIM = 12000;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
-const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc });
+const UZ_CARS = ['lochin', 'chaqqon', 'burgut', 'karvon', 'shunqor', 'qoplon']; // модели из public/autos.mjs
+const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck });
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
   const st = ws.world, room = plotRooms.get(st.owner); if (!room) return;
@@ -1226,9 +1227,9 @@ function onUzWorld(ws, msg, st) {
     const now = Date.now();
     const busy = now - st.t < 60; // рассылаем не чаще ~16 раз в секунду, но последнее положение запоминаем всегда
     if (!busy) st.t = now;
-    Object.assign(st, { x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '' });
+    Object.assign(st, { x: num(msg.x, UZ_LIM), y: num(msg.y, 400), z: num(msg.z, UZ_LIM), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '' });
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);

@@ -1,11 +1,12 @@
 // Панель под «Большой картой»: гараж, права и штрафы, экзамен по теории.
 import { CARS, PAINTS } from './autos.mjs';
+import { UPS } from './big-work.mjs';
 import { FINES, LIMIT, QUESTIONS, PASS } from './big-rules.mjs';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export function mountPanel(root, g) {
-  const gar = root.querySelector('#bigGarage'), rul = root.querySelector('#bigRules'); if (!gar || !rul) return; let quiz = null;
+  const gar = root.querySelector('#bigGarage'), rul = root.querySelector('#bigRules'), wrk = root.querySelector('#bigWork'); if (!gar || !rul || !wrk) return; let quiz = null;
   const garage = () => { const me = g.myCar(); gar.innerHTML = `<div class="bigcars">${CARS.map((c) => `<button type="button" class="secondary${c.id === me.id ? ' on' : ''}" data-car="${c.id}" aria-pressed="${c.id === me.id}"><b data-noi18n>${esc(c.name)}</b><small>${esc(c.body)}</small><small><span data-noi18n>${Math.round(c.vmax * 3.6)}</span> <span>км/ч</span></small></button>`).join('')}</div><div class="bigpaints" role="group" aria-label="Цвет машины">${PAINTS.map((p) => `<button type="button" data-paint="${p}" style="background:${p}" aria-label="Цвет ${p}" aria-pressed="${p === me.color}"${p === me.color ? ' class="on"' : ''}></button>`).join('')}</div>`; };
   const rules = () => {
     if (quiz) return drawQuiz(); const S = g.rules.data, ex = g.rules.exam, open = S.fines.map((f, i) => ({ ...f, i })).filter((f) => !f.paid).reverse();
@@ -14,6 +15,16 @@ export function mountPanel(root, g) {
       ${open.length ? `<p class="block-title" style="margin-top:10px">Неоплаченные штрафы</p>${open.slice(0, 8).map((f) => `<div class="bigfine"><span><span>${esc(FINES[f.kind]?.[0])}</span></span><b data-noi18n>${f.sum} 🪙</b><button type="button" class="secondary" data-pay="${f.i}">Оплатить</button></div>`).join('')}` : '<p class="muted" style="font-size:13px">Неоплаченных штрафов нет.</p>'}
       <p class="muted" style="font-size:12px">Монеты игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 монет. Суммы, баллы и вопросы — для игры, это не официальный экзамен.</p>`;
   };
+  const UP = { engine: ['Мотор', 'разгон и скорость'], brakes: ['Тормоза', 'короче путь'], tires: ['Шины', 'острее руль'] };
+  const work = () => {
+    const W = g.work, S = g.rules.data, K = S.work, J = W.job, last = W.last;
+    wrk.innerHTML = `<div class="bigstat"><span><span>Поездок:</span> <b data-noi18n>${K.trips}</b></span><span><span>Оценка:</span> <b data-noi18n>${K.trips ? '⭐ ' + K.rate.toFixed(1) : '—'}</b></span><span><span>Заработано:</span> <b data-noi18n>${K.sum} 🪙</b></span></div>
+      ${W.kind ? `<p><b>${W.kind === 'taxi' ? '🚕 Вы таксист на линии' : '📦 Вы развозите посылки'}</b></p>${J ? `<p class="muted" style="font-size:13px"><span>${J.stage === 'go' ? (W.kind === 'taxi' ? 'Пассажир ждёт' : 'Посылка ждёт') : 'Везём'}:</span> <b data-noi18n>${esc((J.stage === 'go' ? J.from : J.to).title)}</b></p>` : '<p class="muted" style="font-size:13px">Ищем заказ…</p>'}<div class="chipset">${J ? '<button type="button" class="secondary" data-work="again">🧭 Показать путь</button><button type="button" class="secondary" data-work="skip">Отказаться от заказа</button>' : ''}<button type="button" class="secondary" data-work="stop">Закончить смену</button></div>`
+      : `<div class="chipset"><button type="button" data-work="taxi"${S.practice ? '' : ' disabled'}>🚕 Работать в такси</button><button type="button" data-work="cargo"${S.practice ? '' : ' disabled'}>📦 Развозить посылки</button></div>${S.practice ? '' : '<p class="muted" style="font-size:13px">Для работы нужны права. Сдайте экзамен.</p>'}`}
+      ${last ? `<p class="muted" style="font-size:13px"><span>Последняя поездка:</span> <b data-noi18n>⭐ ${last.st.toFixed(1)} · ${(last.dist / 1000).toFixed(1)} km · +${last.sum} 🪙</b></p>` : ''}
+      <p class="block-title" style="margin-top:10px">Улучшить машину</p><div class="bigups">${Object.entries(UPS).map(([k, u]) => { const n = S.up[k], full = n >= u.max; return `<button type="button" class="secondary" data-up="${k}"${full || S.coins < u.price[n] ? ' disabled' : ''}><b>${UP[k][0]}</b><small>${UP[k][1]}</small><small data-noi18n>${'●'.repeat(n)}${'○'.repeat(u.max - n)}${full ? '' : ` · ${u.price[n]} 🪙`}</small></button>`; }).join('')}</div>
+      <p class="muted" style="font-size:12px">Подъедьте к зелёному столбу света и остановитесь. Оценку снижают штрафы, удары, резкая езда и опоздание, за 4,5 и выше дают чаевые. Перенестись по карте с заказом нельзя. Пассажиры и заказы вымышленные.</p>`;
+  };
   function drawQuiz() {
     const q = quiz.list[quiz.i];
     if (!q) { const ok = quiz.miss <= PASS.miss; rul.innerHTML = `<p><b>${ok ? 'Теория сдана!' : 'Теория не сдана.'}</b> <span>Ошибок:</span> <b data-noi18n>${quiz.miss}</b></p><button type="button" data-rule="done">${ok ? 'Дальше — экзамен в городе' : 'Понятно'}</button>`; if (ok) { const m = quiz; quiz = null; g.rules.theory(true); void m; rules(); } return; }
@@ -21,12 +32,13 @@ export function mountPanel(root, g) {
   }
   root.onbig?.abort(); const ac = (root.onbig = new AbortController());
   root.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
+    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt],[data-work],[data-up]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
     if (d.car) { g.setCar(d.car, me.color); garage(); } else if (d.paint) { g.setCar(me.id, d.paint); garage(); } else if (d.pay) g.rules.pay(Number(d.pay));
     else if (d.opt) { const q = quiz.list[quiz.i]; quiz.done = true; quiz.pick = Number(d.opt); if (q.opts[quiz.pick] !== q.right) quiz.miss++; drawQuiz(); }
     else if (d.rule === 'theory' && !g.rules.data.theory) { quiz = { i: 0, miss: 0, done: false, list: mixUp(QUESTIONS).slice(0, PASS.n).map(([text, opts, sign]) => ({ text, sign, right: opts[0], opts: mixUp(opts) })) }; drawQuiz(); }
     else if (d.rule === 'next') { quiz.i++; quiz.done = false; drawQuiz(); } else if (d.rule === 'done') { quiz = null; rules(); }
     else if (d.rule === 'drive') g.rules.startExam().then((ok) => { if (ok) document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); }); else if (d.rule === 'stop') g.rules.stopExam();
+    else if (d.up) { g.work.buy(d.up); work(); } else if (d.work === 'stop') g.work.stop(); else if (d.work === 'skip') g.work.skip(); else if (d.work === 'again') g.work.again(); else if (d.work && g.work.start(d.work)) { work(); document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); }
   }, { signal: ac.signal });
-  garage(); rules(); return { refresh: () => { if (gar.isConnected && !quiz) rules(); } };
+  garage(); rules(); work(); return { refresh: () => { if (!gar.isConnected) return; if (!quiz) rules(); work(); } };
 }

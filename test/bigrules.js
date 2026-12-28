@@ -45,6 +45,8 @@ const sfx = Date.now().toString(36);
   await page.reload(); await page.click('[data-wtab="big"]'); await ready(); r = await page.evaluate(() => ({ car: pbGame.myCar(), n: pbGame.rules.data.fines.length })); assert(r.car.id === 'shunqor' && r.car.color === '#7c1519' && r.n >= 4, 'машина и штрафы сохранились в браузере');
   // Самарканд
   await page.click('[data-bigspot]:text-is("Регистан")'); await page.waitForFunction(() => { const s = pbGame.state(); return s.loaded && Math.abs(s.lat - 39.6547) < 0.01 && s.buildings > 150; }, null, { timeout: 60000 }); assert((await page.evaluate(() => pbGame.areas().find((a) => a.id === 'samarkand').buildings)) > 20000, 'Самарканд с домами'); await page.waitForTimeout(1500); await shot('rules-samarkand');
+  // Бухара: дома, старина из кирпича и крепость, место из списка — рядом с ним, а не за полкилометра
+  await page.click('[data-bigspot]:text-is("Пои-Калян")'); await page.waitForFunction(() => { const s = pbGame.state(); return s.loaded && Math.abs(s.lat - 39.7758) < 0.0035 && s.buildings > 150; }, null, { timeout: 60000 }); assert((await page.evaluate(() => pbGame.areas().find((a) => a.id === 'bukhara').buildings)) > 12000, 'Бухара с домами'); await page.waitForTimeout(1500); await shot('rules-bukhara');
   assert(!posts.some((p) => /shunqor|pb_car|fines|"lat"/.test(p)), 'на сервер ничего из этого не уходит'); assert(!errors.length, 'ошибок нет: ' + errors.slice(0, 3).join(' | '));
   await browser.close(); console.log('OK правила и гараж'); process.exit(0);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

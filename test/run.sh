@@ -95,6 +95,7 @@ node test/country.js
 node test/bigmap.js
 node test/bignav.js
 node test/bigrules.js
+node test/bigwork.js
 node test/gates.js
 node test/friend-gates.js
 node test/uzmulti.js

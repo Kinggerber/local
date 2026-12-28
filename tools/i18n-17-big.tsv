@@ -2,7 +2,7 @@
 Большая карта	Katta xarita	Big map
 Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
 Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
-Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте и Самарканде. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent va Samarqandda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent and Samarkand. Other cities will be added one by one.
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде и Бухаре. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand va Buxoroda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand and Bukhara. Other cities will be added one by one.
 Подробные районы	Batafsil hududlar	Detailed areas
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
@@ -157,3 +157,49 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 Уже во время поворота	Burilish paytida	Only during the turn
 Дальше	Keyingisi	Next
 Самарканд	Samarqand	Samarkand
+Работа	Ish	Work
+Поездок	Safarlar	Trips
+Оценка	Baho	Rating
+Заработано	Topilgan	Earned
+Вы таксист на линии	Siz liniyadagi taksichisiz	You are a taxi driver on duty
+Вы развозите посылки	Siz jo'natma tashiyapsiz	You are delivering parcels
+Пассажир ждёт	Yo'lovchi kutmoqda	Passenger waiting
+Посылка ждёт	Jo'natma kutmoqda	Parcel waiting
+Везём	Olib ketyapmiz	Heading to
+Ищем заказ	Buyurtma qidiryapmiz	Looking for an order
+Показать путь	Yo'lni ko'rsatish	Show the route
+Отказаться от заказа	Buyurtmadan voz kechish	Decline the order
+Закончить смену	Smenani tugatish	End the shift
+Работать в такси	Taksida ishlash	Drive a taxi
+Развозить посылки	Jo'natma tashish	Deliver parcels
+Для работы нужны права. Сдайте экзамен	Ishlash uchun guvohnoma kerak. Imtihon topshiring	You need a licence to work. Take the exam
+Для работы нужны права. Сдайте экзамен.	Ishlash uchun guvohnoma kerak. Imtihon topshiring.	You need a licence to work. Take the exam.
+Последняя поездка	Oxirgi safar	Last trip
+Улучшить машину	Mashinani yaxshilash	Upgrade the car
+Мотор	Motor	Engine
+Тормоза	Tormozlar	Brakes
+Шины	Shinalar	Tyres
+разгон и скорость	tezlanish va tezlik	acceleration and speed
+короче путь	yo'li qisqaroq	shorter stopping
+острее руль	rul o'tkirroq	sharper steering
+Подъедьте к зелёному столбу света и остановитесь. Оценку снижают штрафы, удары, резкая езда и опоздание, за 4,5 и выше дают чаевые. Перенестись по карте с заказом нельзя. Пассажиры и заказы вымышленные	Yashil nur ustuniga borib to'xtang. Jarimalar, urilishlar, keskin haydash va kechikish bahoni tushiradi, 4,5 va undan yuqorisiga choychaqa beriladi. Buyurtma bilan xarita orqali ko'chib o'tib bo'lmaydi. Yo'lovchilar va buyurtmalar to'qima	Drive to the green beam of light and stop. Fines, knocks, harsh driving and lateness lower the rating; 4.5 and above earns a tip. You cannot jump across the map with an order. Passengers and orders are fictional
+Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд или Бухару.	Bu yerda buyurtma deyarli yo'q. Toshkent, Samarqand yoki Buxoroga o'ting.	There are hardly any orders here. Move to Tashkent, Samarkand or Bukhara.
+Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд или Бухару.	Bu yerda imtihon o'tkazib bo'lmaydi. Toshkent, Samarqand yoki Buxoroga o'ting.	There is nowhere to hold the exam here. Jump to Tashkent, Samarkand or Bukhara.
+Новый заказ. Пассажир ждёт	Yangi buyurtma. Yo'lovchi kutmoqda	New order. Passenger waiting
+Новый заказ. Посылка ждёт	Yangi buyurtma. Jo'natma kutmoqda	New order. Parcel waiting
+Пассажир сел. Едем	Yo'lovchi o'tirdi. Ketdik	Passenger on board. Heading to
+Посылка в багажнике. Везём	Jo'natma yukxonada. Olib ketyapmiz	Parcel loaded. Heading to
+Заказ отменён: туда нет дороги	Buyurtma bekor qilindi: u yerga yo'l yo'q	Order cancelled: no road there
+Заказ отменён: вы переместились по карте	Buyurtma bekor qilindi: siz xarita bo'ylab ko'chdingiz	Order cancelled: you jumped across the map
+Заказ отменён	Buyurtma bekor qilindi	Order cancelled
+чаевые	choychaqa	tip
+опоздали	kechikdingiz	late
+К пассажиру	Yo'lovchiga	To the passenger
+За посылкой	Jo'natma uchun	To the parcel
+Вы на линии. Ищем заказ…	Siz liniyadasiz. Buyurtma qidiryapmiz…	You are on duty. Looking for an order…
+Смена закончена, заказ отменён	Smena tugadi, buyurtma bekor qilindi	Shift over, order cancelled
+Смена закончена	Smena tugadi	Shift over
+Без прав работать нельзя	Guvohnomasiz ishlab bo'lmaydi	You cannot work without a licence
+Не хватает монет	Tanga yetmaydi	Not enough coins
+Готово, поставили!	Tayyor, o'rnatildi!	Done, fitted!
+Бухара	Buxoro	Bukhara

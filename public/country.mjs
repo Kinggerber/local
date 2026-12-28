@@ -918,7 +918,7 @@ export async function createCountry(container, opts = {}) {
   let emoteCb = null, onMoveCb = null, lastSent = { t: -9, key: '' }, simT = 0;
   async function addPeer(p) {
     if (peers.has(p.id)) removePeer(p.id);
-    const slot = { group: new THREE.Group(), char: null, carG: null, target: new THREE.Vector3(p.x, p.y, p.z), yaw: p.yaw || 0, anim: p.anim || 'idle', car: !!p.car, v: p.v || 0, cc: p.cc || '', handle: p.handle, bubble: null, bubbleUntil: 0, until: 0 };
+    const slot = { group: new THREE.Group(), char: null, carG: null, target: new THREE.Vector3(p.x, p.y, p.z), yaw: p.yaw || 0, anim: p.anim || 'idle', car: !!p.car, v: p.v || 0, cc: p.cc || '', ck: p.ck || '', handle: p.handle, bubble: null, bubbleUntil: 0, until: 0 };
     peers.set(p.id, slot);
     slot.group.position.set(p.x, p.y, p.z); scene.add(slot.group);
     slot.tag = tagSprite(p.handle); slot.tag.scale.multiplyScalar(2.2); slot.tag.position.y = 2.15; slot.group.add(slot.tag); // крупнее: камера в стране дальше
@@ -937,7 +937,7 @@ export async function createCountry(container, opts = {}) {
       if (g.position.distanceTo(s2.target) > 60) g.position.copy(s2.target); else g.position.lerp(s2.target, 1 - Math.exp(-dt * 8));
       g.visible = d < Q.far * 0.8;
       if (s2.car) {
-        if (!s2.carG) { s2.carG = makeAuto('sedan', s2.cc || '#64748b'); s2.carG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(s2.carG); }
+        if (!s2.carG) { s2.carG = makeAuto(s2.ck || 'lochin', s2.cc || '#64748b'); s2.carG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(s2.carG); }
         s2.carG.visible = g.visible; s2.carG.position.copy(g.position); s2.carG.position.y = G.H(g.position.x, g.position.z);
         let dy = s2.yaw - s2.carG.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); s2.carG.rotation.y += dy * Math.min(1, dt * 8);
         const ud = s2.carG.userData; if (ud.wheels) for (const w of ud.wheels) w.rotation.x += (s2.v * dt) / ud.wheelR;
@@ -955,7 +955,7 @@ export async function createCountry(container, opts = {}) {
     if (onMoveCb) {
       const P = player.inCar ? car.pos : player.pos, yaw = player.inCar ? car.yaw : player.yaw, anim = player.inCar ? 'idle' : player.anim || 'idle';
       const key = `${P.x.toFixed(1)},${P.z.toFixed(1)},${yaw.toFixed(2)},${anim},${player.inCar}`;
-      if ((key !== lastSent.key && simT - lastSent.t > 0.1) || simT - lastSent.t > 2) { lastSent = { t: simT, key }; onMoveCb({ x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), yaw: +yaw.toFixed(2), anim, car: player.inCar ? 1 : 0, v: +(player.inCar ? car.v : 0).toFixed(1), cc: carColor }); }
+      if ((key !== lastSent.key && simT - lastSent.t > 0.1) || simT - lastSent.t > 2) { lastSent = { t: simT, key }; onMoveCb({ x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), yaw: +yaw.toFixed(2), anim, car: player.inCar ? 1 : 0, v: +(player.inCar ? car.v : 0).toFixed(1), cc: car.g.userData.paint, ck: car.g.userData.auto }); }
     }
   }
 
@@ -1120,7 +1120,7 @@ export async function createCountry(container, opts = {}) {
     }, setWeather() {}, setQuality() {}, setResidents() {},
     onMove(fn) { onMoveCb = fn; lastSent = { t: -9, key: '' }; },
     peerJoin: addPeer, peerLeave: removePeer, clearPeers() { for (const id of [...peers.keys()]) removePeer(id); },
-    peerMove(id, d) { const s2 = peers.get(id); if (!s2) return; s2.target.set(d.x, d.y, d.z); s2.yaw = d.yaw; s2.anim = d.anim; s2.car = !!d.car; s2.v = d.v || 0; if (d.cc && d.cc !== s2.cc) { s2.cc = d.cc; if (s2.carG) { scene.remove(s2.carG); s2.carG = null; } } },
+    peerMove(id, d) { const s2 = peers.get(id); if (!s2) return; s2.target.set(d.x, d.y, d.z); s2.yaw = d.yaw; s2.anim = d.anim; s2.car = !!d.car; s2.v = d.v || 0; if ((d.cc && d.cc !== s2.cc) || (d.ck && d.ck !== s2.ck)) { s2.cc = d.cc || s2.cc; s2.ck = d.ck || s2.ck; if (s2.carG) { scene.remove(s2.carG); s2.carG = null; } } },
     peerSay(id, text) { const s2 = id === 'me' ? mySlot : peers.get(id); if (!s2) return; if (s2.bubble) s2.group.remove(s2.bubble); s2.bubble = tagSprite(text, { bubble: true }); s2.bubble.scale.multiplyScalar(2); s2.bubble.center.set(0.5, 0); s2.bubble.position.y = s2.car ? 2.4 : 2.45; s2.group.add(s2.bubble); s2.bubbleUntil = simT + 6; },
     peerEmote(id, k, to) {
       const s2 = peers.get(id); if (!s2) return;

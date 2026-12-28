@@ -24,7 +24,7 @@ export function cameraOn(e) { if (e.cls > 2 || e.L < 90 || !e.sp) return null; c
 
 // w: { car, inCar(), edges(), pointOn, nearestEdge, signal, clock, say, flash, route(x,z,title), stopNav, t(ru) }
 export function createRules(w) {
-  const S = loadRules(), items = new Map(), passed = new Map(); let ref = 0, wrongT = 0, last = {}, time = 0, exam = null, bumps = 0, px = null, pz = null, cam = null, lineX = 0;
+  const S = loadRules(), items = new Map(), passed = new Map(); let count = 0, ref = 0, wrongT = 0, last = {}, time = 0, exam = null, bumps = 0, px = null, pz = null, cam = null, lineX = 0;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, fines: S.fines.slice(-40) })); } catch { /* нет места */ } w.changed?.(); };
   function refresh() {
     const c = w.car, seen = new Set(), o = {}, add = (key, e, s, dir, kind, st) => { w.pointOn(e, s, o); if (Math.hypot(o.x - c.x, o.z - c.z) > (kind === 'cam' ? 420 : 90)) return; seen.add(key); if (items.has(key)) return; const dx = o.dx * dir, dz = o.dz * dir; items.set(key, { kind, e, st, dir, x: o.x, z: o.z, dx, dz, up: o.e, lo: e.one ? -e.hw - 0.5 : -0.2, hi: e.hw + 1.2, f: null }); };
@@ -34,12 +34,12 @@ export function createRules(w) {
   function fine(kind, extra) {
     if (time - (last[kind] ?? -99) < 8) return; last[kind] = time; const [title, sum, pts] = FINES[kind]; if (kind !== 'crash') w.flash?.();
     if (exam) { exam.errors.push(kind); w.say(`${w.t('Ошибка на экзамене')}: ${w.t(title)}`); if (kind === 'red' || kind === 'wrong' || kind === 'speed3' || exam.errors.length > 2) end(false); else w.changed?.(); return; } // на экзамене штрафов нет — только ошибки
-    S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · −${sum} 🪙 · +${pts} ${w.t('балл.')}`);
+    count++; S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · −${sum} 🪙 · +${pts} ${w.t('балл.')}`);
     if (S.points >= LIMIT && (S.theory || S.practice)) { S.theory = S.practice = false; S.points = 0; setTimeout(() => w.say(w.t('Набрано 12 баллов — права забрали. Сдайте экзамен заново.')), 2500); } save();
   }
   function end(ok) { const x = exam; if (!x) return; exam = null; w.stopNav(); if (ok) { S.practice = true; S.points = 0; S.coins += 500; } w.say(w.t(ok ? 'Экзамен сдан! Права ваши, в подарок 500 монет.' : 'Экзамен не сдан. Попробуйте ещё раз.')); save(); }
   const api = {
-    cams: [], get data() { return S; }, get exam() { return exam && { title: exam.title, errors: [...exam.errors] }; }, get camera() { return cam; },
+    cams: [], get count() { return count; }, save, earn(n) { S.coins += Math.max(0, Math.round(n)); save(); }, spend(n) { if (!(n > 0) || S.coins < n) return false; S.coins -= n; save(); return true; }, get data() { return S; }, get exam() { return exam && { title: exam.title, errors: [...exam.errors] }; }, get camera() { return cam; },
     tick(dt) {
       time += dt; const c = w.car; if (!w.inCar()) { px = null; wrongT = 0; cam = null; return; } if ((ref -= dt) <= 0) { ref = 0.5; refresh(); }
       const v = Math.abs(c.v), kmh = v * 3.6, hx = Math.sin(c.yaw), hz = Math.cos(c.yaw); cam = null; if (px != null) { const d = Math.hypot(c.x - px, c.z - pz); if (d < 5) { S.km += d / 1000; S.clean += d / 1000; if (S.clean >= 1) { S.clean -= 1; S.coins += 10; lineX++; if (S.points > 0 && lineX % 10 === 0) S.points--; save(); } } } px = c.x; pz = c.z;
@@ -57,9 +57,9 @@ export function createRules(w) {
     pay(i) { const f = S.fines[i]; if (!f || f.paid) return false; if (S.coins < f.sum) { w.say(w.t('Не хватает монет: аккуратная езда приносит 10 монет за километр.')); return false; } S.coins -= f.sum; f.paid = true; save(); return true; },
     theory(ok) { S.theory = !!ok; save(); }, stopExam() { if (exam) end(false); },
     async startExam() { // маршрут 1–2 км от места, где стоит машина
-      if (!S.theory || exam) return false; if (!w.inCar()) { w.say(w.t('Сначала сядьте в машину')); return false; } const c = w.car, L = [...w.edges()].filter((e) => e.cls <= 3 && e.L > 40 && e.name).map((e) => [e, e.P[e.P.length >> 1]]).filter(([, p]) => { const d = Math.hypot(p[0] - c.x, p[1] - c.z); return d > 450 && d < 1300; });
+      if (!S.theory || exam) return false; w.busy?.(); if (!w.inCar()) { w.say(w.t('Сначала сядьте в машину')); return false; } const c = w.car, L = [...w.edges()].filter((e) => e.cls <= 3 && e.L > 40 && e.name).map((e) => [e, e.P[e.P.length >> 1]]).filter(([, p]) => { const d = Math.hypot(p[0] - c.x, p[1] - c.z); return d > 450 && d < 1300; });
       for (let k = 0; k < 5 && L.length; k++) { const [e, p] = L.splice(Math.floor(Math.random() * L.length), 1)[0], title = w.t('Экзамен'), r = await w.route(p[0], p[1], title); if (r && r.dist > 600 && r.dist < 4500) { exam = { x: p[0], z: p[1], title, errors: [], e }; w.say(w.t('Экзамен начался: доедьте по навигатору. Красный, встречная или три ошибки — не сдан.')); w.changed?.(); return true; } }
-      w.stopNav(); w.say(w.t('Здесь негде проводить экзамен. Перенеситесь в Ташкент или Самарканд.')); return false;
+      w.stopNav(); w.say(w.t('Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд или Бухару.')); return false;
     },
   };
   return api;

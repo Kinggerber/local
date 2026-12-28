@@ -36,15 +36,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert(!ev(wc, 'world_peer').some((e) => e.peer?.handle === B.handle), 'посторонний не узнаёт о B');
 
   // движение: машина, скорость, цвет; мусор отсекается
-  wb.send({ type: 'world_move', x: 130, y: 6, z: 100, yaw: 1.2, anim: 'idle', car: 1, v: 30, cc: '#dc2626' });
+  wb.send({ type: 'world_move', x: 130, y: 6, z: 100, yaw: 1.2, anim: 'idle', car: 1, v: 30, cc: '#dc2626', ck: 'burgut' });
   await wait(() => ev(wa, 'world_peer_move').some((m) => m.car === 1));
   const mv = ev(wa, 'world_peer_move').find((m) => m.car === 1);
-  assert(mv.x === 130 && mv.v === 30 && mv.cc === '#dc2626', 'A видит, что B едет на красной машине');
+  assert(mv.x === 130 && mv.v === 30 && mv.cc === '#dc2626' && mv.ck === 'burgut', 'A видит, что B едет на красной машине');
   await sleep(100);
-  wb.send({ type: 'world_move', x: 140, y: 1e9, z: 100, yaw: 1e9, anim: 'fly', car: 1, v: 999, cc: 'red;' });
+  wb.send({ type: 'world_move', x: 140, y: 1e9, z: 100, yaw: 1e9, anim: 'fly', car: 1, v: 999, cc: 'red;', ck: 'tank' });
   await wait(() => ev(wa, 'world_peer_move').length >= 2);
   const bad = ev(wa, 'world_peer_move').pop();
-  assert(bad.y === 400 && bad.yaw === 10 && bad.anim === 'idle' && bad.v === 80 && bad.cc === '', 'координаты, скорость, анимация и цвет проверяются');
+  assert(bad.y === 400 && bad.yaw === 10 && bad.anim === 'idle' && bad.v === 80 && bad.cc === '' && bad.ck === '', 'координаты, скорость, анимация и цвет проверяются');
   assert(!ev(wc, 'world_peer_move').some((m) => m.v === 30), 'посторонний не видит движения B');
 
   // реплики — только рядом
