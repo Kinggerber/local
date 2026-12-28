@@ -72,7 +72,7 @@
     { id: 'notion', cat: 'work', icon: '⬛', title: 'Notion', url: 'https://www.notion.so/', mode: 'window' },
 
     { id: 'mena', cat: 'tools', icon: '📈', title: 'Rocket — биржа', url: '/tools/mena/', mode: 'local', note: 'биржа всего на внутренние кредиты: витрина, терминал, аукционы, перепродажа, аналитика, поставки и споры' },
-    { id: 'formulauz', cat: 'games', icon: '🏎', title: 'Формула UZ', url: '/formula/', mode: 'local', note: '3D-гонки и тренажёр: 47 трасс — парки и улицы Узбекистана, автодром «Шёлковый путь», 22 мировые трассы; руль и педали, телеметрия' },
+    { id: 'formulauz', cat: 'games', icon: '🏎', title: 'Formula X (Формула UZ)', url: '/formula/', mode: 'local', note: '3D-гонки и тренажёр: 56 трасс — парки и улицы Узбекистана, автодром «Шёлковый путь», 22 мировые трассы; руль и педали, телеметрия' },
     { id: 'steam', cat: 'games', icon: '🎮', title: 'Steam', url: 'https://store.steampowered.com/', mode: 'window' },
     { id: 'lichess', cat: 'games', icon: '♟', title: 'Шахматы: Lichess TV', mode: 'embed', embed: () => 'https://lichess.org/tv/frame?theme=brown&bg=light', url: 'https://lichess.org/' },
   ];

@@ -2,6 +2,8 @@
 // заявки и сделки только от своего имени, без денег не купить, чужую позицию и чужие поля сделки не изменить,
 // пополнения, курсы и споры — только владелец биржи (модератор Local); деньги — только внутренние кредиты;
 // перепродажа, новости, выплаты держателям, отчёты, удаление; два браузера торгуют вживую, без внешних запросов.
+const fs = require('node:fs');
+const path = require('node:path');
 const { HTTP, ORIGIN, login, assert } = require('./helpers');
 
 (async () => {
@@ -67,6 +69,15 @@ const { HTTP, ORIGIN, login, assert } = require('./helpers');
   assert((await B.put('trades', 'd2' + sfx, { ...dm, price: 20 })).status === 403, 'у маркетмейкера не купить в десять раз дешевле');
   assert((await B.put('trades', 'd3' + sfx, { ...dm, seller: B.me, buyer: 'demo', price: 2000 })).status === 403, 'маркетмейкеру не продать в десять раз дороже');
 
+  // ---- машины и продукты: в базе их нет, цену по часам знает сервер ----
+  const catalog = require('../mena-catalog');
+  for (const sy of ['COB', 'BEEF', 'SAY5']) {
+    const p0 = catalog.item(sy).p0, r2 = (x) => Math.round(x * 100) / 100, t = { sym: sy, qty: 1, buyer: B.me, seller: 'demo', taker: B.me, fee: 0.025 };
+    assert((await B.put('trades', 'c' + sy + sfx, { ...t, ts: Date.now(), price: r2(p0 * 1.004) })).status === 200, `${sy}: покупка по рыночной цене`);
+    assert((await B.put('trades', 'k' + sy + sfx, { ...t, ts: Date.now(), price: r2(p0 / 2) })).status === 403, `${sy}: за полцены не купить`);
+  }
+  assert((await A.put('instruments', 'COB', { ...ins, sym: 'COB' })).status === 403, 'тикер машины не занять');
+
   // ---- перепродажа, новости, выплаты, отчёты, удаление ----
   const rsym = ('R' + sfx.slice(-4)).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
   assert((await A.put('instruments', rsym, { ...ins, sym: rsym, cat: 'Услуги', unit: 'час', rs: { lic: 50, pct: 10 } })).status === 200, 'позиция с правом перепродажи');
@@ -96,7 +107,7 @@ const { HTTP, ORIGIN, login, assert } = require('./helpers');
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const bad = [];
-  const open = async (who) => {
+  const open = async (who, market) => {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     await ctx.addCookies([{ name: 'pb_sid', value: who.cookie.split('=')[1], url: HTTP }]);
     await ctx.addInitScript(() => { try { localStorage.setItem('mena', JSON.stringify({ iq: 'skip', view: 'term' })); } catch {} });
@@ -104,6 +115,12 @@ const { HTTP, ORIGIN, login, assert } = require('./helpers');
     page.on('pageerror', (e) => bad.push('ошибка: ' + e.message));
     page.on('console', (m) => { if (/Content.Security.Policy|Refused to/i.test(m.text())) bad.push('CSP: ' + m.text()); });
     page.on('request', (q) => { if (!q.url().startsWith(HTTP) && !/^(data|blob):/.test(q.url())) bad.push('внешний запрос: ' + q.url()); });
+    // курс маркетмейкера колеблется каждую секунду: для сделки между людьми убираем его из стакана
+    if (!market) await page.route('**/tools/mena/', async (rt) => {
+      const r = await rt.fetch(), t = await r.text();
+      if (!t.includes('function virt(sym,side){')) bad.push('не найден маркетмейкер (virt)');
+      await rt.fulfill({ response: r, body: t.replace('function virt(sym,side){', 'function virt(sym,side){return[];') });
+    });
     await page.goto(HTTP + '/tools/mena/');
     await page.waitForFunction(() => /онлайн/.test(document.getElementById('mode').textContent));
     return page;
@@ -121,8 +138,7 @@ const { HTTP, ORIGIN, login, assert } = require('./helpers');
   await pm.close();
   await pa.click(`#ins [data-s="${sym}"]`);
   await pa.click('#of .side2 [data-s="sell"]');
-  // в стакане стоит маркетмейкер: продаём внутри спреда, чтобы встречной стороной стал второй участник
-  const px = await pa.evaluate((s) => { const b = book(s); return Math.round(((b.bids[0]?.p || 0) + b.asks[0].p) / 2 * 100) / 100; }, sym);
+  const px = 200.4; // рядом с начальной ценой позиции
   await pa.fill('#fp', String(px)); await pa.fill('#fq', '3');
   await pa.click('#go');
   await pa.waitForFunction(() => /выставлена/.test(document.getElementById('msg').textContent), null, { timeout: 15000 }).catch(async (e) => { throw new Error('заявка: ' + px + ' → ' + (await pa.textContent('#msg'))); });
@@ -136,10 +152,25 @@ const { HTTP, ORIGIN, login, assert } = require('./helpers');
   await pa.click('#tabs [data-p="dlv"]');
   await pa.waitForSelector('[data-d="sent"]');
   await pa.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/mena.png' : '/dev/null' }).catch(() => {});
+  // серверный режим Rocket (вход по телефону, пополнения, выплаты) в Local выключен; фото товаров лежат на сервере Local
+  assert(await pa.evaluate(() => SRV === null), 'серверный режим Rocket с настоящими деньгами выключен');
+  // машина покупается со страницы у маркетмейкера: цена страницы сходится с серверной
+  const pc = await open(B, true);
+  await pc.click('#ins [data-s="COB"]');
+  await pc.click('#of .side2 [data-s="buy"]');
+  await pc.click('#otype [data-o="mkt"]');
+  await pc.fill('#fq', '1');
+  await pc.click('#go');
+  await pc.waitForFunction(() => /Исполнено 1/.test(document.getElementById('msg').textContent), null, { timeout: 15000 }).catch(async () => { throw new Error('покупка машины: ' + (await pc.textContent('#msg'))); });
+  assert(true, 'машина куплена со страницы');
   // без входа — демо и подсказка войти
   const anon = await (await browser.newContext()).newPage();
   await anon.goto(HTTP + '/tools/mena/');
   await anon.waitForFunction(() => /войдите в Local/.test(document.getElementById('mode').textContent));
+  assert(!(await anon.isVisible('#cfgB')) && !/ARLN/.test(await anon.evaluate(() => document.body.innerText)), 'без входа не видны ни закрытый раздел, ни настройки владельца');
+  const pics = ['cars', 'food'].flatMap((d) => fs.readdirSync(path.join(__dirname, '../public/tools/mena', d)).map((f) => d + '/' + f));
+  for (const u of pics) { const r = await fetch(HTTP + '/tools/mena/' + u); if (r.status !== 200 || !/image\/jpeg/.test(r.headers.get('content-type'))) bad.push('фото ' + u + ' ' + r.status); }
+  assert(pics.length >= 40, 'фото машин и продуктов отдаёт сервер Local: ' + pics.length);
   assert(!bad.length, 'без ошибок, нарушений CSP и внешних запросов: ' + bad.join('; '));
   await browser.close();
   console.log('MENA (Rocket): все проверки пройдены');

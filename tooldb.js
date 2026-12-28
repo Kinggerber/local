@@ -2,6 +2,7 @@
 // Страница пишет документы по коллекциям, а сервер проверяет каждую запись по правилам инструмента:
 // кто вы, чей это документ и какие поля вам можно менять. Деньги биржи — внутренние кредиты, не настоящие:
 // режим реальных денег, приём оплаты и закрытый раздел долей в Local не включаются.
+const catalog = require('./mena-catalog'); // машины и продукты биржи: их цену считает и сервер, и страница
 const DEMO = 'demo';
 const TOOLS = {
   mena: {
@@ -51,7 +52,7 @@ async function check(tool, w, ctx) {
   if (!['set', 'update', 'delete'].includes(op)) return { error: 'Неверная операция' };
   const { me, admin, old } = ctx;
   const get = (c, x) => (ID.test(String(x || '')) ? ctx.repo.get(tool, c, String(x)) : null);
-  const ins = (sym) => get('instruments', sym);
+  const ins = async (sym) => (await get('instruments', sym)) || (tool === 'mena' ? catalog.item(String(sym || '')) : null);
   const managed = async (by) => /^m_/.test(String(by || '')) && !!(await get('managed', by));
 
   if (op === 'delete') {
@@ -79,6 +80,7 @@ async function check(tool, w, ctx) {
     }
     if (doc.by !== me && !(admin && (await managed(doc.by)))) return { error: 'Чужое имя автора' };
     if (!/^[A-Z0-9]{2,12}$/.test(doc.sym || '') || doc.sym !== id) return { error: 'Тикер — 2–12 латинских букв или цифр' };
+    if (catalog.item(doc.sym)) return { error: 'Такой тикер уже занят' };
     if (!str(doc.name, 80, 1) || !str(doc.unit, 30, 1) || !CATS.includes(doc.cat) || !num(doc.p0, 0, 1e9) || !str(doc.desc || '', 2000)) return { error: 'Заполните позицию правильно' };
     if (/доля|акция/i.test(doc.unit)) return { error: 'Доли и акции в Local не продаются' };
     if (doc.img != null && !(str(doc.img, 560_000) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(doc.img))) return { error: 'Фото — только картинка до 400 КБ' };
@@ -120,8 +122,9 @@ async function check(tool, w, ctx) {
     if (other === DEMO) {
       // виртуальная ликвидность маркетмейкера: цена — рядом с текущей
       if (i.uniq || doc.mo) return { error: 'Нет такой встречной заявки' };
-      const ref = +i.cur?.c || +(await ctx.repo.lastPrice(tool, doc.sym)) || +i.p0;
-      if (Math.abs(doc.price / ref - 1) > 0.03) return { error: 'Цена далеко от рынка' };
+      // у машин и продуктов курс идёт по часам, поэтому сверяемся с ним, а не с последней сделкой
+      const ref = i.catalog ? i.p0 : +i.cur?.c || +(await ctx.repo.lastPrice(tool, doc.sym)) || +i.p0;
+      if (Math.abs(doc.price / ref - 1) > (i.catalog ? 0.05 : 0.03)) return { error: 'Цена далеко от рынка' };
     } else {
       // сделка — только против открытой заявки второй стороны: та же позиция, цена и достаточный остаток
       const mo = await get('orders', doc.mo);

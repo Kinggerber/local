@@ -12,7 +12,7 @@ def rep(a, b):
         sys.exit(f'правка найдена {n} раз: {a[:80]!r}')
     s = s.replace(a, b)
 import re
-s, n = re.subn(r'<title>[^<]*</title>', '<title>Формула UZ — Local</title>', s, count=1)
+s, n = re.subn(r'<title>[^<]*</title>', '<title>Formula X — Local</title>', s, count=1)
 assert n == 1
 # Google Fonts убираем: внешних запросов в Local быть не должно
 rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '')
@@ -27,16 +27,28 @@ rep('function poiLabel(n,x,z,y,big){const t=', 'function poiLabel(n,x,z,y,big){i
 # онлайн-гонка с друзьями: комнаты claude.ai заменяет сервер Local (public/formula/local-room.js, сообщения fr_*)
 rep('<script src="/i18n.js"></script>\n', '<script src="/i18n.js"></script>\n<script src="/formula/local-room.js"></script>\n')
 rep('Игрой нужно поделиться с ними через меню «Поделиться» в claude.ai: в комнату попадают те, кто открыл игру одновременно с вами.',
-    'Друзья открывают «Формулу UZ» в Local под своим аккаунтом и вводят этот код. Друзья видят только ник в игре, команду, болид на трассе и чат комнаты.')
+    'Друзья открывают Formula X в Local под своим аккаунтом и вводят этот код. Друзья видят только ник в игре, команду, болид на трассе и чат комнаты.')
 rep("mpSay('Онлайн-гонка недоступна в этом окне: откройте игру на claude.ai под своей учётной записью.',true)", "mpSay('Нет связи с сервером Local. Обновите страницу.',true)")
 rep("'Нет доступа к комнатам в этом окне.'", "(e.code==='full'?'В комнате уже 12 пилотов.':'Войдите в Local, чтобы гоняться с друзьями онлайн.')")
 # общей таблицы рекордов и сохранения файлов claude.ai в Local нет — честно пишем об этом
 rep("'Онлайн-таблица сейчас недоступна: она работает, когда игра открыта на claude.ai под вашей учётной записью.'", "'Онлайн-рекорды в Local пока не подключены: ваши лучшие круги хранятся на этом устройстве.'")
 rep("'Онлайн-таблица недоступна в этом окне. Войдите в claude.ai, чтобы видеть рекорды других пилотов.'", "'Онлайн-рекорды в Local пока не подключены: ваши лучшие круги хранятся на этом устройстве.'")
+# портал серии — отдельная страница claude.ai автора, в Local его нет: кнопки отправки гонок туда скрыты
+rep('<button id="bPor">', '<button id="bPor" hidden style="display:none!important">')
+rep('<button id="mpRPor" hidden>', '<button id="mpRPor" hidden style="display:none!important">')
+rep('<button id="resPor">', '<button id="resPor" hidden style="display:none!important">')
+s, n = re.subn(r"PORU='https://claude\.ai/artifact/\w+'", "PORU=''", s)
+assert n == 1, n
 bad = [u for u in re.findall(r'(?:src|href)="(https?://[^"]+)"', s) if 'openstreetmap.org' not in u]
 if 'claude.ai' in s:
     sys.exit('в тексте осталось упоминание claude.ai: ' + s[s.find('claude.ai')-120:s.find('claude.ai')+40])
 if bad:
     sys.exit('остались внешние ссылки: ' + ', '.join(bad))
 open('public/formula/index.html', 'w', encoding='utf-8').write(s)
+# данные трасс и парков лежат рядом со скачанной страницей — копируем новые и изменённые
+import glob, os, shutil
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), '*.json'))):
+    dst = 'public/formula/' + os.path.basename(f)
+    if not os.path.exists(dst) or open(dst, 'rb').read() != open(f, 'rb').read():
+        shutil.copyfile(f, dst); print('  данные:', os.path.basename(f))
 print('ok', len(s))

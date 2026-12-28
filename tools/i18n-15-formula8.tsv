@@ -1,0 +1,401 @@
+# Formula X (бывшая «Формула UZ»), версия 1798399080-fe3d: зал трофеев, звания, FX Спринт, городские трассы Шёлкового пути, новые круги в парках
+Трасса	Trassa	Track
+Машина	Mashina	Car
+Болид	Bolid	Race car
+FX Спринт	FX Sprint	FX Sprint
+FX Спринт · тест	FX Sprint · test	FX Sprint · test
+до 150 км/ч	150 km/soatgacha	up to 150 km/h
+FX Спринт, тестовая машина: до 150 км/ч, без DRS и пит-стопов	FX Sprint, sinov mashinasi: 150 km/soatgacha, DRS va pit-stopsiz	FX Sprint, test car: up to 150 km/h, no DRS or pit stops
+FX Спринт: тестовая машина, в сезон 2027 не входит, основной класс остаётся за болидом	FX Sprint: sinov mashinasi, 2027 mavsumiga kirmaydi, asosiy klass bolid bo'lib qoladi	FX Sprint: a test car, not part of the 2027 season; the race car remains the main class
+Это болид на базе карта, ширина 1,5 м, длина 2,0 м, с крыльями 2,5 м	Bu kart asosidagi bolid, eni 1,5 m, uzunligi 2,0 m, qanotlari bilan 2,5 m	It is a kart-based car, 1.5 m wide and 2.0 m long, 2.5 m with wings
+В игре он весит 230 кг с пилотом и едет до 150 км/ч	O'yinda uning og'irligi uchuvchi bilan 230 kg, tezligi 150 km/soatgacha	In the game it weighs 230 kg with the driver and reaches 150 km/h
+Мощность, масса и сцепление пока условные, до испытаний настоящей машины	Quvvat, massa va ilashish hozircha shartli, haqiqiy mashina sinovlarigacha	Power, weight and grip are placeholders until the real car is tested
+Спринт без пит-стопов, DRS и машины безопасности	Pit-stop, DRS va xavfsizlik mashinasisiz sprint	A sprint without pit stops, DRS or a safety car
+Рекорды и комнаты с друзьями у FX Спринт свои, отдельно от болидов	FX Sprintning rekordlari va do'stlar xonalari alohida, bolidlardan ajratilgan	FX Sprint has its own records and friend rooms, separate from the race cars
+Этот круг сделан для FX Спринт	Bu aylana FX Sprint uchun qilingan	This lap was made for FX Sprint
+Короткий круг для картов	Kartlar uchun qisqa aylana	A short lap for karts
+Болид на базе карта	Kart asosidagi bolid	A kart-based car
+Ограничение 200 км/ч, с DRS в гонке 215	Cheklov 200 km/soat, poygada DRS bilan 215	Limit 200 km/h, 215 with DRS in a race
+Formula X · чемпионат	Formula X · chempionat	Formula X · championship
+Formula X · этап	Formula X · bosqich	Formula X · round
+3D-зал не открылся на этом устройстве	3D zal bu qurilmada ochilmadi	The 3D hall didn't open on this device
+Все трофеи есть в списке ниже	Barcha sovrinlar quyidagi ro'yxatda	All trophies are in the list below
+3D-зал трофеев	Sovrinlar 3D zali	3D trophy hall
+ЗАЛ ТРОФЕЕВ	SOVRINLAR ZALI	TROPHY HALL
+Зал трофеев	Sovrinlar zali	Trophy hall
+В зале трофеев	Sovrinlar zalida	In the trophy hall
+. Они в зале трофеев	. Ular sovrinlar zalida	. They are in the trophy hall
+Трофеи	Sovrinlar	Trophies
+Войти в 3D-зал	3D zalga kirish	Enter the 3D hall
+Выйти из зала	Zaldan chiqish	Leave the hall
+Открываем	Ochilmoqda	Opening
+Общий вид	Umumiy ko'rinish	Overview
+Предыдущий экспонат	Oldingi eksponat	Previous exhibit
+Следующий экспонат	Keyingi eksponat	Next exhibit
+Тяните, чтобы выбрать ракурс	Rakursni tanlash uchun torting	Drag to choose the angle
+Фото	Foto	Photo
+Фото из зала	Zaldan foto	Photo from the hall
+Сохранить фото	Fotoni saqlash	Save the photo
+Сохранение файлов здесь недоступно: снимите экран	Bu yerda fayl saqlab bo'lmaydi: ekranni suratga oling	Saving files isn't available here: take a screenshot
+Подпись	Yozuv	Caption
+Пилот рядом	Uchuvchi yonida	Driver alongside
+Поза пилота	Uchuvchi holati	Driver pose
+Кубок в руках	Kubok qo'lda	Cup in hands
+Кубок над головой	Kubok bosh uzra	Cup overhead
+Палец вверх	Bosh barmoq yuqoriga	Thumbs up
+Рука вверх	Qo'l yuqoriga	Hand up
+Руки на поясе	Qo'llar belda	Hands on hips
+Руки скрещены	Qo'llar chalishtirilgan	Arms crossed
+Шлем под рукой	Dubulg'a qo'ltiqda	Helmet under the arm
+Мой болид	Mening bolidim	My car
+Ваш болид в нынешней ливрее	Bolidingiz hozirgi livreyada	Your car in its current livery
+. Ваш болид в нынешней ливрее.	. Bolidingiz hozirgi livreyada.	. Your car in its current livery.
+Ваш комбинезон	Kombinezoningiz	Your suit
+Ваш шлем	Dubulg'angiz	Your helmet
+Ваше звание	Unvoningiz	Your title
+Новое звание: «	Yangi unvon: «	New title: «
+Звания	Unvonlar	Titles
+званий	unvonlar	titles
+Открыто званий	Ochilgan unvonlar	Titles unlocked
+Снять звание	Unvonni yechish	Remove the title
+Выбрать звание	Unvonni tanlash	Choose the title
+Выбрано	Tanlangan	Selected
+Выбранное звание видно на подиуме, в шапке чемпионата и друзьям в комнате	Tanlangan unvon shohsupada, chempionat sarlavhasida va xonadagi do'stlarga ko'rinadi	The chosen title shows on the podium, in the championship header and to friends in the room
+Кубки	Kuboklar	Cups
+кубок	kubok	cup
+кубка	kubok	cups
+кубков	kubok	cups
+победа	g'alaba	win
+победы	g'alaba	wins
+побед	g'alaba	wins
+медаль	medal	medal
+медалей	medal	medals
+очко	ochko	point
+очка	ochko	points
+очков	ochko	points
+титул	titul	title
+титула	titul	titles
+титулов	titul	titles
+в гонках	poygalarda	in races
+в гонках · званий	poygalarda · unvonlar	in races · titles
+Чемпионаты до открытия зала	Zal ochilishidan oldingi chempionatlar	Championships before the hall opened
+Займите место в тройке сезона, лично или командой	Mavsum uchligiga kiring: shaxsan yoki jamoa bilan	Finish in the season's top three, solo or with your team
+Кубков пока нет: места ждут чемпионатов, турниров и онлайн-побед	Hozircha kubok yo'q: joylar chempionat, turnir va onlayn g'alabalarni kutmoqda	No cups yet: the shelves await championships, tournaments and online wins
+Первая победа появится здесь	Birinchi g'alaba shu yerda paydo bo'ladi	Your first win will appear here
+Здесь будут выигранные гонки	Yutilgan poygalar shu yerda bo'ladi	Races you win will be here
+Здесь будут медали заездов на время	Vaqtga zaezd medallari shu yerda bo'ladi	Time trial medals will be here
+Победы в гонках	Poygalardagi g'alabalar	Race wins
+Победы в дуэлях	Duellardagi g'alabalar	Duel wins
+Победы и медали	G'alabalar va medallar	Wins and medals
+Медали заездов на время	Vaqtga zaezd medallari	Time trial medals
+Медали дают в заезде на время на сухой трассе	Medallar quruq trassadagi vaqtga zaezdda beriladi	Medals are awarded in a time trial on a dry track
+золотых	oltin	gold
+Второе место	Ikkinchi o'rin	Second place
+Третье место	Uchinchi o'rin	Third place
+Личный зачёт	Shaxsiy hisob	Drivers' standings
+Лучшая команда	Eng yaxshi jamoa	Best team
+Онлайн-чемпионат	Onlayn chempionat	Online championship
+Победа в комнате с друзьями	Do'stlar xonasida g'alaba	Win in a room with friends
+С друзьями	Do'stlar bilan	With friends
+мировой тур	jahon turi	world tour
+кубок чемпиона	chempion kubogi	champion's cup
+серебряный кубок сезона	mavsum kumush kubogi	season silver cup
+бронзовый кубок сезона	mavsum bronza kubogi	season bronze cup
+серебро Кубка конструкторов	Konstruktorlar kubogi kumushi	Constructors' cup silver
+бронза Кубка конструкторов	Konstruktorlar kubogi bronzasi	Constructors' cup bronze
+бронза	bronza	bronze
+серебро	kumush	silver
+золото	oltin	gold
+новый	yangi	new
+Победитель Гран-при	Gran-pri g'olibi	Grand Prix winner
+Победитель турнира	Turnir g'olibi	Tournament winner
+Охотник за победами	G'alaba ovchisi	Win hunter
+Повелитель дождя	Yomg'ir hukmdori	Rain master
+Дуэлянт	Duelchi	Duellist
+Гроза друзей	Do'stlar kushandasi	Terror of friends
+Гроза чемпионов	Chempionlar kushandasi	Terror of champions
+Мастер быстрого круга	Tez aylana ustasi	Fast lap master
+Наставник	Ustoz	Mentor
+Создатель чемпионов	Chempionlar yaratuvchisi	Maker of champions
+Покоритель мира	Jahon zabt etuvchisi	World conqueror
+Хозяин Узбекистана	O'zbekiston hukmdori	Lord of Uzbekistan
+Трёхкратный чемпион	Uch karra chempion	Three-time champion
+Чемпион Формулы UZ	Formula UZ chempioni	Formula UZ champion
+Чемпион мирового тура	Jahon turi chempioni	World tour champion
+5 побед при соперниках от 90 из 100	100 dan 90+ kuchli raqiblar ustidan 5 g'alaba	5 wins against rivals rated 90+ out of 100
+Выиграйте турнир дуэлей или онлайн-чемпионат	Duellar turniri yoki onlayn chempionatda yuting	Win a duel tournament or an online championship
+Выиграть 25 гонок	25 poygada yutish	Win 25 races
+Выиграть 3 гонки под дождём	Yomg'irda 3 poygada yutish	Win 3 races in the rain
+Выиграть 3 чемпионата	3 chempionatda yutish	Win 3 championships
+Выиграть Кубок конструкторов со своей командой	O'z jamoangiz bilan Konstruktorlar kubogini yutish	Win the Constructors' cup with your own team
+Выиграть мировой тур	Jahon turida yutish	Win the world tour
+Выиграть онлайн-чемпионат	Onlayn chempionatda yutish	Win an online championship
+Выиграть турнир дуэлей	Duellar turnirida yutish	Win a duel tournament
+Вырастить напарника в академии	Akademiyada sherik tayyorlash	Raise a teammate in the academy
+Золото в заезде на время на 10 трассах	10 trassada vaqtga zaezdda oltin	Time trial gold on 10 tracks
+Победить в 5 дуэлях	5 duelda yutish	Win 5 duels
+Победить на 10 мировых трассах	10 jahon trassasida yutish	Win on 10 world tracks
+Победить на всех трассах Узбекистана	O'zbekistonning barcha trassalarida yutish	Win on every track in Uzbekistan
+Кубок конструкторов	Konstruktorlar kubogi	Constructors' cup
+Парковый круг	Park aylanasi	Park lap
+Города Шёлкового пути	Ipak yo'li shaharlari	Silk Road cities
+по улицам города, перепад высот	shahar ko'chalari bo'ylab, balandlik farqi	through the city streets, elevation change
+Это концепт для игры: с городом и службами охраны памятников он не согласован	Bu o'yin uchun konsept: shahar va yodgorliklarni muhofaza qilish xizmatlari bilan kelishilmagan	This is a concept for the game: it hasn't been agreed with the city or heritage services
+Концепт городской трассы по данным OpenStreetMap: ширина, боксы и зоны безопасности условные	OpenStreetMap ma'lumotlari asosidagi shahar trassasi konsepti: kenglik, bokslar va xavfsizlik zonalari shartli	A city track concept based on OpenStreetMap data: width, garages and run-off areas are placeholders
+Для настоящей гонки нужны замер улиц, проект трассы, согласование с городом и, рядом с памятниками, с органом охраны наследия	Haqiqiy poyga uchun ko'chalarni o'lchash, trassa loyihasi, shahar bilan va yodgorliklar yonida merosni muhofaza qilish organi bilan kelishuv kerak	A real race would need street surveys, a track design, and approval from the city and, near monuments, the heritage authority
+Вдоль глиняных стен Ичан-Калы: узкая восточная сторона у ворот Полвон-Дарваза и быстрый внешний отрезок по кольцу Дишан-Калы	Ichan-qal'aning paxsa devorlari bo'ylab: Polvon-darvoza yonidagi tor sharqiy tomon va Dishan-qal'a halqasi bo'ylab tez tashqi qism	Along the clay walls of Itchan Kala: the narrow eastern side by the Polvon-Darvoza gate and a fast outer stretch on the Dishan-Kala ring
+Вокруг комплекса у гребного канала: широкая кольцевая дорога, связка между отелями и длинные дуги у озера	Eshkak eshish kanali yonidagi majmua atrofida: keng halqa yo'l, mehmonxonalar orasidagi burilishlar va ko'l bo'yidagi uzun yoylar	Around the complex by the rowing canal: a wide ring road, a link between the hotels and long sweeps by the lake
+Самый быстрый круг из городских: отели, конгресс-центр и парковки уже стоят рядом	Shahar aylanalarining eng tezi: mehmonxonalar, kongress-markaz va avtoturargohlar yonida	The fastest of the city laps: hotels, the congress centre and car parks are already next door
+Вокруг площади Регистан: мимо трёх медресе, затем спуск по Пенджикентской, подъём по улице Джами и узкая старая часть с поворотами Чорсу и Заргаран	Registon maydoni atrofida: uch madrasa yonidan, so'ng Panjikent ko'chasi bo'ylab pastga, Jomiy ko'chasi bo'ylab yuqoriga va Chorsu hamda Zargaron burilishlari bor tor eski qism	Around Registan Square: past the three madrasas, down Penjikent Street, up Jami Street and through the narrow old part with the Chorsu and Zargaran corners
+Мимо крепости Арк, минарета Калон и торговых куполов: быстрый проспект на севере и узкий старый город на юге	Ark qal'asi, Kalon minorasi va savdo gumbazlari yonidan: shimolda tez shohko'cha, janubda tor eski shahar	Past the Ark fortress, the Kalon minaret and the trading domes: a fast avenue in the north and the narrow old town in the south
+У куполов и мечети Калон трасса отодвинута от зданий, поэтому там она идёт не точно по улице	Gumbazlar va Kalon masjidi yonida trassa binolardan uzoqroq surilgan, shuning uchun u yerda ko'chaga aniq mos kelmaydi	Near the domes and the Kalon mosque the track is moved away from the buildings, so it doesn't follow the street exactly there
+Западная петля и петля вокруг пруда соединены в один круг	G'arbiy halqa va hovuz atrofidagi halqa bitta aylanaga birlashtirilgan	The western loop and the loop around the pond are joined into one lap
+Он дважды пересекает воду, поэтому мосты нужно проверить на нагрузку	U suvni ikki marta kesib o'tadi, shuning uchun ko'priklarning yuk ko'tarishini tekshirish kerak	It crosses water twice, so the bridges need load checks
+Короткий круг в юго-восточной части парка: стартовая прямая, дуга вокруг амфитеатра и петля у ротонды	Bog'ning janubi-sharqiy qismidagi qisqa aylana: start to'g'ri yo'li, amfiteatr atrofidagi yoy va rotonda yonidagi halqa	A short lap in the south-east of the park: the start straight, a sweep around the amphitheatre and a loop by the rotunda
+Около 86 % линии лежит на готовых дорожках	Chiziqning taxminan 86 % i tayyor yo'laklarda	About 86% of the line is on existing paths
+Короткий круг на западном берегу пруда, без мостов	Hovuzning g'arbiy qirg'og'idagi qisqa aylana, ko'priklarsiz	A short lap on the west bank of the pond, without bridges
+Около 87 % линии лежит на готовых дорожках	Chiziqning taxminan 87 % i tayyor yo'laklarda	About 87% of the line is on existing paths
+Для гонки: временное покрытие там, где дорожка у́же трассы, около	Poyga uchun: yo'lak trassadan tor joylarda vaqtinchalik qoplama, taxminan	For a race: temporary surfacing where the path is narrower than the track, about
+км барьеров по обеим сторонам, судейские посты и медицинская бригада	km to'siqlar ikkala tomonda, hakam postlari va tibbiy brigada	km of barriers on both sides, marshal posts and a medical team
+На месте ничего не измерено	Joyida hech narsa o'lchanmagan	Nothing has been measured on site
+Ширина трассы в игре: 8–9 м. Реальную ширину дорожек нужно измерить на месте	O'yinda trassa kengligi: 8–9 m. Yo'laklarning haqiqiy kengligini joyida o'lchash kerak	Track width in the game: 8–9 m. The real path width must be measured on site
+Ширина трассы в игре: до	O'yinda trassa kengligi: ko'pi bilan	Track width in the game: up to
+м. Реальную ширину дорожек нужно измерить на месте	m. Yo'laklarning haqiqiy kengligini joyida o'lchash kerak	m. The real path width must be measured on site
+Ташкент-Сити: короткий круг	Toshkent-Siti: qisqa aylana	Tashkent City: short lap
+Ташкент-Сити: объезд бассейна	Toshkent-Siti: basseynni aylanib o'tish	Tashkent City: around the pool
+Экопарк: две петли	Ekopark: ikki halqa	Eco Park: two loops
+Экопарк: короткий круг	Ekopark: qisqa aylana	Eco Park: short lap
+Экопарк: круг без мостов	Ekopark: ko'priklarsiz aylana	Eco Park: lap without bridges
+Экопарк им. Бабура · запасной круг	Bobur nomidagi Ekopark · zaxira aylana	Babur Eco Park · alternative lap
+Экопарк им. Бабура · две петли	Bobur nomidagi Ekopark · ikki halqa	Babur Eco Park · two loops
+Экопарк им. Бабура · короткий круг	Bobur nomidagi Ekopark · qisqa aylana	Babur Eco Park · short lap
+Парк «Ташкент-Сити» · короткий круг	«Toshkent-Siti» bog'i · qisqa aylana	Tashkent City Park · short lap
+Парк «Ташкент-Сити» · запасной круг	«Toshkent-Siti» bog'i · zaxira aylana	Tashkent City Park · alternative lap
+запасной вариант в обход декоративного бассейна и навесов	bezak basseyni va soyabonlarni aylanib o'tuvchi zaxira variant	an alternative that avoids the decorative pool and canopies
+Улицы, дома и контуры памятников: ©	Ko'chalar, uylar va yodgorliklar konturlari: ©	Streets, houses and monument outlines: ©
+Высоты части памятников взяты оттуда же, остальные высоты, облицовка и деревья вдоль улиц условные	Ayrim yodgorliklarning balandligi o'sha manbadan, qolgan balandliklar, qoplama va ko'cha bo'yidagi daraxtlar shartli	Some monument heights come from the same source; other heights, facades and street trees are approximations
+Рельеф: открытая модель высот, сглажена вдоль трассы	Relyef: ochiq balandlik modeli, trassa bo'ylab silliqlangan	Terrain: an open elevation model, smoothed along the track
+# названия участков и построек
+Арк	Ark	Ark
+Крепость Арк	Ark qal'asi	Ark Fortress
+Арк и Калон	Ark va Kalon	Ark and Kalon
+Абу Хафс Кабир	Abu Hafs Kabir	Abu Hafs Kabir
+Ворота Имом	Imom darvozasi	Imom Gate
+Ворота Талипач	Talipoch darvozasi	Talipach Gate
+Проспект Абу Али ибн Сино	Abu Ali ibn Sino shohko'chasi	Abu Ali ibn Sino Avenue
+Самаркандские ворота	Samarqand darvozasi	Samarkand Gate
+Самаркандская	Samarqand ko'chasi	Samarkand Street
+Хакикат	Haqiqat	Haqiqat
+Токи Заргарон	Toqi Zargaron	Toqi Zargaron
+Ходжа Нурабад	Xoja Nurobod	Khoja Nurabad
+Площадь Калон	Kalon maydoni	Kalon Square
+Регистан Бухары	Buxoro Registoni	Bukhara Registan
+Минарет Калон	Kalon minorasi	Kalon Minaret
+Мечеть Калон	Kalon masjidi	Kalon Mosque
+Мири-Араб	Mir Arab	Mir-i-Arab
+Медресе Абдулазизхана	Abdulazizxon madrasasi	Abdulaziz Khan Madrasa
+Медресе Улугбека	Ulug'bek madrasasi	Ulugh Beg Madrasa
+Медресе Шердор	Sherdor madrasasi	Sherdor Madrasa
+Медресе Тилля-Кари	Tillakori madrasasi	Tilya-Kori Madrasa
+Медресе Мухаммад Амин-хана	Muhammad Aminxon madrasasi	Muhammad Amin Khan Madrasa
+Мавзолей Пахлавана Махмуда	Pahlavon Mahmud maqbarasi	Pahlavon Mahmud Mausoleum
+Мавзолей Матуриди	Moturidiy maqbarasi	Maturidi Mausoleum
+Мавзолей Саманидов	Somoniylar maqbarasi	Samanid Mausoleum
+Дишан-Кала	Dishan-qal'a	Dishan-Kala
+Таш-Дарваза	Tosh-darvoza	Tosh-Darvoza
+Полвон-Дарваза	Polvon-darvoza	Polvon-Darvoza
+Богча-Дарваза	Bog'cha-darvoza	Bogcha-Darvoza
+Восточная стена	Sharqiy devor	Eastern wall
+Рахмона Оллобергенова	Rahmon Olloberganov	Rahmon Olloberganov
+Рахмат Маджиди	Rahmat Majidiy	Rahmat Majidi
+Кальта-Минар	Kalta-minor	Kalta Minor
+Минарет Ислам-Ходжа	Islomxo'ja minorasi	Islam Khoja Minaret
+Минарет Джума	Juma minorasi	Juma Minaret
+Регистанская	Registon ko'chasi	Registan Street
+Поворот Пенджикент	Panjikent burilishi	Penjikent corner
+Спуск Пенджикент	Panjikent tushishi	Penjikent descent
+Поворот Джами	Jomiy burilishi	Jami corner
+Подъём Джами	Jomiy ko'tarilishi	Jami climb
+Худжумская	Hujum ko'chasi	Hujum Street
+Лаби Дарья	Labi Daryo	Labi Daryo
+Бухарская	Buxoro ko'chasi	Bukhara Street
+Куш Хавуз	Qo'sh Hovuz	Qosh Hovuz
+Заргаран	Zargaron	Zargaran
+Дагбитская	Dahbed ko'chasi	Dahbed Street
+Биби-Ханум	Bibixonim	Bibi-Khanym
+Гур-Эмир	Go'ri Amir	Gur-e-Amir
+Гребной канал	Eshkak eshish kanali	Rowing canal
+Парк	Bog'	Park
+Отельная связка	Mehmonxonalar bog'lamasi	Hotel link
+Отель на канале	Kanaldagi mehmonxona	Canal hotel
+Набережная канала	Kanal sohili	Canal embankment
+Конгресс	Kongress	Congress
+Конгресс-центр	Kongress-markaz	Congress centre
+Главная прямая	Bosh to'g'ri yo'l	Main straight
+Восточная дуга	Sharqiy yoy	Eastern sweep
+Западная дуга	G'arbiy yoy	Western sweep
+Северная дуга	Shimoliy yoy	Northern sweep
+Южная дуга	Janubiy yoy	Southern sweep
+Южная набережная	Janubiy sohil	Southern embankment
+Озеро	Ko'l	Lake
+Вечный город	Boqiy shahar	Eternal City
+Западный разгон	G'arbiy tezlanish	Western run
+Входная шикана	Kirish shikanasi	Entry chicane
+Западный берег пруда	Hovuzning g'arbiy qirg'og'i	West bank of the pond
+Аллея у пруда	Hovuz bo'yidagi xiyobon	Pond alley
+Первый мост	Birinchi ko'prik	First bridge
+Второй мост	Ikkinchi ko'prik	Second bridge
+За каналом	Kanal ortida	Beyond the canal
+Мимо пруда	Hovuz yonidan	Past the pond
+Змейка	Ilon izi	Esses
+Вдоль амфитеатра	Amfiteatr bo'ylab	Along the amphitheatre
+Связка у колоннады	Ustunlar yonidagi burilishlar	Colonnade link
+Выход к ротонде	Rotondaga chiqish	Exit to the rotunda
+Мимо ротонды	Rotonda yonidan	Past the rotunda
+Спуск к прямой	To'g'ri yo'lga tushish	Descent to the straight
+У большого здания	Katta bino yonida	By the large building
+Объезд бассейна	Basseynni aylanib o'tish	Around the pool
+Фонтан дружбы	Do'stlik favvorasi	Friendship Fountain
+Дельфинарий	Delfinariy	Dolphinarium
+Фонтан Ахалтекинец	Axalteka favvorasi	Akhal-Teke Fountain
+Поместье by Telman	Pomestye by Telman	Pomestye by Telman
+Экокафе	Ekokafe	Eco cafe
+Прокат лодок	Qayiq ijarasi	Boat rental
+Амфитеатр	Amfiteatr	Amphitheatre
+Центральный парк	Markaziy bog'	Central Park
+Мустакиллик	Mustaqillik	Mustaqillik
+Часы на газоне	Maysazordagi soat	Lawn clock
+Волгоградское озеро	Volgograd ko'li	Volgograd Lake
+Абдулла Кадыри	Abdulla Qodiriy	Abdulla Qodiriy
+Дворец Худоярхана	Xudoyorxon saroyi	Khudoyar Khan Palace
+Тарелочки	Likopchalar	Saucers
+Табака	Tabaka	Tabaka
+Универсальный спортивный комплекс	Universal sport majmuasi	Multi-sport complex
+Озод Шарафиддинов	Ozod Sharafiddinov	Ozod Sharafiddinov
+Танк	Tank	Tank
+Поезд	Poyezd	Train
+Алишер Навои	Alisher Navoiy	Alisher Navoi
+Саид Ризо Ализода	Said Rizo Alizoda	Said Rizo Alizoda
+Кукольный театр	Qo'g'irchoq teatri	Puppet theatre
+Амфитеатр Мужиза	Mo'jiza amfiteatri	Mojiza Amphitheatre
+Джами и Алишер Навои	Jomiy va Alisher Navoiy	Jami and Alisher Navoi
+Тамерлан	Amir Temur	Tamerlane
+Летающий театр	Uchar teatr	Flying theatre
+Мемориальный комплекс Ал-Хорезми	Al-Xorazmiy memorial majmuasi	Al-Khwarizmi memorial complex
+Монумент Независимости	Mustaqillik monumenti	Independence Monument
+Северный	Shimoliy	Northern
+Южный	Janubiy	Southern
+Западный	G'arbiy	Western
+Восточный	Sharqiy	Eastern
+Северо-западный	Shimoli-g'arbiy	North-western
+Северо-восточный	Shimoli-sharqiy	North-eastern
+Юго-западный	Janubi-g'arbiy	South-western
+Юго-восточный	Janubi-sharqiy	South-eastern
+по часовой стрелке	soat mili bo'yicha	clockwise
+против часовой стрелки	soat miliga qarshi	anticlockwise
+Formula X (Формула UZ)	Formula X (Formula UZ)	Formula X (Formula UZ)
+Почти вся линия лежит на готовых дорожках и проездах с карты OpenStreetMap; их ширину и покрытие ещё нужно проверить на месте	Chiziqning deyarli hammasi OpenStreetMap xaritasidagi tayyor yo'lak va yo'llarda; ularning kengligi va qoplamasini hali joyida tekshirish kerak	Almost the whole line is on existing paths and driveways from OpenStreetMap; their width and surface still need checking on site
+по краям бетонные блоки с сеткой	chetlarida to'rli beton bloklar	concrete blocks with fencing along the edges
+Чемпионаты	Chempionatlar	Championships
+Призрак: нет круга	Arvoh: aylana yo'q	Ghost: no lap
+← В Local	← Local'ga	← To Local
+Гонка: 7 соперников с разным темпом, старт с решётки по огням, обгоны и контакты	Poyga: turli tezlikdagi 7 raqib, panjaradan chiroqlar bo'yicha start, quvib o'tish va to'qnashuvlar	Race: 7 rivals of varying pace, a grid start on the lights, overtaking and contact
+В гонке на 5 кругов соперники один раз заезжают в боксы — вам тоже придётся	5 aylanali poygada raqiblar bir marta boksga kiradi — sizga ham to'g'ri keladi	In the 5-lap race the rivals pit once — so will you
+Пит-стоп: шины изнашиваются примерно за три круга, и сцепление падает до −20%	Pit-stop: shinalar taxminan uch aylanada yeyiladi va ilashish −20% gacha tushadi	Pit stop: tyres wear out in about three laps and grip drops by up to 20%
+Остановитесь у жёлтой рамки своего бокса	O'z boksingizning sariq ramkasi oldida to'xtang	Stop at the yellow frame of your garage
+Скорость ограничена 200 км/ч	Tezlik 200 km/soat bilan cheklangan	Speed is limited to 200 km/h
+деревья у края трассы — защитные экраны	trassa chetidagi daraxtlarga — himoya ekranlari	protective screens for trees at the track edge
+Чорсу	Chorsu	Chorsu
+Западная аллея	G'arbiy xiyobon	Western alley
+Восточная аллея	Sharqiy xiyobon	Eastern alley
+Северная аллея	Shimoliy xiyobon	Northern alley
+Южная аллея	Janubiy xiyobon	Southern alley
+Северо-восточная аллея	Shimoli-sharqiy xiyobon	North-eastern alley
+Северо-западная аллея	Shimoli-g'arbiy xiyobon	North-western alley
+Юго-восточная аллея	Janubi-sharqiy xiyobon	South-eastern alley
+Юго-западная аллея	Janubi-g'arbiy xiyobon	South-western alley
+Стартовая прямая	Start to'g'ri yo'li	Start straight
+короткий круг	qisqa aylana	short lap
+две петли	ikki halqa	two loops
+запасной круг	zaxira aylana	alternative lap
+Парк «Ташкент-Сити»	«Toshkent-Siti» bog'i	Tashkent City Park
+Парк «Янги Узбекистан»	«Yangi O'zbekiston» bog'i	Yangi Uzbekistan Park
+Парк Саманидов	Somoniylar bog'i	Samanid Park
+Парк им. Бабура	Bobur nomidagi bog'	Babur Park
+Центральный парк им. Алишера Навои	Alisher Navoiy nomidagi Markaziy bog'	Alisher Navoi Central Park
+судейские посты и медицинская бригада	hakam postlari va tibbiy brigada	marshal posts and a medical team
+На месте ничего не измерено	Joyida hech narsa o'lchanmagan	Nothing has been measured on site
+Реальную ширину дорожек нужно измерить на месте	Yo'laklarning haqiqiy kengligini joyida o'lchash kerak	The real path width must be measured on site
+справа	o'ngda	on the right
+слева	chapda	on the left
+обходит декоративный бассейн и навесы с запада	bezak basseyni va soyabonlarni g'arbdan aylanib o'tadi	it goes around the decorative pool and canopies on the west side
+Часть нового отрезка идёт по газону, там понадобится временное покрытие	Yangi qismning bir bo'lagi maysazordan o'tadi, u yerda vaqtinchalik qoplama kerak bo'ladi	Part of the new section crosses a lawn and will need temporary surfacing
+# окна Formula X, которых раньше не было в словаре
+дистанция	masofa	distance
+короткая	qisqa	short
+средняя ×2	o'rta ×2	medium ×2
+длинная ×4	uzun ×4	long ×4
+Название, цвета, эмблема и характер болида, свой напарник	Bolidning nomi, ranglari, emblemasi va xarakteri, o'z sherigingiz	The car's name, colours, emblem and character, and your own teammate
+Команда займёт место одной из четырёх, друзья увидят её в онлайн-гонке	Jamoa to'rttasidan birining o'rnini egallaydi, do'stlar uni onlayn poygada ko'radi	The team replaces one of the four; friends will see it in the online race
+ограничение 200 км/ч	cheklov 200 km/soat	200 km/h limit
+Расчёт круга идёт по реальной траектории этой трассы с учётом вашей команды	Aylana hisobi shu trassaning haqiqiy trayektoriyasi bo'yicha, jamoangizni hisobga olib bajariladi	The lap estimate uses this track's real racing line and takes your team into account
+Настройка сохраняется для каждой трассы отдельно	Sozlama har bir trassa uchun alohida saqlanadi	The setup is saved for each track separately
+Дозаправки нет, как в настоящей «Формуле-1»: всё топливо заливается до старта	Haqiqiy «Formula-1»dagidek yoqilg'i quyish yo'q: hamma yoqilg'i startgacha quyiladi	No refuelling, as in real Formula 1: all the fuel goes in before the start
+Клавиша F в гонке переключает режим мотора	Poygada F tugmasi motor rejimini almashtiradi	The F key switches the engine mode during a race
+без остановок	to'xtashsiz	no stops
+лучшая	eng yaxshi	best
+С	Y	S
+М	O'	M
+Ж	Q	H
+М → М	O' → O'	M → M
+по темпу и износу каждого состава; выбор ставит шины на старт и на пит-стоп	har bir tarkibning tezligi va yeyilishi bo'yicha; tanlov start va pit-stop shinalarini belgilaydi	by the pace and wear of each compound; your choice sets the tyres for the start and the pit stop
+(★★★☆☆) в серии	(★★★☆☆), seriya:	(★★★☆☆) in the series
+Каждый сезон у вас контракт с целью по месту в чемпионате и зарплатой за каждый этап	Har mavsum sizda chempionatdagi o'rin bo'yicha maqsad va har bosqich uchun maoshli shartnoma bo'ladi	Every season you have a contract with a championship target and pay for each round
+Результаты дают опыт и репутацию; с репутацией приходят предложения от сильных команд, а сезон в тройке открывает	Natijalar tajriba va obro' beradi; obro' bilan kuchli jamoalardan takliflar keladi, uchlikdagi mavsum esa ochadi:	Results bring experience and reputation; reputation brings offers from strong teams, and a top-three season unlocks
+Имя пилота	Uchuvchi ismi	Driver name
+Награда начисляется один раз, за первое прохождение	Mukofot bir marta, birinchi o'tish uchun beriladi	The reward is paid once, for the first completion
+Каждый день — новое испытание дня	Har kuni — yangi kun sinovi	A new daily challenge every day
+Начать	Boshlash	Start
+или	yoki	or
+круг	aylana	lap
+Чистый круг на Ташкент-Сити не медленнее эталона больше чем на 15%	Toshkent-Sitida toza aylana, etalondan ko'pi bilan 15% sekin	A clean lap of Tashkent City no more than 15% off the reference
+Быстрый круг по центральному парку Самарканда: до +10% к эталону	Samarqand markaziy bog'ida tez aylana: etalonga +10% gacha	A fast lap of Samarkand's central park: within +10% of the reference
+Выиграйте гонку на 3 круга на уличной трассе	Ko'cha trassasida 3 aylanali poygada yuting	Win a 3-lap race on the street circuit
+Круг на Монце до +4% к эталону	Monzada aylana: etalonga +4% gacha	A Monza lap within +4% of the reference
+Поздно тормозите в шиканах	Shikanalarda kech tormozlang	Brake late into the chicanes
+Ночной Сингапур: круг до +6% к эталону при свете прожекторов	Tungi Singapur: projektorlar yorug'ida etalonga +6% gacha aylana	Night Singapore: a lap within +6% of the reference under floodlights
+Мокрая Спа: круг до +6% к эталону с поправкой на дождь (+15%)	Ho'l Spa: yomg'ir tuzatmasi (+15%) bilan etalonga +6% gacha aylana	Wet Spa: a lap within +6% of the reference with the rain allowance (+15%)
+Старт последним, финиш в тройке — 3 круга в Сильверстоуне	Oxirgi o'rindan start, uchlikda finish — Silverstounda 3 aylana	Start last, finish in the top three — 3 laps at Silverstone
+Баку: финиш в пятёрке без ударов о стену	Boku: devorga urilmasdan beshlikda finish	Baku: finish in the top five without hitting the wall
+Победа на Сузуке под дождём	Yomg'irda Suzukada g'alaba	Win at Suzuka in the rain
+Интерлагос, 5 кругов с обязательным пит-стопом — только победа	Interlagos, majburiy pit-stop bilan 5 aylana — faqat g'alaba	Interlagos, 5 laps with a mandatory pit stop — only a win counts
+Соперники на уровне «Легенда» (95/100)	Raqiblar «Afsona» darajasida (95/100)	Rivals at the Legend level (95/100)
+Финиш на подиуме	Shohsupada finish	Finish on the podium
+10 кругов Монцы с износом и топливом — финиш в пятёрке	Yeyilish va yoqilg'i bilan Monzaning 10 aylanasi — beshlikda finish	10 laps of Monza with wear and fuel — finish in the top five
+Ник и лучшие круги увидят все, кто открывает игру	Nik va eng yaxshi aylanalarni o'yinni ochgan hamma ko'radi	Everyone who opens the game will see your nickname and best laps
+Отправляются только круги, проеханные вами вручную; круги с помощниками отмечены значком	Faqat o'zingiz haydagan aylanalar yuboriladi; yordamchilar bilan o'tilganlari belgi bilan ko'rsatilgan	Only laps you drove yourself are sent; laps with assists are marked with an icon
+Отставание	Ortda qolish	Gap
+трасс с кругом	aylana qilingan trassalar	tracks with a lap
+гонок	poygalar	races
+подиумов	shohsupalar	podiums
+Медаль	Medal	Medal
+Гонки	Poygalar	Races
+Лучшее место	Eng yaxshi o'rin	Best place
+здесь	shu yerda	here
+Медаль — по сравнению с эталоном трассы (быстрый круг автопилота, считается при первом открытии трассы): золото — быстрее эталона, серебро — до +5%, бронза — до +12%	Medal — trassa etaloniga nisbatan (avtopilotning tez aylanasi, trassa birinchi ochilganda hisoblanadi): oltin — etalondan tez, kumush — +5% gacha, bronza — +12% gacha	Medals compare you with the track's reference (a fast autopilot lap, computed when the track is first opened): gold — faster than the reference, silver — within +5%, bronze — within +12%
+круг проехан с помощниками	aylana yordamchilar bilan o'tilgan	lap driven with assists
+Нажмите на трассу, чтобы поехать на неё	Unga borish uchun trassani bosing	Tap a track to drive it
+Своя	O'zimniki	Custom
+ваши настройки	sozlamalaringiz	your settings
+Соперники	Raqiblar	Rivals
+Стабилизация (контроль пробуксовки и сноса)	Barqarorlashtirish (sirpanish va surilish nazorati)	Stability (traction and slide control)
+Награда за гонку	Poyga mukofoti	Race reward
+чем быстрее соперники и меньше помощников, тем больше денег в магазин	raqiblar qancha tez va yordamchilar qancha kam bo'lsa, do'kon uchun pul shuncha ko'p	the faster the rivals and the fewer the assists, the more shop money you earn
+сухая трасса, мягкие шины	quruq trassa, yumshoq shinalar	dry track, soft tyres
+Соперников нет, шины свежие на каждом круге, топливо не тратится	Raqiblar yo'q, har aylanada shinalar yangi, yoqilg'i sarflanmaydi	No rivals, fresh tyres every lap, no fuel use
+Золото	Oltin	Gold
+Серебро	Kumush	Silver
+Бронза	Bronza	Bronze
+Ваши лучшие круги	Eng yaxshi aylanalaringiz	Your best laps
+Пока ни одного круга в зачёт	Hozircha hisobga olingan aylana yo'q	No counted laps yet
+Призраки	Arvohlar	Ghosts

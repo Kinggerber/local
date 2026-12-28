@@ -8,7 +8,7 @@ export const GATE_KINDS = {
   plot: { icon: '🏡', title: 'Мой участок', color: '#22c55e', note: 'свой участок: стройка, питомец, гости' },
   city: { icon: '🏙', title: 'Живой квартал', color: '#3b82f6', note: 'жители по распорядку, свой дом и машина' },
   bazaar: { icon: '🚀', title: 'Биржа Rocket', color: '#f59e0b', note: 'витрина и терминал, аукционы' },
-  formula: { icon: '🏁', title: 'Гараж «Формулы UZ»', color: '#ef4444', note: 'болид, чемпионат, 47 трасс' },
+  formula: { icon: '🏁', title: 'Гараж «Формулы UZ»', color: '#ef4444', note: 'болид, чемпионат, 56 трасс' },
   friend: { icon: '🏡', title: 'В гости', color: '#a855f7', note: 'участок друга или близкого' },
 };
 export const FRIEND_GATES_MAX = 8;

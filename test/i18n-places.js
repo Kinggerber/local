@@ -27,7 +27,7 @@ const { HTTP, login, assert } = require('./helpers');
   await page.waitForFunction(() => document.body.innerText.includes('Garage · setup'), null, { timeout: 180000 }); /* сначала строится город */
   if (process.env.SHOT_DIR) await page.screenshot({ path: require('path').join(process.env.SHOT_DIR, 'formula-en.png') });
   let t = await body();
-  assert(['Garage · setup', 'Free drive', 'Qualifying', 'Road closure plan', 'Formula UZ · championship', 'lap length'].every((x) => t.includes(x)), 'меню Формулы — по-английски');
+  assert(['Garage · setup', 'Free drive', 'Qualifying', 'Road closure plan', 'Formula X · championship', 'lap length'].every((x) => t.includes(x)), 'меню Формулы — по-английски');
   assert(t.includes('Existing streets only') && t.includes('Controls: ← → steer'), 'описание трассы и управление — по-английски');
   await page.click('#bGar');
   await page.waitForFunction(() => document.body.innerText.includes('Tyre pressure'), null, { timeout: 15000 });

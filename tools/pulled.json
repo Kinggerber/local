@@ -3,17 +3,17 @@
  "pulled": [
   {
    "session": "Гоночная трасса в парках Ташкента",
-   "artifact": "Формула UZ",
-   "version": "1798258796-bcdf",
+   "artifact": "Formula X (бывшая «Формула UZ»)",
+   "version": "1798399080-fe3d",
    "path": "public/formula/",
-   "at": "2026-12-26"
+   "at": "2026-12-28"
   },
   {
    "session": "Частная биржа товаров и услуг",
    "artifact": "Rocket (бывшая «Биржа Мена»)",
-   "version": "1797585352-9c88",
+   "version": "1798286523-aa2e",
    "path": "public/tools/mena/",
-   "at": "2026-12-18"
+   "at": "2026-12-28"
   }
  ],
  "unchecked": [

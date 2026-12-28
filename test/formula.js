@@ -47,6 +47,20 @@ const { HTTP, assert } = require('./helpers');
   assert(true, 'шлем: своя надпись сохранена на устройстве');
   await page.click('#helOk');
   await page.waitForSelector('#hel', { state: 'hidden' });
+  // зал трофеев: список званий, 3D-зал открывается и закрывается; портал claude.ai в Local скрыт
+  await page.click('#bTro');
+  await page.waitForSelector('#tro:not([hidden])');
+  await page.locator('#troTb button').nth(2).click();
+  assert((await page.locator('#tro .zvl > *').count()) >= 10, 'зал трофеев: звания');
+  await page.click('#troH3');
+  await page.waitForSelector('#hal:not([hidden])', { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('halT').textContent.length > 1, null, { timeout: 60000 });
+  await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/formula-trophies.png' : '/dev/null' }).catch(() => {});
+  await page.click('#halX');
+  await page.waitForSelector('#hal', { state: 'hidden' });
+  if (await page.isVisible('#tro')) await page.keyboard.press('Escape');
+  await page.waitForSelector('#tro', { state: 'hidden' });
+  assert(!(await page.isVisible('#bPor')) && !/claude\.ai/.test(html), 'отправки гонок на внешний портал в Local нет');
   // квалификация: старт, табло с временем, досрочное завершение → итоги → гонка с решётки квалификации
   await page.click('#bQual');
   await page.waitForSelector('#qB:not([hidden])', { timeout: 15000 });
@@ -61,6 +75,15 @@ const { HTTP, assert } = require('./helpers');
   assert(true, 'после квалификации начинается гонка: стартовые огни');
   assert(await page.getAttribute('#bLocal', 'href') === '/', 'есть путь назад в Local');
   assert(!bad.length, 'без ошибок, нарушений CSP и внешних запросов:\n' + [...new Set(bad)].join('\n'));
+  for (const k of ['sreg', 'sark', 'skhiva', 'keco']) {
+
+    const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(HTTP + '/formula/#' + k);
+    await p.waitForSelector('#intro:not([hidden])', { timeout: 60000 });
+    assert((await p.textContent('#iTitle')).length > 3 && !errs.length, `трасса ${k}: ${await p.textContent('#iTitle')}` + errs.join('; '));
+    await p.close();
+  }
   // все свои страницы из каталога («Формула UZ» и инструменты, перенесённые из других сессий): без ошибок и внешних запросов
   const Services0 = require('../public/services');
   for (const s of Services0.SERVICES.filter((x) => x.mode === 'local')) {

@@ -14,7 +14,10 @@ python3 tools/port-rocket.py <скачанный index.html артефакта>
   закрытый раздел долей виден только владельцу биржи — открыть его участникам нельзя;
 - ссылки на оценки Анализатора ведут на этот сервер Local, а не на артефакт.
 """
+import glob
 import os
+import re
+import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +79,45 @@ rep("{let tries=0,subMe='',subAll=false;const t=setInterval(()=>{if(++tries>240)
 for bad in ('fonts.googleapis', 'claude.ai/artifact', 'cdn.jsdelivr', 'unpkg.com'):
     if bad in s:
         sys.exit('остался внешний адрес: ' + bad)
+# без входа страница считала гостя владельцем (настройки, закрытый раздел) — в Local гость только смотрит
+rep('ARB=true;local();', 'ARB=false;local();')
+# серверный режим Rocket (вход по телефону, пополнения, выплаты) включает только этот тег — в Local его быть не должно
+if 'rocket-api' in s.split('</head>')[0]:
+    sys.exit('в странице включён серверный режим Rocket (rocket-api) — в Local его не переносим')
 dst = os.path.join(ROOT, 'public', 'tools', 'mena', 'index.html')
 open(dst, 'w', encoding='utf-8').write(s)
 print(dst, len(s.encode()) // 1024, 'КБ')
+# фото машин и продуктов (Wikimedia Commons, Open Food Facts; авторы и лицензии подписаны на странице)
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(src)), '*', '*.jpg'))):
+    d = os.path.join(os.path.dirname(dst), os.path.basename(os.path.dirname(f)))
+    os.makedirs(d, exist_ok=True)
+    shutil.copyfile(f, os.path.join(d, os.path.basename(f)))
+
+# машины, продукты и «разница цен» есть только в коде страницы — серверу нужны их тикеры и цена по часам,
+# иначе он не примет сделку. Данные и формулы цены берём из страницы дословно.
+def cut(a, b):
+    i = s.index(a)
+    assert s.count(a) == 1, a
+    return s[i:s.index(b, i)].rstrip()
+cat = [cut('const r2=n=>', ', r3='), cut('const hsh=s=>', '\n'), cut('const CARS=[', '\nconst CAR_T0'), cut('const CAR_T0=', '\n'),
+       'const carCr=' + cut(',carCr=', '\n')[len(',carCr='):], cut('function carShare(', '\nfunction carHist('),
+       cut('const FOOD=[', '\nconst FD_CAT'), cut('function foodAt(', '\nfunction foodHist('),
+       cut('const SHELF=[', '\nconst SHT='), cut('function shPx(', '\n')]
+cat = [x if x.endswith((';', '}')) else x + ';' for x in cat]
+out = os.path.join(ROOT, 'mena-catalog.js')
+open(out, 'w', encoding='utf8').write('''// СОЗДАНО tools/port-rocket.py из страницы Rocket — руками не править.
+// Игровые позиции, которых нет в базе: машины, продукты и «разница цен». Цена — функция времени, одинаковая у всех.
+/* eslint-disable */
+''' + '\n'.join(cat) + '''
+const ITEMS = new Map([
+  ...CARS.map((c) => [c.s, { cat: 'Автомобили', px: (t) => carPx(c, t) }]),
+  ...FOOD.map((c) => [c.s, { cat: 'Продукты', px: (t) => foodPx(c, t) }]),
+  ...SHELF.map((c) => [c.s, { cat: 'Разница цен', px: (t) => shPx(c, t) }]),
+]);
+// позиция каталога в том же виде, что документ instruments
+function item(sym, now = Date.now()) {
+  const c = ITEMS.get(sym);
+  return c ? { id: sym, sym, by: 'demo', cat: c.cat, p0: c.px(now / 1000), catalog: true } : null;
+}
+module.exports = { item, syms: [...ITEMS.keys()] };
+''')
