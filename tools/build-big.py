@@ -153,6 +153,71 @@ def names(t):
     uz = t.get('name:uz') or t.get('name', ''); ru = t.get('name:ru') or (n if re.search('[а-яА-Я]', n) else '')
     return [ru or uz, uz or ru]
 
+def turn_lanes(t, ln):
+    """Стрелки по полосам слева направо: 1 налево, 2 прямо, 4 направо, 8 разворот."""
+    v = t.get('turn:lanes') or t.get('turn:lanes:forward')
+    if not v or not re.search('left|right|reverse', v.replace('merge_to_', 'm')): return None
+    out = []
+    for lane in v.split('|'):
+        b = 0
+        for q in lane.split(';'): b |= 1 if q in ('left', 'slight_left', 'sharp_left') else 4 if q in ('right', 'slight_right', 'sharp_right') else 8 if q == 'reverse' else 2
+        out.append(b)
+    return out if len(out) == ln else None
+
+def signals(ways, H, dt, deg):
+    """Светофоры OSM → перекрёстки: где стоп-линия на каждом подъезде и в какой фазе он едет.
+    Возвращает {way id: [(расстояние от начала, направление ±1, номер перекрёстка, фаза)]}. Фазы 0 и 1 — поперечные дороги, 2 — пешеходный светофор."""
+    pts = sorted({fwd(e['lat'], e['lon']) for e in load('d-*.json') if e['type'] == 'node' and e.get('tags', {}).get('highway') == 'traffic_signals'})
+    pts = [p for p in pts if (math.floor(p[0] / DT), math.floor(p[1] / DT)) in dt]; par = list(range(len(pts)))
+    def root(i):
+        while par[i] != i: i = par[i]
+        return i
+    g = collections.defaultdict(list); C = 50
+    for i, p in enumerate(pts): g[int(p[0] // C), int(p[1] // C)].append(i)
+    near = lambda G, x, z, r: [i for a in range(int((x - r) // C), int((x + r) // C) + 1) for b in range(int((z - r) // C), int((z + r) // C) + 1) for i in G.get((a, b), ())]
+    for i, p in enumerate(pts):
+        for j in near(g, *p, 38):
+            if j < i and math.dist(p, pts[j]) < 38: par[root(i)] = root(j)
+    J = {}; Jg = collections.defaultdict(list); wg = collections.defaultdict(set)
+    for k, w in ways.items():
+        if w['c'] > 4: continue
+        for q, c in zip(w['nd'], w['g']):
+            if deg[q] > 2 and q not in J: J[q] = c; Jg[int(c[0] // C), int(c[1] // C)].append(q)
+        for (ax, az), (bx, bz) in zip(w['g'], w['g'][1:]):
+            for a in range(int(min(ax, bx) // C), int(max(ax, bx) // C) + 1):
+                for b in range(int(min(az, bz) // C), int(max(az, bz) // C) + 1): wg[a, b].add(k)
+    groups = collections.defaultdict(list); out = collections.defaultdict(list); n = [0, 0]
+    for i in range(len(pts)): groups[root(i)].append(pts[i])
+    for cid, G in enumerate(groups.values()):
+        js = {q for p in G for q in near(Jg, *p, 30) if math.dist(J[q], p) < 30}; P = [J[q] for q in js] or G
+        cx, cz = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); R = min(62, max(math.dist(p, (cx, cz)) for p in P) + 11) if js else 4 + max(math.dist(p, (cx, cz)) for p in P)
+        lev = min([H.get(q, 0) for q in js] or [0]); key = P + G; ap = []
+        for k in set(near(wg, cx, cz, R + 5)):
+            w = ways[k]; Lw = [0]
+            for a, b in zip(w['g'], w['g'][1:]): Lw.append(Lw[-1] + math.dist(a, b))
+            for d in ((1,) if w['one'] else (1, -1)):
+                pl = w['g'][::d]; hs = [H.get(q, 0) for q in w['nd'][::d]]; acc = 0
+                for i in range(1, len(pl)):
+                    (ax, az), (bx, bz) = pl[i - 1], pl[i]; L = math.dist(pl[i - 1], pl[i])
+                    if L < .01: continue
+                    fx, fz = ax - cx, az - cz; dx, dz = (bx - ax) / L, (bz - az) / L; b_ = fx * dx + fz * dz; q = b_ * b_ - (fx * fx + fz * fz - R * R)
+                    if fx * fx + fz * fz > R * R and q > 0 and 0 <= -b_ - math.sqrt(q) <= L:
+                        t = -b_ - math.sqrt(q); rest = [(ax + dx * t, az + dz * t)] + pl[i:]; ok = any(math.dist(rest[-1], (cx, cz)) < R for _ in (0,))
+                        for (ux, uz), (vx, vz) in zip(rest, rest[1:]):
+                            if ok or math.dist((ux, uz), (cx, cz)) > R + 1: break
+                            for px, pz in key:
+                                l2 = (vx - ux) ** 2 + (vz - uz) ** 2 or 1; s = max(0, min(1, ((px - ux) * (vx - ux) + (pz - uz) * (vz - uz)) / l2))
+                                if math.hypot(ux + (vx - ux) * s - px, uz + (vz - uz) * s - pz) < 10: ok = True; break
+                        if ok and abs(hs[i - 1] - lev) < 2.5: ap.append((k, acc + t if d > 0 else Lw[-1] - acc - t, d, math.atan2(dx, dz), w['ln'] * (2 if w['one'] else 1), w['c']))
+                        break
+                    acc += L
+        if not ap: continue
+        ax = min(ap, key=lambda a: (a[5], -a[4]))[3]; ph = [0 if abs(math.cos(a[3] - ax)) > .7071 else 1 for a in ap]
+        if not js or len(set(ph)) < 2: ph = [2] * len(ap); n[1] += 1
+        else: n[0] += 1
+        for a, f in zip(ap, ph): out[a[0]].append((a[1], a[2], cid, f))
+    print('перекрёстков со светофорами:', n[0], 'пешеходных:', n[1], 'стоп-линий:', sum(map(len, out.values()))); return out
+
 def road_ways():
     out = {}
     for e in list(load('d-*.json')) + list(load('roads-*.json')):
@@ -165,7 +230,7 @@ def road_ways():
         if c == 6 and t.get('footway') == 'crossing': c, w = 7, 3.6
         nd, g = e['nodes'], geom(e)
         if t.get('oneway') == '-1': nd, g = nd[::-1], g[::-1]
-        out[e['id']] = dict(c=c, w=w, ln=ln, one=one, link=link, br=bool(t.get('bridge')) and t.get('bridge') != 'no', tn=bool(t.get('tunnel')), layer=int(numf(t.get('layer')) or 0), name=names(t), sp=int(numf(t.get('maxspeed')) or KMH[min(c, 6)]), nd=nd, g=g, steps=hw == 'steps')
+        out[e['id']] = dict(c=c, w=w, ln=ln, one=one, link=link, br=bool(t.get('bridge')) and t.get('bridge') != 'no', tn=bool(t.get('tunnel')), layer=int(numf(t.get('layer')) or 0), name=names(t), sp=int(numf(t.get('maxspeed')) or KMH[min(c, 6)]), nd=nd, g=g, steps=hw == 'steps', tl=turn_lanes(t, ln) if one and c <= 4 else None)
     return out
 
 def elevations(ways):
@@ -213,6 +278,7 @@ def elevations(ways):
             if v > 0.2 and v > H.get(m, 0): H[m] = v; heapq.heappush(pq, (-v, m))
     print('мостов-эстакад:', n, 'точек на подъёмах:', len(H)); return H
 
+POI = collections.defaultdict(list)
 def main():
     ways = road_ways(); H = elevations(ways); print('дорог:', len(ways))
     AREAS = json.load(open(f'{HERE}/big-areas.json', encoding='utf8')); dt = set(); areas = []
@@ -236,9 +302,11 @@ def main():
         if not nm: return -1
         if nm not in T['n']: T['n'].append(nm)
         return T['n'].index(nm)
+    SG = signals(ways, H, dt, deg); NAV = collections.defaultdict(lambda: dict(n=[], e=[])); NI = collections.defaultdict(dict); area_of = {(i, j): a['id'] for a in areas for i in range(a['x0'] // DT, a['x1'] // DT) for j in range(a['z0'] // DT, a['z1'] // DT)}
     ids = {}; nid = lambda q: ids.setdefault(q, len(ids)); extra = 0; over = []; edges_d = []
-    for w in ways.values():
-        nd, g = w['nd'], w['g']; cut = [0]; L = 0; acc = 0; motor = w['c'] <= 5
+    for wid, w in ways.items():
+        nd, g = w['nd'], w['g']; cut = [0]; L = 0; acc = 0; motor = w['c'] <= 5; run = [0]
+        for a, b in zip(g, g[1:]): run.append(run[-1] + math.dist(a, b))
         for k in range(1, len(nd)):
             acc += math.dist(g[k - 1], g[k])
             if k == len(nd) - 1 or (motor and use[nd[k]] > 1) or acc > (350 if w['c'] > 2 or (math.floor(g[k][0] / DT), math.floor(g[k][1] / DT)) in dt else 2500): cut.append(k); acc = 0
@@ -253,6 +321,14 @@ def main():
             if det: key = (math.floor(m[0] / DT), math.floor(m[1] / DT)); T = D[key]; S = DT
             else: key = (math.floor(m[0] / RT), math.floor(m[1] / RT)); T = R[key]; S = RT
             T['r'].append([w['c'], round(w['w'] * 10), w['ln'], fl, name_idx(T, w['name']), w['sp'], nid(nd[a]) if motor else -1, nid(nd[b]) if motor else -1, delta(P, key[0] * S, key[1] * S)] + ([E] if any(E) and w['c'] <= 5 else []))
+            if det and w['c'] <= 4: # стоп-линии и стрелки полос — на самом отрезке дороги
+                st = [[round((q - run[a]) * 10), d, cid, f] for q, d, cid, f in SG.get(wid, ()) if run[a] < q <= run[b] or (q == 0 and a == 0)]; tl = w['tl'] if deg[nd[b]] > 2 else None
+                if st or tl:
+                    r = T['r'][-1]; r += [None] * (10 - len(r)) + [st or None] + ([tl] if tl else [])
+            if motor:
+                X = area_of[key] if det else 'country'; nm = w['name']; ni = -1
+                if nm: ni = NI[X].setdefault(tuple(nm), len(NI[X]))
+                NAV[X]['e'].append([nid(nd[a]), nid(nd[b]), w['c'] + (8 if w['one'] else 0) + (16 if w['link'] else 0) + 32 * w['ln'], w['sp'], ni, delta(simplify(P, 1.5 if det else 8), 0, 0, 1)] + ([w['tl']] if w['tl'] else []))
             if det: edges_d.append((w, P))
         if w['c'] <= 1 and not w['link'] and any(inside(*p) for p in g[::max(1, len(g) // 4)]): over.append((w['c'], g))
     # --- вода страны
@@ -293,6 +369,8 @@ def main():
         if big and re.search('Амударья|Сырдарья|Зарафшан|Кашкадарья|Сурхандарья|Чирчик|Amudaryo|Sirdaryo|Zarafshon|Qashqadaryo|Surxondaryo|Chirchiq', ' '.join(names(t) or [])): ovr.append(delta(simplify(g, 150), 0, 0, .05))
     # --- подробные участки
     for A in areas: detail(A, dt, D, edges_d, name_idx)
+    for X, V in NAV.items(): # граф дорог для навигатора: узлы те же, что у отрезков в кусках
+        V['n'] = [list(q) for q in NI[X]]; V['p'] = POI.get(X, []); write_json(f'{OUT}/nav-{X}.json', V); print('навигатор', X, len(V['e']), 'отрезков', len(V['p']), 'мест', os.path.getsize(f'{OUT}/nav-{X}.json.gz') // 1024, 'КБ')
     for sub, X in (('d', D), ('r', R)):
         clean(sub, '.json.gz'); tot = 0
         for (i, j), T in X.items():
@@ -314,7 +392,7 @@ def main():
         if len(s) > 1: lines.append([c, delta(s, 0, 0, .05)])
     te = json.load(open(f'{SRC}/terrain.json'))
     ver = hashlib.md5()
-    for f in sorted(glob.glob(f'{OUT}/*/*') + glob.glob(f'{OUT}/sky-*')): ver.update(open(f, 'rb').read())
+    for f in sorted(glob.glob(f'{OUT}/*/*') + glob.glob(f'{OUT}/sky-*') + glob.glob(f'{OUT}/nav-*')): ver.update(open(f, 'rb').read())
     idx = dict(v=ver.hexdigest()[:10], about='Узбекистан 1:1. Дороги, дома, вода © участники OpenStreetMap, ODbL; рельеф — Terrain Tiles (Mapzen/AWS); граница — Natural Earth. Собирает tools/build-big.py',
                proj=dict(lon0=64.6, lat0=41.4, p1=38.5, p2=44.0, R=RE), DT=DT, RT=RT, HT=HT, HC=HC, mask=te['mask'], h=te['tiles'], d=[list(k) for k in sorted(dt)], r=[list(k) for k in sorted(R)],
                areas=areas, border=[delta(r, 0, 0, .05) for r in BORDER], lakes=ovl, rivers=ovr, roads=lines, places=PL)
@@ -381,6 +459,7 @@ def detail(A, dt, D, edges, name_idx):
         rh = numf(t.get('roof:height')) or 0; T = D[k]; ox, oz = k[0] * DT, k[1] * DT
         T['b'].append([round(h * 10), round(mh * 10), typ, rs, round(rh * 10), name_idx(T, names(t)) if t.get('name') else -1, delta(p, ox, oz)] + [delta(simplify(q + q[:1], .25)[:-1], ox, oz) for q in inn if len(q) > 3])
         cnt[typ] += 1
+        if t.get('name') and names(t) not in [q[:2] for q in POI[A['id']][-40:]]: POI[A['id']].append(names(t) + [round(c[0]), round(c[1])])
         if h > 32: SKY.append([round(h * 10), round(mh * 10), typ, rs, round(rh * 10), -1, delta(p, x0, z0)])
         if mh < 3: od.polygon(px(p), fill=1); od.line(px(p + p[:1]), fill=1, width=3)
     # дороги — в сетку занятости

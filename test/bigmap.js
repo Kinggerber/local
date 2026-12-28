@@ -67,8 +67,25 @@ const sfx = Date.now().toString(36);
   // карта: открыть, отдалить, нажать — переехать
   await page.keyboard.press('Escape'); await page.click('[data-big="map"]'); assert((await state()).map, 'карта открыта');
   const box = await page.locator('.bigmap canvas').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2; await page.mouse.move(cx, cy); for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 200); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/big-map.png' });
-  const p0 = await state(); await page.mouse.click(cx + 90, cy + 20); await page.waitForFunction((x) => { const q = pbGame.state(); return q.loaded && !q.map && Math.abs(q.x - x) > 2000; }, p0.x, { timeout: 60000 }); s = await state();
+  const p0 = await state(); await page.mouse.click(cx + 90, cy + 20); await page.click('.bigpick [data-b="jump"]'); await page.waitForFunction((x) => { const q = pbGame.state(); return q.loaded && !q.map && Math.abs(q.x - x) > 2000; }, p0.x, { timeout: 60000 }); s = await state();
   assert(s.x > p0.x && s.off !== null && s.off < 15, 'нажал на карту — на дороге восточнее: ' + (s.town || s.place));
+
+  // светофоры: на красный другие машины не выезжают за стоп-линию; впереди игрока — огонёк и секунды
+  const sig = await page.evaluate(async () => {
+    await pbGame.goArea('tashkent'); const D = pbGame.debug, T0 = 5000; let red = 0, green = 0, prev = new Map(), stops = 0; const list = [...D.allEdges()]; stops = list.reduce((s, e) => s + e.stops.length, 0);
+    for (let k = 0; k < 480; k++) { const t = T0 + k / 4; pbGame.setClock(t); pbGame.simulate(0.24); const now = new Map(); for (const c of D.traffic) { const o = prev.get(c); now.set(c, [c.e, c.s]); if (o && o[0] === c.e) for (const st of c.e.stops) if (st.dir === c.dir && (st.s - o[1]) * c.dir > 0 && (st.s - c.s) * c.dir <= 0) D.signal(st.id, st.ph, t).c === 'r' ? red++ : green++; } prev = now; }
+    return { stops, red, green };
+  });
+  assert(sig.stops > 5 && sig.green > 0 && sig.red === 0, 'светофоры: на красный никто не едет: ' + JSON.stringify(sig));
+
+  // навигатор: найти улицу, построить путь, ехать вдоль него, перерасчёт при съезде
+  await page.click('[data-big="map"]'); await page.fill('.uzmapbar input', 'амира'); await page.waitForSelector('.bigfind button'); assert(/Амир/i.test(await page.textContent('.bigfind button')), 'поиск улицы: ' + (await page.textContent('.bigfind button')));
+  await page.click('.bigfind button >> text=/улица/'); await page.click('.bigpick [data-b="route"]'); await page.waitForFunction(() => pbGame.state().nav, null, { timeout: 30000 }); s = await state();
+  assert(s.nav.dist > 200 && s.nav.steps.at(-1).type === 'arrive' && s.nav.off < 20 && await page.isVisible('.bignav b'), `путь: ${Math.round(s.nav.dist)} м, подсказок ${s.nav.steps.length}`); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/big-nav.png' });
+  s = await page.evaluate(async () => { const [x, z] = pbGame.ll(41.3113, 69.279); await pbGame.route(x, z, 'Сквер'); const a = pbGame.state().nav, D = pbGame.debug; const at = D.navPoint(a.dist / 2); Object.assign(D.car, { x: at[0], z: at[1], v: 0 }); D.navJump(a.dist / 2); pbGame.simulate(0.6); const b = pbGame.state().nav; const e = D.navPoint(a.dist - 5); Object.assign(D.car, { x: e[0], z: e[1] }); D.navJump(a.dist - 30); pbGame.simulate(0.6); return { a, b, end: pbGame.state().nav }; });
+  assert(s.a.dist > 800 && Math.abs(s.b.s - s.a.dist / 2) < 40 && !s.end, 'навигатор ведёт и заканчивает у цели');
+  s = await page.evaluate(async () => { await pbGame.goArea('tashkent'); const [x, z] = pbGame.ll(41.3265, 69.237); await pbGame.route(x, z); const c = pbGame.debug.car, d0 = pbGame.state().nav.dist; const q = pbGame.debug.nearestEdge(c.x + 260, c.z + 260, 400, 4); Object.assign(c, { x: q.e.P[0][0], z: q.e.P[0][1], v: 0 }); pbGame.simulate(3.2); await new Promise((r) => setTimeout(r, 1500)); pbGame.simulate(0.3); const n = pbGame.state().nav; pbGame.stopNav(); return { d0, d1: n.dist, off: n.off, gone: !pbGame.state().nav }; });
+  assert(Math.abs(s.d1 - s.d0) > 1 && s.off < 30 && s.gone, 'съехал — путь пересчитан: ' + JSON.stringify(s));
 
   await page.click('[data-big="night"]'); assert((await state()).night, 'ночь'); await page.waitForTimeout(800); if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/big-panel.png' });
   await page.click('[data-wtab="world"]'); await page.waitForFunction(() => window.pbGame && !window.pbGame.big, null, { timeout: 60000 }); assert((await page.locator('.bighud').count()) === 0, 'вкладку закрыли — карта убрана');

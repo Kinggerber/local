@@ -1,4 +1,5 @@
 // Большая карта: фоновый поток. Скачивает куски и строит из них геометрию, чтобы картинка не замирала при подгрузке.
+import { Graph, route, find } from './big-nav.mjs';
 import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, DT, RT } from './big-geo.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
@@ -13,8 +14,13 @@ async function segsNear(x0, z0, x1, z1) { // дороги страны у кус
   }
   return out;
 }
+// граф дорог: страна — один файл, подробные районы — те, что рядом с началом или концом пути
+const G = new Graph(); let areas = [];
+async function graph(...pts) { await Promise.all([['country', 1], ...areas.map((a) => [a.id, pts.some(([x, z]) => x > a.x0 - 40000 && x < a.x1 + 40000 && z > a.z0 - 40000 && z < a.z1 + 40000)])].map(async ([id, need]) => { if (need && !G.loaded.has(id)) G.add(id, await json(`/big/nav-${id}.json`)); })); return G; }
 const JOBS = {
-  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; return {}; },
+  async route(m) { return { route: route(await graph([m.x, m.z], [m.tx, m.tz]), m.x, m.z, m.yaw, m.tx, m.tz) }; },
+  async find(m) { return { list: find(await graph([m.x, m.z]), m.q, m.x, m.z) }; },
+  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
   async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },

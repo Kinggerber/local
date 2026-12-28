@@ -7,7 +7,7 @@
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
 Вид (C)	Ko'rinish (C)	View (C)
-W — газ, S — тормоз и назад, A/D — руль, пробел — ручник, F — выйти или сесть, C — вид, M — карта, мышь — осмотреться, колесо — ближе и дальше. На карте нажмите на любое место — окажетесь на ближайшей дороге.	W — gaz, S — tormoz va orqaga, A/D — rul, probel — qo'l tormozi, F — chiqish yoki o'tirish, C — ko'rinish, M — xarita, sichqoncha — atrofga qarash, g'ildirak — yaqin va uzoq. Xaritada istalgan joyni bosing — eng yaqin yo'lda bo'lasiz.	W — gas, S — brake and reverse, A/D — steer, Space — handbrake, F — get in or out, C — view, M — map, mouse — look around, wheel — zoom. Click anywhere on the map to appear on the nearest road.
+W — газ, S — тормоз и назад, A/D — руль, пробел — ручник, F — выйти или сесть, C — вид, M — карта, мышь — осмотреться, колесо — ближе и дальше. На карте найдите улицу или нажмите на любое место: «🧭 Маршрут» — навигатор проведёт по дорогам, «🚀 Перенестись» — окажетесь там сразу. Светофоры работают: у стоп-линии на красный ждут все машины.	W — gaz, S — tormoz va orqaga, A/D — rul, probel — qo'l tormozi, F — chiqish yoki o'tirish, C — ko'rinish, M — xarita, sichqoncha — atrofga qarash, g'ildirak — yaqin va uzoq. Xaritada ko'chani toping yoki istalgan joyni bosing: «🧭 Yo'nalish» — navigator yo'llar bo'ylab olib boradi, «🚀 Ko'chib o'tish» — darhol o'sha yerda bo'lasiz. Svetoforlar ishlaydi: qizilda barcha mashinalar to'xtash chizig'ida kutadi.	W — gas, S — brake and reverse, A/D — steer, Space — handbrake, F — get in or out, C — view, M — map, mouse — look around, wheel — zoom. On the map, find a street or click anywhere: “🧭 Route” — the navigator guides you along the roads, “🚀 Jump there” — you appear there at once. Traffic lights work: all cars wait at the stop line on red.
 Карта: © участники OpenStreetMap (ODbL), граница — Natural Earth, рельеф — Terrain Tiles (Mapzen / AWS: SRTM, GMTED и др.). Высота домов, где её нет в данных, — примерная.	Xarita: © OpenStreetMap ishtirokchilari (ODbL), chegara — Natural Earth, relyef — Terrain Tiles (Mapzen / AWS: SRTM, GMTED va b.). Ma'lumotlarda balandligi yo'q uylar balandligi — taxminiy.	Map: © OpenStreetMap contributors (ODbL), border — Natural Earth, terrain — Terrain Tiles (Mapzen / AWS: SRTM, GMTED and others). Where the data has no building height, it is approximate.
 © участники OpenStreetMap, ODbL	© OpenStreetMap ishtirokchilari, ODbL	© OpenStreetMap contributors, ODbL
 Это за границей Узбекистана	Bu O'zbekiston chegarasidan tashqarida	That is outside Uzbekistan
@@ -23,5 +23,34 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 Настоящие улицы, масштаб 1:1. W — газ, A/D — руль, F — выйти, M — карта, C — вид.	Haqiqiy ko'chalar, 1:1 masshtab. W — gaz, A/D — rul, F — chiqish, M — xarita, C — ko'rinish.	Real streets at 1:1 scale. W — gas, A/D — steer, F — get out, M — map, C — view.
 Загружаю улицы…	Ko'chalar yuklanmoqda…	Loading streets…
 Сесть или выйти	O'tirish yoki chiqish	Get in or out
-Нажмите на любое место — окажетесь на ближайшей дороге. Колесо или два пальца — ближе и дальше.	Istalgan joyni bosing — eng yaqin yo'lda bo'lasiz. G'ildirak yoki ikki barmoq — yaqin va uzoq.	Click anywhere to appear on the nearest road. Use the wheel or two fingers to zoom.
 Большая карта: WASD или стрелки — ехать или идти, F — сесть в машину или выйти, M — карта, C — вид	Katta xarita: WASD yoki strelkalar — haydash yoki yurish, F — mashinaga o'tirish yoki tushish, M — xarita, C — ko'rinish	Big map: WASD or arrows — drive or walk, F — get in or out of the car, M — map, C — view
+Точка на карте	Xaritadagi nuqta	Point on the map
+по прямой	to'g'ri chiziq bo'yicha	in a straight line
+Маршрут	Yo'nalish	Route
+Перенестись	Ko'chib o'tish	Jump there
+Убрать точку	Nuqtani olib tashlash	Remove the point
+Куда едем? Город, улица, место	Qayerga boramiz? Shahar, ko'cha, joy	Where to? City, street, place
+Поиск на карте	Xaritadan qidirish	Search the map
+Ничего не нашлось	Hech narsa topilmadi	Nothing found
+Считаю путь…	Yo'l hisoblanmoqda…	Calculating the route…
+Дорога туда не нашлась	U yerga yo'l topilmadi	No road there was found
+Поверните налево	Chapga buriling	Turn left
+Поверните направо	O'ngga buriling	Turn right
+Держитесь левее	Chaproqdan yuring	Keep left
+Держитесь правее	O'ngroqdan yuring	Keep right
+Развернитесь	Orqaga qayting	Make a U-turn
+Вы приедете	Yetib kelasiz	You will arrive
+Прямо	To'g'riga	Straight on
+Вы на месте	Yetib keldingiz	You have arrived
+Через	Keyin	In
+Голос включён	Ovoz yoqildi	Voice is on
+Голос навигатора	Navigator ovozi	Navigator voice
+Закончить маршрут	Yo'nalishni tugatish	End the route
+посёлок	qishloq	village
+место	joy	place
+улица	ko'cha	street
+город	shahar	city
+м	m	m
+ч	soat	h
+мин	daq	min
+км	km	km
