@@ -12,6 +12,7 @@ import { createPeers } from './big-peers.mjs';
 import { createPeople } from './big-people.mjs';
 import { createStory } from './big-story.mjs';
 import { createPhone } from './big-phone.mjs';
+import { createCabin } from './big-cabin.mjs';
 import { signal } from './big-nav.mjs';
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
@@ -515,7 +516,7 @@ export async function createBig(container, opts = {}) {
     if (player.inCar) { if (Math.abs(car.v) > 3) return say(tl('Сначала остановитесь')); player.inCar = false; car.v = 0; player.x = car.x + Math.cos(car.yaw) * 2; player.z = car.z - Math.sin(car.yaw) * 2; player.y = surface(player.x, player.z, car.y); player.yaw = car.yaw; collide(player, 0.4, player.y); me.group.visible = true; camState.dist = 6; say(tl('Вы вышли из машины')); }
     else if (Math.hypot(player.x - car.x, player.z - car.z) < 6) { player.inCar = true; me.group.visible = false; camState.dist = 9; say(tl('За рулём: W — газ, S — тормоз и назад, A/D — руль, F — выйти')); } else say(tl('Машина далеко — подойдите к ней ближе (она отмечена на карте)'));
   }
-  function toggleView() { camState.mode = (camState.mode + 1) % 3; say(tl(['Вид сзади', 'Вид с капота', 'Вид сверху'][camState.mode])); }
+  function toggleView() { camState.mode = { 0: 3, 3: 1, 1: 2, 2: 0 }[camState.mode]; say(tl(['Вид сзади', 'Вид с капота', 'Вид сверху', 'Вид из салона'][camState.mode])); }
   const onKey = (e) => {
     if (!visible() || /input|textarea|select/i.test(e.target?.tagName || '')) return; const k = e.code; if (e.type === 'keyup') return keys.delete(k);
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -550,6 +551,7 @@ export async function createBig(container, opts = {}) {
   function greet(on) {
     if (!on) { if (greet0) { camState.dist = greet0; greet0 = null; } return; } if (!mark) return; const p = focus(), k = player.inCar ? 2.7 : 1.5; beam.visible = false;
     for (const s of [-1, 1]) { mark.gx = p.x + Math.cos(p.yaw) * k * s + Math.sin(p.yaw) * 1.4; mark.gz = p.z - Math.sin(p.yaw) * k * s + Math.cos(p.yaw) * 1.4; if (!solidAt(mark.gx, mark.gz)) break; }
+    if (player.inCar && camState.mode === 3) { camState.yaw = Math.atan2(mark.gx - p.x, mark.gz - p.z) + Math.PI; camState.pitch = 0.24; camState.free = 1; return; } // из салона поворачиваемся к собеседнику
     greet0 ??= camState.dist; camState.dist = player.inCar ? 6.5 : 4.5; camState.pitch = 0.2; camState.yaw = p.yaw + Math.PI; camState.free = 1;
   }
   function drawMark(dt) { if (!mark) return; beam.position.set(mark.x - O.x, surface(mark.x, mark.z, 1e4) + 0.12, mark.z - O.z); if (guest) { const p = focus(); guest.group.position.set(mark.gx - O.x, H.at(mark.gx, mark.gz) + 0.12, mark.gz - O.z); guest.group.rotation.y = Math.atan2(p.x - mark.gx, p.z - mark.gz); if ((liftT -= dt) < 0) { liftT = 3.4; guest.play('wave'); setTimeout(() => guest?.play('idle'), 1700); } guest.mixer.update(dt); } }
@@ -608,22 +610,29 @@ export async function createBig(container, opts = {}) {
     const p = focus(); if (Math.abs(p.x - O.x) > 2048 || Math.abs(p.z - O.z) > 2048) rebase(p.x, p.z);
     crew.tick(dt); story.tick(dt); phone.tick(dt); people.tick(dt); if (!crew.race && !story.racing) rules.tick(dt); else while (traffic.length) dropCar(0); work.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
   }
+  // ---- салон (big-cabin.mjs): вид 3, строится при первом включении ----
+  let cabin = null; const ARROW = { left: -1.57, right: 1.57, 'slight-left': -0.7, 'slight-right': 0.7, uturn: 3.14 };
+  function cabinInfo() {
+    const d = new Date(), q = nav?.steps?.find((s) => s.s > nav.s + 4), far = (m) => (m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`);
+    return { limit: edge?.sp || 0, street: $('.uzplace b').textContent, clock: `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, mini, turn: q ? { a: ARROW[q.type] || 0, d: far(q.s - nav.s), left: far(nav.dist - nav.s) } : null };
+  }
   function drawScene(dt) {
     drawMark(dt); story.frame();
     const p = focus(); carG.position.set(car.x - O.x, car.y, car.z - O.z); carG.rotation.set(0, 0, 0); carG.rotateY(car.yaw); carG.rotateX(car.pitch); carG.rotateZ(car.roll); me.group.position.set(player.x - O.x, player.y, player.z - O.z);
     if (camState.free > 0) camState.free -= dt; else if (player.inCar && Math.abs(car.v) > 1.5) camState.yaw += angDiff(car.yaw + (car.v < -1 ? 0 : Math.PI), camState.yaw) * Math.min(1, dt * 2.6);
     camState.target.lerp(v3.set(p.x - O.x, p.y + (player.inCar ? 1.5 : 1.55), p.z - O.z), 1 - Math.exp(-dt * 16));
     const mode = player.inCar ? camState.mode : camState.mode === 2 ? 2 : 0;
-    if (mode === 1) { const a = camState.free > 0 ? camState.yaw + Math.PI : car.yaw; camera.position.set(p.x - O.x + Math.sin(car.yaw) * 0.5, p.y + 1.42, p.z - O.z + Math.cos(car.yaw) * 0.5); camera.lookAt(camera.position.x + Math.sin(a) * 10, camera.position.y - 0.25 - car.pitch * 10, camera.position.z + Math.cos(a) * 10); }
+    const inside = mode === 3; if (hud.classList.contains('incab') !== inside) hud.classList.toggle('incab', inside); if (inside) { cabin ??= createCabin({ renderer, envTex, mirror: quality !== 'low' }); cabin.set(carG.userData.auto, carG.userData.paint); cabin.pose(carG, camera, { dt, v: car.v, steer: car.steer, rel: angDiff(camState.yaw - Math.PI, car.yaw), pitch: -(camState.pitch - 0.24) * 1.2 - 0.09, fov: camera.aspect < 1 ? 74 : 62, night, sun: SUN, info: cabinInfo }); }
+    else if (mode === 1) { const a = camState.free > 0 ? camState.yaw + Math.PI : car.yaw; camera.position.set(p.x - O.x + Math.sin(car.yaw) * 0.5, p.y + 1.42, p.z - O.z + Math.cos(car.yaw) * 0.5); camera.lookAt(camera.position.x + Math.sin(a) * 10, camera.position.y - 0.25 - car.pitch * 10, camera.position.z + Math.cos(a) * 10); }
     else {
       const pitch = mode === 2 ? 1.25 : camState.pitch; let dist = (mode === 2 ? 70 : camState.dist) * (player.inCar ? 1 + Math.abs(car.v) / 90 : 1); const ux = Math.sin(camState.yaw) * Math.cos(pitch), uy = Math.sin(pitch), uz = Math.cos(camState.yaw) * Math.cos(pitch), T = camState.target;
       if (mode === 0) for (let d = 1.5; d <= dist; d += 0.75) { const x = T.x + O.x + ux * d, z = T.z + O.z + uz * d, y = T.y + uy * d; let bad = false; for (const s of grid.get(cell(x, z)) || []) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y < s.y + s.h + 0.3 && inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h))) { bad = true; break; } if (bad) { dist = Math.max(1.4, d - 0.9); break; } } // не прятаться за стеной дома
       camera.position.set(T.x + ux * dist, T.y + uy * dist, T.z + uz * dist); const gy = H.at(camera.position.x + O.x, camera.position.z + O.z) + 0.6; if (camera.position.y < gy) camera.position.y = gy; camera.lookAt(T);
     }
-    carG.visible = mode !== 1; camera.fov = 58 + (player.inCar ? Math.min(12, Math.abs(car.v) * 0.25) : 0); camera.updateProjectionMatrix();
+    carG.visible = mode !== 1 && !inside; if (inside) camera.fov = cabin.cam.fov; else camera.fov = 58 + (player.inCar ? Math.min(12, Math.abs(car.v) * 0.25) : 0); camera.updateProjectionMatrix();
     v3.set(p.x - O.x, p.y, p.z - O.z); sun.target.position.copy(v3); sun.position.copy(v3).addScaledVector(SUN, 240); farCam.fov = camera.fov; farCam.aspect = camera.aspect; farCam.updateProjectionMatrix(); farCam.position.copy(camera.position); farCam.quaternion.copy(camera.quaternion); sky.position.copy(camera.position); stars.position.copy(camera.position);
     if (head.visible) { head.position.set(car.x - O.x + Math.sin(car.yaw) * 1.8, car.y + 0.8, car.z - O.z + Math.cos(car.yaw) * 1.8); head.target.position.set(car.x - O.x + Math.sin(car.yaw) * 22, car.y, car.z - O.z + Math.cos(car.yaw) * 22); }
-    renderer.info.reset(); renderer.clear(); renderer.shadowMap.autoUpdate = false; renderer.render(farScene, farCam); renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; renderer.render(scene, camera);
+    renderer.info.reset(); if (inside) { renderer.shadowMap.autoUpdate = false; cabin.mirrors(scene, carG, dt); } renderer.clear(); renderer.shadowMap.autoUpdate = false; renderer.render(farScene, farCam); renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; renderer.render(scene, camera); if (inside) cabin.draw();
   }
   let place2 = '', hudT = 0, streamT = 0;
   function where(p) { let best = null, bd = 1e12; for (const q of PL) { const d = Math.hypot(q.x - p.x, q.z - p.z) - q.r; if (d < 0 && q.k * 1e6 + d < bd) { bd = q.k * 1e6 + d; best = q; } } if (best) return { place: best, near: null }; let nr = null, nd = 1e9; for (const q of PL) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < nd) { nd = d; nr = q; } } return { place: null, near: nr, km: nd / 1000 }; }
@@ -647,7 +656,7 @@ export async function createBig(container, opts = {}) {
 
   function dispose() {
     running = false; globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); cabin?.dispose(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
     night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
@@ -663,7 +672,7 @@ export async function createBig(container, opts = {}) {
     simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, work, story, phone, planRace, race: () => crew.race, raceSet(v, slot, send) { if (!crew.race && v.pts) { if (work.kind) work.stop(); story.stop(); if (rules.exam) rules.stopExam(); crew.unfollow(); } crew.raceSet(v, slot, send); }, raceEnd: crew.raceEnd, peers: crew.list, peerJoin: crew.join, peerLeave: crew.leave, peerMove: crew.moved, peerSay: crew.say, peerEmote: crew.emote, clearPeers: crew.clear, onMove: crew.onMove, onEmote: crew.onEmote, setMe: crew.setMe, meet: crew.meet, follow: crew.follow, unfollow: crew.unfollow, following: () => crew.following, sit: crew.sit, sitOut: crew.out,
     raceSpots() { const p = focus(); return D.areas.flatMap((a) => a.spots || []).map((q) => ({ title: nm(q), x: q[2], z: q[3], d: Math.hypot(q[2] - p.x, q[3] - p.z) })).filter((q) => q.d > 700 && q.d < 9000).sort((a, b) => a.d - b.d).slice(0, 8); }, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
     state() { const p = focus(), T = [...detail.values()].filter((t) => t.state === 2), [lat, lon] = PR.inv(p.x, p.z); return { loaded: shown && !loading, x: p.x, y: p.y, z: p.z, lat, lon, ground: H.at(p.x, p.z), yaw: p.yaw, inCar: player.inCar, speed: Math.abs(car.v) * 3.6, bumps: car.bumps, street: edge?.name || null, limit: edge?.sp || 0, off: nearestEdge(p.x, p.z, 80)?.d ?? null, tiles: T.length, buildings: T.reduce((s, t) => s + t.nB, 0), trees: T.reduce((s, t) => s + t.nTrees, 0), traffic: traffic.map((t) => ({ x: t.x, z: t.z, v: t.v })), waiting: inFlight(), quality, ratio, fps, night, map: !wrap.hidden, view: camState.mode, signal: api.sig ? { ...api.sig } : null, nav: nav ? { s: nav.s, dist: nav.dist, time: nav.time, off: nav.off, title: nav.title, steps: nav.steps, next: nav.steps.find((q) => q.s > nav.s + 4) } : null, origin: { ...O }, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, place: $('.uzplace b').textContent, town: $('.uzplace small').textContent }; },
-    debug: { get guest() { return guest && { x: mark.gx, z: mark.gz }; }, crew, people, traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt },
+    debug: { get cabin() { return cabin; }, get guest() { return guest && { x: mark.gx, z: mark.gz }; }, crew, people, traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt },
   };
   try {
     const at = opts.at; await (at && Number.isFinite(at.x) && Number.isFinite(at.z) && inUz(at.x, at.z) ? teleport(at.x, at.z, 30000, at.yaw) : teleport(...PR.fwd(41.3137, 69.2487)));

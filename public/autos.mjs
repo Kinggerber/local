@@ -301,6 +301,8 @@ function build(id, livery, hi) { const key = id + '|' + livery + (hi ? '|hi' : '
 
 const shadowOn = (m) => { m.castShadow = m.receiveShadow = true; return m; };
 // Новая машина. opts.hi — подробный рисунок (своя машина), opts.livery — 'taxi' | 'police'
+const shapes = {};
+export const autoShape = (id) => (shapes[id] ??= { S: SPECS[id], F: shape(SPECS[id]) }); // для салона
 export function makeAuto(name, color = null, opts = {}) {
   const id = SPECS[name] ? name : ALIAS[name] || 'lochin', livery = opts.livery || (name === 'taxi' ? 'taxi' : name === 'police_car' ? 'police' : ''), B = build(id, livery, !!opts.hi), { S, F } = B;
   const c = color || (livery === 'taxi' ? '#e3ad17' : livery === 'police' ? '#eef0f2' : pickPaint()), paint = paintMat(B.key, B, c), g = new THREE.Group(), lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group(), wheels = [];
