@@ -6,7 +6,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export function mountPanel(root, g) {
-  const gar = root.querySelector('#bigGarage'), rul = root.querySelector('#bigRules'), wrk = root.querySelector('#bigWork'); if (!gar || !rul || !wrk) return; let quiz = null;
+  const gar = root.querySelector('#bigGarage'), rul = root.querySelector('#bigRules'), wrk = root.querySelector('#bigWork'), sto = root.querySelector('#bigStory'); if (!gar || !rul || !wrk || !sto) return; let quiz = null;
   const garage = () => { const me = g.myCar(); gar.innerHTML = `<div class="bigcars">${CARS.map((c) => `<button type="button" class="secondary${c.id === me.id ? ' on' : ''}" data-car="${c.id}" aria-pressed="${c.id === me.id}"><b data-noi18n>${esc(c.name)}</b><small>${esc(c.body)}</small><small><span data-noi18n>${Math.round(c.vmax * 3.6)}</span> <span>км/ч</span></small></button>`).join('')}</div><div class="bigpaints" role="group" aria-label="Цвет машины">${PAINTS.map((p) => `<button type="button" data-paint="${p}" style="background:${p}" aria-label="Цвет ${p}" aria-pressed="${p === me.color}"${p === me.color ? ' class="on"' : ''}></button>`).join('')}</div>`; };
   const rules = () => {
     if (quiz) return drawQuiz(); const S = g.rules.data, ex = g.rules.exam, open = S.fines.map((f, i) => ({ ...f, i })).filter((f) => !f.paid).reverse();
@@ -14,6 +14,10 @@ export function mountPanel(root, g) {
       ${ex ? `<p><b>Идёт экзамен.</b> <span>Ошибок:</span> <b data-noi18n>${ex.errors.length}</b></p><button type="button" class="secondary" data-rule="stop">Закончить экзамен</button>` : S.practice ? '' : `<div class="chipset"><button type="button" data-rule="theory"${S.theory ? ' class="secondary"' : ''}>${S.theory ? '✅ Теория сдана' : '📝 Сдать теорию'}</button><button type="button" ${S.theory ? '' : 'disabled class="secondary"'} data-rule="drive">🚗 Экзамен в городе</button></div>`}
       ${open.length ? `<p class="block-title" style="margin-top:10px">Неоплаченные штрафы</p>${open.slice(0, 8).map((f) => `<div class="bigfine"><span><span>${esc(FINES[f.kind]?.[0])}</span></span><b data-noi18n>${f.sum} 🪙</b><button type="button" class="secondary" data-pay="${f.i}">Оплатить</button></div>`).join('')}` : '<p class="muted" style="font-size:13px">Неоплаченных штрафов нет.</p>'}
       <p class="muted" style="font-size:12px">Монеты игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 монет. Суммы, баллы и вопросы — для игры, это не официальный экзамен.</p>`;
+  };
+  const story = () => {
+    const L = g.story.list(), n = L.filter((m) => m.done).length; sto.innerHTML = `<div class="bigstat"><span><span>Пройдено:</span> <b data-noi18n>${n} / ${L.length}</b></span></div><div class="bigmis">${L.map((m) => `${m.chapter ? `<p class="muted" data-noi18n>${esc(m.chapter)}</p>` : ''}<div${m.now ? ' class="now"' : ''}><b data-noi18n>${m.done ? '✓ ' : m.open ? '' : '🔒 '}${esc(m.title)} <small>+${m.done ? Math.round(m.pay / 5) : m.pay} 🪙</small></b>${m.now ? '<button type="button" class="secondary" data-story="stop">Прервать</button>' : m.open ? `<button type="button"${m.done ? ' class="secondary"' : ''} data-story="${m.id}">${m.done ? 'Ещё раз' : 'Начать'}</button>` : ''}</div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">Права для сюжета не нужны, но камеры работают. В другой город можно ехать самому или поездом. Герои и фирмы вымышлены.</p>`;
   };
   const UP = { engine: ['Мотор', 'разгон и скорость'], brakes: ['Тормоза', 'короче путь'], tires: ['Шины', 'острее руль'] };
   const work = () => {
@@ -32,13 +36,13 @@ export function mountPanel(root, g) {
   }
   root.onbig?.abort(); const ac = (root.onbig = new AbortController());
   root.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt],[data-work],[data-up]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
-    if (d.car) { g.setCar(d.car, me.color); garage(); } else if (d.paint) { g.setCar(me.id, d.paint); garage(); } else if (d.pay) g.rules.pay(Number(d.pay));
+    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt],[data-work],[data-up],[data-story]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
+    if (d.story) { if (d.story === 'stop') g.story.stop(); else if (g.story.start(d.story)) document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); story(); } else if (d.car) { g.setCar(d.car, me.color); garage(); } else if (d.paint) { g.setCar(me.id, d.paint); garage(); } else if (d.pay) g.rules.pay(Number(d.pay));
     else if (d.opt) { const q = quiz.list[quiz.i]; quiz.done = true; quiz.pick = Number(d.opt); if (q.opts[quiz.pick] !== q.right) quiz.miss++; drawQuiz(); }
     else if (d.rule === 'theory' && !g.rules.data.theory) { quiz = { i: 0, miss: 0, done: false, list: mixUp(QUESTIONS).slice(0, PASS.n).map(([text, opts, sign]) => ({ text, sign, right: opts[0], opts: mixUp(opts) })) }; drawQuiz(); }
     else if (d.rule === 'next') { quiz.i++; quiz.done = false; drawQuiz(); } else if (d.rule === 'done') { quiz = null; rules(); }
     else if (d.rule === 'drive') g.rules.startExam().then((ok) => { if (ok) document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); }); else if (d.rule === 'stop') g.rules.stopExam();
     else if (d.up) { g.work.buy(d.up); work(); } else if (d.work === 'stop') g.work.stop(); else if (d.work === 'skip') g.work.skip(); else if (d.work === 'again') g.work.again(); else if (d.work && g.work.start(d.work)) { work(); document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); }
   }, { signal: ac.signal });
-  garage(); rules(); work(); return { refresh: () => { if (!gar.isConnected) return; if (!quiz) rules(); work(); } };
+  garage(); rules(); work(); story(); return { refresh: () => { if (!gar.isConnected) return; if (!quiz) rules(); work(); story(); } };
 }
