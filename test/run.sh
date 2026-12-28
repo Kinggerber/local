@@ -98,6 +98,7 @@ node test/bigrules.js
 node test/bigwork.js
 node test/bigtogether.js
 node test/bigstory.js
+node test/bigphone.js
 node test/gates.js
 node test/friend-gates.js
 node test/uzmulti.js

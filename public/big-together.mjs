@@ -6,7 +6,7 @@ const RACE_ST = { lobby: 'ждут старта', count: 'старт!', run: 'е
 // k: { game, el(), send(obj): bool, esc, t, toast(icon, title, text), store: {get,set}, me() }
 export function createTogether(k) {
   const g = k.game, esc = k.esc, t = k.t, km = (d) => (d < 1000 ? `${d} m` : `${(d / 1000).toFixed(1)} km`);
-  let friends = null, log = [], races = [], meId = null, meet = null, joinRace = null, on = false;
+  let friends = null, total = 0, log = [], races = [], meId = null, meet = null, joinRace = null, on = false;
   const mode = () => (MODES[k.store.get('pb_big_mp')] ? k.store.get('pb_big_mp') : 'all'), mine = () => races.find((r) => r.state !== 'done' && r.players.some((p) => p.id === meId && !p.out)), here = () => g.peers().map((p) => p.handle);
   const race = (d) => k.send({ type: 'world_race', ...d });
   g.onMove((d) => { if (on) k.send({ type: 'world_move', ...d }); }); g.onEmote((e) => { if (on) k.send({ type: 'world_emote', k: e }); });
@@ -48,7 +48,7 @@ export function createTogether(k) {
     else if (m.type === 'world_peer' && m.action === 'join') { g.peerJoin(m.peer); if (meet === m.peer.handle) setTimeout(tryMeet, 400); }
     else if (m.type === 'world_peer') g.peerLeave(m.id);
     else if (m.type === 'world_peer_move') return g.peerMove(m.id, m);
-    else if (m.type === 'world_say') { g.peerSay(m.id === meId ? 'me' : m.id, m.text); log = [...log, { h: m.handle, x: m.text }].slice(-30); }
+    else if (m.type === 'world_say') { g.peerSay(m.id === meId ? 'me' : m.id, m.text); total++; log = [...log, { h: m.handle, x: m.text, me: m.id === meId }].slice(-30); }
     else if (m.type === 'world_emote') return g.peerEmote(m.id, m.k);
     else if (m.type === 'world_kicked') { on = false; g.clearPeers(); g.raceEnd(); k.toast('🗺', t('Большая карта'), t(m.message)); }
     else if (m.type === 'world_race') { if (m.op === 'list') { const keep = mine(); races = m.races; const now = mine(); if (now) setRace(now); else if (keep || g.race()) g.raceEnd(); } else setRace(m.race, m.closed); }
@@ -62,5 +62,5 @@ export function createTogether(k) {
     draw();
   }, change = (e) => { if (e.target.id === 'bigMode') { k.store.set('pb_big_mp', e.target.value); g.clearPeers(); g.raceEnd(); races = []; e.target.blur(); join(); } }, submit = (e) => { if (e.target.id !== 'bigSay') return; e.preventDefault(); const i = e.target.querySelector('input'), x = i.value.trim(); if (x) k.send({ type: 'world_say', text: x }); i.value = ''; };
   const root = k.root; root.addEventListener('click', click); root.addEventListener('change', change); root.addEventListener('submit', submit); const timer = setInterval(() => { if (!document.hidden) draw(); }, 3000);
-  return { join, onMsg, draw, openRace, invite(from, id) { meet = id ? null : from; if (mode() === 'solo') k.store.set('pb_big_mp', 'friends'); if (id) joinRace = id; if (on && id) { race({ op: 'join', id }); joinRace = null; } else if (on) tryMeet(); else join(); }, dispose() { clearInterval(timer); root.removeEventListener('click', click); root.removeEventListener('change', change); root.removeEventListener('submit', submit); } };
+  return { chat: () => ({ list: log, total }), online: () => on, sayNear: (text) => k.send({ type: 'world_say', text }), join, onMsg, draw, openRace, invite(from, id) { meet = id ? null : from; if (mode() === 'solo') k.store.set('pb_big_mp', 'friends'); if (id) joinRace = id; if (on && id) { race({ op: 'join', id }); joinRace = null; } else if (on) tryMeet(); else join(); }, dispose() { clearInterval(timer); root.removeEventListener('click', click); root.removeEventListener('change', change); root.removeEventListener('submit', submit); } };
 }
