@@ -664,7 +664,7 @@ export async function createBig(container, opts = {}) {
   }
   const api = {
     big: true, dispose, say, toggleCar, toggleView, toggleMap, setNight, teleport, setWeather() {}, setQuality() {},
-    ll: (lat, lon) => PR.fwd(lat, lon), teleportLL(lat, lon, reach) { return teleport(...PR.fwd(lat, lon), reach); }, areas: () => D.areas.map((a) => ({ id: a.id, title: a.title, spots: (a.spots || []).map((q) => ({ name: nm(q), x: q[2], z: q[3] })), buildings: a.buildings, km2: Math.round((a.tiles * DT * DT) / 1e5) / 10 })),
+    ll: (lat, lon) => PR.fwd(lat, lon), teleportLL(lat, lon, reach) { return teleport(...PR.fwd(lat, lon), reach); }, areas: () => D.areas.map((a) => ({ id: a.id, title: a.title, spots: (a.spots || []).map((q) => ({ name: nm(q), x: q[2], z: q[3] })), buildings: a.buildings, made: a.made || 0, km2: Math.round((a.tiles * DT * DT) / 1e5) / 10 })),
     goArea(id) { const a = D.areas.find((q) => q.id === id); return a ? teleport((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) : false; },
     cities: () => cities.map((c) => ({ name: nm(c.n), key: c.n[0], x: c.x, z: c.z, real: D.areas.some((a) => c.x > a.x0 && c.x < a.x1 && c.z > a.z0 && c.z < a.z1) })), travel(key) { const c = cities.find((q) => q.n[0] === key); if (!c) return false; say('🚗 ' + nm(c.n)); return teleport(c.x, c.z, 30000); },
     joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, horn() { if (!player.inCar) return false; beep(0.5, 380); crew.sendEmote('horn'); return true; }, emote(k) { if (player.inCar || crew.ride) return; crew.sendEmote(k); player.emote = k; player.until = simT + 2.2; },

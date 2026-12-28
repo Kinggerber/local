@@ -2,7 +2,7 @@
 Большая карта	Katta xarita	Big map
 Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
 Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
-Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде, Бухаре и Хиве. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand, Buxoro va Xivada. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand, Bukhara and Khiva. Other cities will be added one by one.
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде, Бухаре, Хиве, Фергане, Андижане, Намангане и Коканде. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand, Buxoro, Xiva, Farg'ona, Andijon, Namangan va Qo'qonda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand, Bukhara, Khiva, Fergana, Andijan, Namangan and Kokand. Other cities will be added one by one.
 Подробные районы	Batafsil hududlar	Detailed areas
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
@@ -183,8 +183,8 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 короче путь	yo'li qisqaroq	shorter stopping
 острее руль	rul o'tkirroq	sharper steering
 Подъедьте к зелёному столбу света и остановитесь. Оценку снижают штрафы, удары, резкая езда и опоздание, за 4,5 и выше дают чаевые. Перенестись по карте с заказом нельзя. Пассажиры и заказы вымышленные	Yashil nur ustuniga borib to'xtang. Jarimalar, urilishlar, keskin haydash va kechikish bahoni tushiradi, 4,5 va undan yuqorisiga choychaqa beriladi. Buyurtma bilan xarita orqali ko'chib o'tib bo'lmaydi. Yo'lovchilar va buyurtmalar to'qima	Drive to the green beam of light and stop. Fines, knocks, harsh driving and lateness lower the rating; 4.5 and above earns a tip. You cannot jump across the map with an order. Passengers and orders are fictional
-Здесь почти нет заказов. Переезжайте в Ташкент, Самарканд, Бухару или Хиву.	Bu yerda buyurtma deyarli yo'q. Toshkent, Samarqand, Buxoro yoki Xivaga o'ting.	There are hardly any orders here. Move to Tashkent, Samarkand, Bukhara or Khiva.
-Здесь негде проводить экзамен. Перенеситесь в Ташкент, Самарканд, Бухару или Хиву.	Bu yerda imtihon o'tkazib bo'lmaydi. Toshkent, Samarqand, Buxoro yoki Xivaga o'ting.	There is nowhere to hold the exam here. Jump to Tashkent, Samarkand, Bukhara or Khiva.
+Здесь почти нет заказов. Переезжайте в большой город: Ташкент, Самарканд, Андижан.	Bu yerda buyurtma deyarli yo'q. Katta shaharga o'ting: Toshkent, Samarqand, Andijon.	There are hardly any orders here. Move to a big city: Tashkent, Samarkand, Andijan.
+Здесь негде проводить экзамен. Перенеситесь в большой город: Ташкент, Самарканд, Андижан.	Bu yerda imtihon o'tkazib bo'lmaydi. Katta shaharga o'ting: Toshkent, Samarqand, Andijon.	There is nowhere to hold the exam here. Jump to a big city: Tashkent, Samarkand, Andijan.
 Новый заказ. Пассажир ждёт	Yangi buyurtma. Yo'lovchi kutmoqda	New order. Passenger waiting
 Новый заказ. Посылка ждёт	Yangi buyurtma. Jo'natma kutmoqda	New order. Parcel waiting
 Пассажир сел. Едем	Yo'lovchi o'tirdi. Ketdik	Passenger on board. Heading to
@@ -242,3 +242,4 @@ G — выйти	G — tushish	G — get out
 Прервать	To'xtatish	Stop
 Права для сюжета не нужны, но камеры работают. В другой город можно ехать самому или поездом. Герои и фирмы вымышлены	Hikoya uchun guvohnoma kerak emas, lekin kameralar ishlaydi. Boshqa shaharga o'zingiz yoki poyezdda borasiz. Qahramonlar va firmalar to'qima	No licence is needed for the story, but the cameras work. You can drive to another city or take the train. The characters and firms are fictional
 Вид из салона	Salondan ko'rinish	Cabin view
+(почти все примерные: на открытой карте здесь отмечены только улицы)	(deyarli barchasi taxminiy: ochiq xaritada bu yerda faqat ko'chalar belgilangan)	(almost all are approximate: the open map only has the streets here)

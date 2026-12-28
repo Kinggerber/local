@@ -417,11 +417,46 @@ def merge(over):
             out.append((c, g))
     return out
 
+# города, где на карте OSM отмечены почти только улицы: пустые места вдоль жилых улиц занимаем примерными домами
+FILL = {'kokand'}
+def infill(A, els):
+    x0, z0 = A['x0'], A['z0']; W, Hh = A['x1'] - x0, A['z1'] - z0; im = Image.new('L', (W, Hh)); d = ImageDraw.Draw(im); q = lambda p: [(x - x0, z - z0) for x, z in p]; rnd = random.Random(11); streets = []
+    half = {'motorway': 13, 'trunk': 12, 'primary': 11, 'secondary': 9, 'tertiary': 6.5, 'unclassified': 5, 'residential': 4, 'living_street': 3.5, 'service': 3, 'track': 3}
+    for e in els:
+        t = e.get('tags', {})
+        if e['type'] == 'node': continue
+        if 'highway' in t:
+            p = geom(e); hw = half.get(t['highway'].replace('_link', ''), 1.5); d.line(q(p), fill=1, width=round(hw * 2 + 3), joint='curve')
+            if t['highway'] in ('residential', 'living_street', 'unclassified', 'tertiary') and t.get('bridge') is None: streets.append((p, hw))
+        elif 'railway' in t or 'waterway' in t: d.line(q(geom(e)), fill=1, width=22)
+        elif 'building' in t or 'building:part' in t or 'landuse' in t or 'leisure' in t or 'natural' in t:
+            for r in rings(e)[0]:
+                if len(r) > 2: d.polygon(q(r), fill=1); d.line(q(r + r[:1]), fill=1, width=7)
+    M = np.array(im); out = []
+    for p, hw in streets:
+        for a, b in zip(p, p[1:]):
+            L = math.dist(a, b)
+            if L < 14: continue
+            ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            for side in (-1, 1):
+                nx, nz = -uz * side, ux * side; s = rnd.uniform(1, 5)
+                while True:
+                    w = rnd.uniform(10, 17); dep = rnd.uniform(8, 11.5)
+                    if s + w > L: break
+                    o = hw + rnd.uniform(2.5, 5); c = [(a[0] + ux * u + nx * v, a[1] + uz * u + nz * v) for u, v in ((s, o), (s + w, o), (s + w, o + dep), (s, o + dep))]
+                    U, V = np.meshgrid(np.arange(s - 1, s + w + 1.5, 1.5), np.arange(o, o + dep + 1.5, 1.5)); X = (a[0] + ux * U + nx * V - x0).astype(int); Z = (a[1] + uz * U + nz * V - z0).astype(int)
+                    if X.min() >= 0 and Z.min() >= 0 and X.max() < W and Z.max() < Hh and not M[Z, X].any() and rnd.random() > .1:
+                        M[Z, X] = 1; la, lo = inv_np(np.array([x for x, _ in c + c[:1]]), np.array([z for _, z in c + c[:1]])); out.append(dict(type='way', id=-1 - len(out), tags={'building': 'house'}, geometry=[dict(lat=float(i), lon=float(j)) for i, j in zip(la, lo)])); s += w + rnd.uniform(2, 6)
+                    else: s += 4
+    return out
+
 def detail(A, dt, D, edges, name_idx):
     x0, z0, x1, z1 = A['x0'], A['z0'], A['x1'], A['z1']; W, Hh = x1 - x0, z1 - z0; rnd = random.Random(7)
     occ = Image.new('L', (W, Hh)); od = ImageDraw.Draw(occ); px = lambda p: [(x - x0, z - z0) for x, z in p]
     key = lambda x, z: (math.floor(x / DT), math.floor(z / DT)); ok = lambda k: k in dt
-    els = list(load(f'd-{A.pop("src")}-*.json')); cen = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+    els = list(load(f'd-{A.pop("src")}-*.json'))
+    if A['id'] in FILL: made = infill(A, els); els += made; A['made'] = len(made); print(A['title'], 'примерных домов', len(made))
+    cen = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
     parts, outl = [], []
     for e in els:
         t = e.get('tags', {})
@@ -452,7 +487,7 @@ def detail(A, dt, D, edges, name_idx):
         typ = 5 if kind in ('mosque', 'church', 'cathedral', 'temple') or 'place_of_worship' in am else 4 if kind in ('garage', 'garages', 'industrial', 'warehouse', 'service', 'shed', 'hangar') else 6 if kind in ('roof', 'carport') or t.get('building:part') == 'roof' else 1 if kind in ('apartments', 'residential', 'dormitory') else 3 if kind in ('school', 'university', 'kindergarten', 'hospital', 'civic', 'public', 'government', 'college') or re.search('school|univers|college|theatre|museum|hospital|clinic|kindergarten|library', am) else 2 if kind in ('commercial', 'office', 'hotel', 'retail', 'supermarket', 'mall') or am else 0
         src = own or t; hist = src.get('historic', '')
         if hist in ('building', 'monument', 'mausoleum', 'madrasa', 'tomb', 'mosque', 'castle', 'fort', 'caravanserai', 'minaret', 'city_gate') or kind in ('mosque', 'mausoleum', 'madrasa', 'minaret') or re.search('madrasa|мадраса|медресе|masjid|мечет|maqbara|мавзол|minor[ai]|минарет|xonaqo', (src.get('name', '') + ' ' + src.get('name:uz', '') + ' ' + src.get('name:ru', '')).lower()): typ = 8 # старинное: кирпич, арки, изразцы
-        if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 9 # крепость: глина и кирпич без изразцов
+        if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 8 if 'Xudoyorxon' in src.get('name', '') else 9 # крепость: глина и кирпич без изразцов; дворец Худояр-хана — в изразцах
         elif hist and t.get('man_made') == 'tower' and 'brick' in t.get('building:material', ''): typ = 11 # кирпичный минарет ярусами, без куполов между ними
         elif typ == 8 and A['id'] in ('bukhara', 'khiva') and a < 1500 and t.get('man_made') != 'tower': typ = 10 # в Бухаре и Хиве старина почти вся из голого кирпича
         h, lv = numf(t.get('height')), numf(t.get('building:levels')); jit = int(hashlib.md5(f'{c[0]:.0f},{c[1]:.0f}'.encode()).hexdigest()[:4], 16) / 65535
