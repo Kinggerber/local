@@ -658,12 +658,16 @@
   .bignav > div { display: grid; min-width: 0; } .bignav b { font-size: 24px; line-height: 1.1; } .bignav small { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; } .bignav .bigeta { font-size: 12px; opacity: .85; font-weight: 500; } .bignav > svg { flex: none; } .bignav.wait > svg { opacity: .4; }
   .bignav button { flex: none; width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 10px; background: #fff2; color: #fff; } .bignav button.on { background: #fff; color: #0b5d3b; }
   .biglanes { display: flex; gap: 3px; } .biglanes i { font-style: normal; min-width: 24px; padding: 1px 4px; text-align: center; border-radius: 6px; background: #0003; color: #ffffff70; font-size: 17px; line-height: 1.3; } .biglanes i.on { background: #fff; color: #0b5d3b; }
-  .bignav:not([hidden]) ~ .uzmsg { top: 128px; } .bigsig { position: absolute; right: 24px; bottom: 262px; display: flex; gap: 5px; align-items: center; padding: 6px 10px; border-radius: 12px; background: #000a; } .bigsig i { width: 14px; height: 14px; border-radius: 50%; background: #444; } .bigsig b { min-width: 24px; text-align: right; }
+  .bighud.navon .uzmsg { top: 128px; } .bigsig { position: absolute; right: 24px; bottom: 262px; display: flex; gap: 5px; align-items: center; padding: 6px 10px; border-radius: 12px; background: #000a; } .bigsig i { width: 14px; height: 14px; border-radius: 50%; background: #444; } .bigsig b { min-width: 24px; text-align: right; }
   .bigsig[data-c^="r"] i:nth-child(1) { background: #ff3b30; } .bigsig[data-c="y"] i:nth-child(2), .bigsig[data-c="ry"] i:nth-child(2) { background: #ffcc00; } .bigsig[data-c="g"] i:nth-child(3) { background: #34d058; }
+  .bigcam { position: absolute; right: 24px; bottom: 302px; padding: 5px 10px; border-radius: 12px; background: #000a; font-size: 14px; } .bigcam[hidden] { display: none; } .bigcam.over { background: #b91c1c; } .bigflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; } .bigflash.on { animation: bigflash .45s ease-out; } @keyframes bigflash { 0% { opacity: .75; } 100% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .bigflash.on { animation: none; } }
+  .bigcars { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; } .bigcars button { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; } .bigcars small { font-weight: 500; opacity: .75; } .bigcars button.on { outline: 2px solid var(--accent, #4f6bff); }
+  .bigpaints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bigpaints button { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #8886; } .bigpaints button.on { outline: 3px solid var(--accent, #4f6bff); outline-offset: 2px; }
+  .bigstat { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; } .bigfine { display: flex; align-items: center; gap: 10px; margin: 6px 0; } .bigfine > span { flex: 1; } .bigquiz { display: grid; gap: 8px; justify-items: stretch; } .bigquiz p { margin: 0; } .bigquiz button { text-align: left; } .bigquiz .ok { background: #15803d; color: #fff; opacity: 1; } .bigquiz .bad { background: #b91c1c; color: #fff; opacity: 1; }
   .bigmap .uzmapbar input { flex: 1; min-width: 150px; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 16px; } .bigfind { flex-basis: 100%; display: grid; gap: 4px; max-height: 260px; overflow: auto; } .bigfind button { text-align: left; background: #ffffff14; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; min-height: 0; }
   .bigpick { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-radius: 16px; background: #0b1220f2; color: #fff; max-width: 94%; width: max-content; } .bigpick > div { display: grid; margin-right: 6px; } .bigpick small { color: #cbd5e1; font-weight: 500; }
   @media (pointer: coarse) { .bignav { top: 8px; left: 8px; right: 8px; transform: none; max-width: none; padding: 6px 10px; gap: 8px; } .bignav > div { flex: 1; } .bignav > svg { width: 34px; height: 40px; } .bignav b { font-size: 19px; } .bignav small { font-size: 12.5px; white-space: nowrap; } .bigsig { right: 18px; top: 240px; bottom: auto; }
-    .navon .uzmini { top: 112px; } .navon .uzspeed { top: 238px; } .bighud.navon .biglim { top: 284px; } .navon .bigsig { top: 338px; } .navon .bigbtns { top: 172px; } .bignav:not([hidden]) ~ .uzmsg { top: 112px; } }
+    .navon .uzmini { top: 112px; } .navon .uzspeed { top: 238px; } .bighud.navon .biglim { top: 284px; } .navon .bigsig { top: 338px; } .navon .bigbtns { top: 172px; } .bighud.navon .uzmsg { top: 112px; } }
   .bigload { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); background: #000b; padding: 12px 20px; border-radius: 14px; font-size: 16px; }
   .uzmap.bigmap { display: block; padding: 0; overflow: hidden; z-index: 3; } .uzmap.bigmap[hidden] { display: none; } .bigmap canvas { display: block; border-radius: 0; max-width: none; touch-action: none; cursor: grab; }
   .bigmap .uzmapbar { position: absolute; left: 0; right: 0; top: 0; padding: 8px 12px; background: #0b1220d9; color: #fff; font-size: 13px; } .bigmap .uzmapbar .muted { color: #cbd5e1; flex: 1; min-width: 200px; font-weight: 500; }
@@ -5928,7 +5932,7 @@ async function openCountry() {
   } catch (e) { worldHint(''); gbox.remove(); $('worldView').classList.remove('game'); document.body.classList.remove('in-world'); gameControls(false); $('worldPanel').insertAdjacentHTML('afterbegin', `<p class="err">Не получилось загрузить страну${e?.message ? ': ' + esc(e.message) : ''}. Браузер должен поддерживать WebGL.</p>`); }
 }
 // --- «Большая карта»: Узбекистан 1:1, мир грузится кусками вокруг игрока (public/big.mjs) ---
-let BIG = null, bigSave = 0;
+let BIG = null, BIGP = null, bigPanel = null, bigSave = 0;
 async function openBig() {
   const left = () => section !== 'world' || worldTab !== 'big';
   worldTabs(); worldHint('');
@@ -5938,12 +5942,12 @@ async function openBig() {
   av = await r.json();
   $('worldTitle').textContent = '🗺 Узбекистан 1:1';
   drawBigPanel(null);
-  try { BIG ??= await import('/big.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить карту страны.'; return; }
+  try { BIG ??= await import('/big.mjs'); BIGP ??= await import('/big-panel.mjs'); } catch { $('worldPanel').textContent = 'Не удалось загрузить карту страны.'; return; }
   if (left() || game || document.querySelector('#worldView .gamebox')) return;
   $('worldView').classList.add('game'); document.body.classList.add('in-world'); gameControls(true);
   const gbox = document.createElement('div'); gbox.className = 'gamebox'; $('worldView').prepend(gbox);
   try {
-    const g = await BIG.createBig(gbox, { cfg: av.config, body: av.config.body, quality: local.get('pb_world_q') || undefined, at: local.get('pb_big_at') || undefined });
+    const g = await BIG.createBig(gbox, { cfg: av.config, body: av.config.body, quality: local.get('pb_world_q') || undefined, at: local.get('pb_big_at') || undefined, onRules: () => bigPanel?.refresh() });
     if (left() || !gbox.isConnected) { g.dispose(); return; }
     game = g; window.pbGame = g;
     drawBigPanel(g);
@@ -5952,15 +5956,18 @@ async function openBig() {
 }
 function drawBigPanel(g) {
   $('worldPanel').innerHTML = `<p class="block-title">Большая карта: вся страна 1:1</p>
-    <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — во всём Ташкенте. Другие города добавим по очереди.</p>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте и Самарканде. Другие города добавим по очереди.</p>
     <div class="chipset"><button type="button" class="secondary" data-big="car">🚗 Сесть / выйти (F)</button><button type="button" class="secondary" data-big="map">🗺 Карта (M)</button><button type="button" class="secondary" data-big="view">🎥 Вид (C)</button>
       <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
+    ${g ? `<p class="block-title" style="margin-top:12px">Гараж</p><div id="bigGarage"></div><p class="block-title" style="margin-top:12px">Права и штрафы</p><div id="bigRules"></div>` : ''}
     <p class="block-title" style="margin-top:12px">Подробные районы</p>
     <div class="chipset">${g ? g.areas().map((a) => `<button type="button" class="secondary" data-bigarea="${esc(a.id)}">🏙 ${esc(a.title)}</button> <span class="muted" style="font-size:12px;align-self:center">${a.km2} км² · домов: ${a.buildings.toLocaleString('ru')}</span>${a.spots.map((q) => `<button type="button" class="secondary" data-bigspot="${q.x},${q.z}" data-noi18n>${esc(q.name)}</button>`).join('')}`).join('') : '<span class="muted">Загружаю…</span>'}</div>
     <p class="block-title" style="margin-top:12px">Поехать в город</p>
     <div class="chipset">${g ? g.cities().map((c) => `<button type="button" class="secondary" data-biggo="${esc(c.key)}" data-noi18n>${c.real ? '🏙 ' : ''}${esc(c.name)}</button>`).join('') : '<span class="muted">Загружаю…</span>'}</div>
     <p class="muted" style="font-size:12px;margin-top:10px">W — газ, S — тормоз и назад, A/D — руль, пробел — ручник, F — выйти или сесть, C — вид, M — карта, мышь — осмотреться, колесо — ближе и дальше. На карте найдите улицу или нажмите на любое место: «🧭 Маршрут» — навигатор проведёт по дорогам, «🚀 Перенестись» — окажетесь там сразу. Светофоры работают: у стоп-линии на красный ждут все машины.</p>
+    <p class="muted" style="font-size:12px">Камеры стоят на больших улицах и у светофоров. Впереди камера — на экране появится 📷 и расстояние до неё.</p>
     <p class="muted" style="font-size:11px">Карта: © участники OpenStreetMap (ODbL), граница — Natural Earth, рельеф — Terrain Tiles (Mapzen / AWS: SRTM, GMTED и др.). Высота домов, где её нет в данных, — примерная.</p>`;
+  bigPanel = g && BIGP ? BIGP.mountPanel($('worldPanel'), g) : null;
 }
 $('worldPanel').addEventListener('click', (e) => {
   const b = e.target.closest('[data-big],[data-bigarea],[data-biggo],[data-bigspot]'); if (!b || !game?.big) return; const d = b.dataset; Sound.click();

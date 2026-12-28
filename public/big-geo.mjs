@@ -152,10 +152,11 @@ const WALL = { // цвета стен по виду дома: светлая ш�
   0: [[226, 214, 190], [214, 196, 162], [232, 226, 212], [198, 176, 142], [220, 204, 180], [205, 190, 170], [190, 150, 120]],
   1: [[222, 214, 198], [206, 200, 188], [228, 208, 176], [198, 204, 206], [216, 190, 160], [236, 232, 222]],
   2: [[118, 142, 158], [150, 165, 172], [206, 202, 194], [96, 116, 132], [186, 178, 166]],
-  3: [[232, 222, 200], [220, 206, 178], [236, 232, 226]], 4: [[170, 168, 162], [186, 176, 160], [150, 154, 156]], 5: [[214, 184, 132], [226, 206, 168]], 6: [[190, 192, 194]],
+  3: [[232, 222, 200], [220, 206, 178], [236, 232, 226]], 4: [[170, 168, 162], [186, 176, 160], [150, 154, 156]], 5: [[214, 184, 132], [226, 206, 168]], 6: [[190, 192, 194]], 8: [[216, 184, 136], [208, 174, 126], [222, 194, 150]],
 };
 const ROOF = [[122, 116, 110], [146, 92, 70], [104, 112, 118], [150, 140, 126], [98, 118, 104], [168, 164, 158]];
 export function buildingRings(b) { return b.slice(6).map((d) => undelta(d)); }
+const round = (P, cx, cz) => { let a = 1e9, b = 0; for (const [x, z] of P) { const r = Math.hypot(x - cx, z - cz); a = Math.min(a, r); b = Math.max(b, r); } return b < a * 1.22 && b < 16; }; // круглое: барабан купола или минарет
 function buildingsGeo(list, H, ox, oz, filter) {
   const B = new Buf(), D = new Buf();
   for (const b of list) {
@@ -189,7 +190,7 @@ function buildingsGeo(list, H, ox, oz, filter) {
     const c2 = P.map(([x, z]) => new Vector2(x, z)), hs = rings.slice(1).map((r) => r.map(([x, z]) => new Vector2(x, z))); let tris = []; try { tris = ShapeUtils.triangulateShape(c2, hs); } catch { tris = []; }
     const all = [].concat(...rings), base = B.count; for (const [x, z] of all) vr(x, top, z, [0, 1, 0], rc);
     for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(base + t[0], base + t[1], base + t[2]); else B.i.push(base + t[0], base + t[2], base + t[1]); }
-    if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40)) { // купол или шатёр
+    if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40) || (typ === 8 && P.length >= 7 && round(P, cx, cz))) { // купол или шатёр
       let R = 1e9; for (const [x, z] of P) R = Math.min(R, Math.hypot(x - cx, z - cz)); R = Math.max(1, R); const rh = rh10 / 10 || R * (rs === 2 ? 0.7 : 0.95), n = 16, m = rs === 2 ? 1 : 6, k = D.count;
       for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, f2 = (j / m) * Math.PI / 2, r = rs === 2 ? R * (1 - j) : R * Math.cos(f2), y = rs === 2 ? rh * j : rh * Math.sin(f2), up = rs === 2 ? 0.6 : Math.sin(f2), sd = rs === 2 ? 0.8 : Math.cos(f2); D.v(cx + Math.cos(a) * r, top + y, cz + Math.sin(a) * r, Math.cos(a) * sd, up, Math.sin(a) * sd); }
       for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = k + j * (n + 1) + i, c = a + n + 1; D.i.push(a, c, a + 1, a + 1, c, c + 1); }

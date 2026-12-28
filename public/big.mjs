@@ -5,7 +5,8 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 import { createCharacter } from './world.mjs';
-import { makeAuto, setAutoLights } from './autos.mjs';
+import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isAuto } from './autos.mjs';
+import { createRules } from './big-rules.mjs';
 import { signal } from './big-nav.mjs';
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
@@ -65,7 +66,15 @@ function makeMats() {
     s.fragmentShader = 'uniform float uNight; varying vec4 vX; float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         float code = floor(vX.w + 0.5), kind = mod(code, 16.0), seed = floor(code / 16.0), win = 0.0, lit = 0.0, gl = 0.0;
-        if (kind < 14.5 && vX.y > 0.0) {
+        if (kind > 7.5 && kind < 8.5 && vX.y > 0.0) { // старина: жжёный кирпич, стрельчатые ниши, изразцовые пояса; узкие грани (минареты) — ромбы
+          float u = vX.x, y = vX.y, L = vX.z, fw = max(fwidth(u), fwidth(y)), far = smoothstep(0.35, 1.4, fw); vec3 turq = vec3(0.03, 0.34, 0.40), blue = vec3(0.03, 0.08, 0.32), white = vec3(0.72, 0.70, 0.60);
+          float br = step(0.12, fract(y * 7.0)) * step(0.06, fract(u * 3.0 + 0.5 * mod(floor(y * 7.0), 2.0))); diffuseColor.rgb *= mix(1.0, 0.86 + 0.14 * br, 1.0 - smoothstep(0.02, 0.08, fw));
+          if (L < 3.2) { vec2 q = vec2(fract((u + y) * 0.7), fract((u - y) * 0.7)); float r = step(q.x, 0.24) + step(q.y, 0.24); vec3 tl = r > 1.5 ? white : turq; float bnd = step(0.86, fract(y / 5.0)); diffuseColor.rgb = mix(diffuseColor.rgb, tl, mix(min(1.0, r), 0.45, far) * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, blue, bnd * 0.9); }
+          else { float n = max(1.0, floor(L / 4.6)), cw = L / n, x = (fract(u / cw) - 0.5) * cw, fh = 5.4, v = mod(y, fh), hw = cw * 0.33, k = clamp((v - 2.7) / 1.7, 0.0, 1.0), ed = hw * sqrt(max(0.0, 1.0 - k * k * 0.98)) * (1.0 - 0.25 * k); float ins = step(0.25, v) * step(v, 4.4) * step(abs(x), ed), rim = step(0.05, v) * step(v, 4.75) * step(abs(x), ed + 0.28) * (1.0 - ins), box = step(abs(x), hw + 0.55) * step(v, 4.95);
+            vec2 g = fract(vec2(x, v) * 1.6) - 0.5; float star = step(abs(g.x) + abs(g.y), 0.3) + step(max(abs(g.x), abs(g.y)), 0.2); vec3 tile = mix(blue, star > 1.5 ? white : turq, min(1.0, star)); tile = mix(tile, mix(blue, turq, 0.6), far);
+            float spandrel = box * (1.0 - ins) * (1.0 - rim) * step(2.7, v); diffuseColor.rgb = mix(diffuseColor.rgb, tile, spandrel * 0.92); diffuseColor.rgb = mix(diffuseColor.rgb, turq, rim * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.34, ins); float band = step(4.98, v); diffuseColor.rgb = mix(diffuseColor.rgb, mix(tile, turq, 0.3), band * 0.85); }
+          diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 1.4, y);
+        } else if (kind < 14.5 && vX.y > 0.0) {
           float u = vX.x, y = vX.y, L = vX.z, fw = max(fwidth(u), fwidth(y));
           float bw = kind > 6.5 ? 1.6 : kind > 0.5 && kind < 1.5 ? 3.0 : kind > 2.5 && kind < 3.5 ? 3.4 : kind > 3.5 && kind < 5.5 ? 6.0 : 3.6, fh = kind > 6.5 ? 3.4 : 3.1;
           float n = max(1.0, floor(L / bw)), cw = L / n, cx = fract(u / cw), cy = fract(y / fh), id = h1(vec2(floor(u / cw) + seed * 3.1, floor(y / fh) + seed));
@@ -124,7 +133,7 @@ export async function createBig(container, opts = {}) {
   renderer.domElement.tabIndex = 0; renderer.domElement.setAttribute('aria-label', 'Большая карта: WASD или стрелки — ехать или идти, F — сесть в машину или выйти, M — карта, C — вид');
   container.appendChild(renderer.domElement);
   const M = makeMats(), TG = treeGeos(), scene = new THREE.Scene(), farScene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; scene.environment = envTex; pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; scene.environment = envTex; pm.dispose(); const carEnv = autoEnv(renderer);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, Q.far), farCam = new THREE.PerspectiveCamera(60, 1, 300, 110000);
   const SKY = new THREE.Color('#5d93c9'), HAZE = new THREE.Color('#cfd8dc'), HAZE_N = new THREE.Color('#1c2638');
   scene.fog = new THREE.FogExp2(HAZE.clone(), 0.00012); farScene.fog = new THREE.Fog(HAZE.clone(), -9000, 70000);
@@ -296,7 +305,8 @@ export async function createBig(container, opts = {}) {
 
   // ---- я: персонаж и машина (x, y, z — координаты мира) ----
   const me = await createCharacter(opts.body, opts.cfg || {}); me.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(me.group);
-  const carColor = /^#[0-9a-f]{6}$/i.test(opts.cfg?.top || '') ? opts.cfg.top : '#2f6fb0', carG = makeAuto('sedan', carColor); scene.add(carG);
+  const carColor = /^#[0-9a-f]{6}$/i.test(opts.cfg?.top || '') ? opts.cfg.top : '#2f6fb0', mine = savedCar(); let carG = makeAuto(mine.id, mine.color || carColor, { hi: true }); scene.add(carG);
+  function setCar(id, color) { if (!isAuto(id)) return false; const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : carG.userData.paint; scene.remove(carG); carG = makeAuto(id, c, { hi: true }); scene.add(carG); saveCar(id, c); return true; }
   const player = { x: 0, y: 0, z: 0, yaw: 0, vy: 0, inCar: true, ground: true, anim: 'idle' }, car = { x: 0, y: 0, z: 0, yaw: 0, v: 0, steer: 0, vy: 0, bumps: 0, pitch: 0, roll: 0 };
   const focus = () => (player.inCar ? car : player), keys = new Set(), joy = { x: 0, y: 0, run: false }, camState = { yaw: 0, pitch: 0.24, dist: 9, target: new THREE.Vector3(), free: 0, mode: 0 };
   let simT = 0, edge = null, loading = true, night = false;
@@ -313,7 +323,7 @@ export async function createBig(container, opts = {}) {
   const laneN = (e) => (e.one ? e.ln : Math.max(1, Math.floor(e.ln / 2)));
 
   // ---- другие машины на улицах ----
-  const traffic = [], LOOK = ['sedan', 'sedan', 'hatchback', 'suv', 'taxi', 'van', 'sedan'], tp = {};
+  const traffic = [], LOOK = ['lochin', 'chaqqon', 'lochin', 'burgut', 'taxi', 'chaqqon', 'karvon', 'lochin', 'burgut', 'qoplon', 'chaqqon', 'shunqor'], tp = {};
   function dropCar(k) { scene.remove(traffic[k].g); traffic.splice(k, 1); }
   function spawnCar(p) {
     const list = [...allEdges()].filter((e) => e.cls <= 4 && e.L > 25 && e.x1 > p.x - 420 && e.x0 < p.x + 420 && e.z1 > p.z - 420 && e.z0 < p.z + 420); if (!list.length) return;
@@ -355,13 +365,13 @@ export async function createBig(container, opts = {}) {
       }
       pointOn(t.e, t.s, tp); const o = laneOff(t.e, t.dir, t.k), gx = tp.x - tp.dz * t.dir * o, gz = tp.z + tp.dx * t.dir * o, f = 1 - Math.exp(-dt * 5), ox = t.x, oz = t.z; t.x += t.v * dt * Math.sin(t.yaw); t.z += t.v * dt * Math.cos(t.yaw); t.x += (gx - t.x) * f; t.z += (gz - t.z) * f;
       t.yaw += angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw) * (1 - Math.exp(-dt * 4)); const d = Math.hypot(t.x - p.x, t.z - p.z); if (d > 520 || (t.stuck > 70 && d > 60)) { dropCar(q); continue; }
-      t.g.position.set(t.x - O.x, H.at(t.x, t.z) + tp.e + 0.06, t.z - O.z); t.g.rotation.y = t.yaw; const ud = t.g.userData; if (ud.wheels) for (const w of ud.wheels) w.rotation.x += Math.hypot(t.x - ox, t.z - oz) / ud.wheelR;
+      t.g.position.set(t.x - O.x, H.at(t.x, t.z) + tp.e + 0.06, t.z - O.z); t.g.rotation.y = t.yaw; const ud = t.g.userData; ud.brake.visible = t.v < 0.3 || v0 < t.v - 0.6; const tr = angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw); for (const w of ud.wheels) w.rotation.x += Math.hypot(t.x - ox, t.z - oz) / ud.wheelR; for (const w of ud.front) w.rotation.y = Math.max(-0.5, Math.min(0.5, tr));
     }
   }
 
   // ---- интерфейс поверх ----
   const hud = document.createElement('div'); hud.className = 'uzhud bighud';
-  hud.innerHTML = `<div class="uzplace"><b></b><small></small></div><div class="uzspeed"></div><div class="biglim" hidden></div><canvas class="uzmini" width="180" height="180" aria-label="${tl('Мини-карта')}"></canvas><div class="uzmsg" role="status"></div>
+  hud.innerHTML = `<div class="uzplace"><b></b><small></small></div><div class="uzspeed"></div><div class="biglim" hidden></div><div class="bigcam" hidden data-noi18n>📷 <b></b></div><div class="bigflash"></div><canvas class="uzmini" width="180" height="180" aria-label="${tl('Мини-карта')}"></canvas><div class="uzmsg" role="status"></div>
     <div class="bigbtns"><button type="button" data-b="car" aria-label="Сесть или выйти">🚗</button><button type="button" data-b="view" aria-label="Вид">🎥</button><button type="button" data-b="map" aria-label="Карта">🗺</button></div>
     <div class="bignav" hidden><svg viewBox="0 0 24 28" width="46" height="54" aria-hidden="true"><path d="M12 24V4m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-noi18n><b></b><small></small><span class="biglanes"></span><span class="bigeta"></span></div><button type="button" data-b="voice" aria-label="Голос навигатора">🔊</button><button type="button" data-b="navoff" aria-label="Закончить маршрут">✕</button></div><div class="bigsig" hidden data-noi18n><i></i><i></i><i></i><b></b></div>
     <div class="bigload" role="status">Загружаю улицы…</div>
@@ -503,22 +513,32 @@ export async function createBig(container, opts = {}) {
   const onUp = () => { drag = null; }, onDrag = (e) => { if (!drag || e.pointerId !== drag[2]) return; camState.yaw -= (e.clientX - drag[0]) * 0.006; camState.pitch = Math.max(-0.05, Math.min(1.35, camState.pitch + (e.clientY - drag[1]) * 0.004)); drag[0] = e.clientX; drag[1] = e.clientY; camState.free = 1.4; };
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp); window.addEventListener('pointermove', onDrag); el.addEventListener('wheel', (e) => { e.preventDefault(); camState.dist = Math.max(4, Math.min(60, camState.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
 
+  // ---- правила: камеры на столбах, штрафы, экзамен (big-rules.mjs) ----
+  const camG = new THREE.CylinderGeometry(0.07, 0.09, 5.4, 8), camBox = new THREE.BoxGeometry(0.34, 0.26, 0.62), camEye = new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16).rotateX(Math.PI / 2), camPole = new THREE.MeshStandardMaterial({ color: '#8f959b', roughness: 0.5, metalness: 0.6 }), camWhite = new THREE.MeshStandardMaterial({ color: '#eceff1', roughness: 0.4 }), camDark = new THREE.MeshStandardMaterial({ color: '#0a0d12', roughness: 0.08 }), camObjs = new Map();
+  function placeCams() {
+    const on = new Set(rules.cams); for (const [q, g] of camObjs) if (!on.has(q)) { scene.remove(g); camObjs.delete(q); }
+    for (const q of on) { let g = camObjs.get(q); if (!g) { g = new THREE.Group(); const p = new THREE.Mesh(camG, camPole), arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.08), camPole), b = new THREE.Mesh(camBox, camWhite), e = new THREE.Mesh(camEye, camDark); p.position.y = 2.7; arm.position.set(0.55, 5.35, 0); b.position.set(1.15, 5.2, 0); e.position.set(1.15, 5.2, -0.33); b.rotation.x = e.rotation.x = -0.2; g.add(p, arm, b, e); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.rotation.y = Math.atan2(q.dx, q.dz); scene.add(g); camObjs.set(q, g); }
+      const o = q.e.hw + 0.9, x = q.x - q.dz * o, z = q.z + q.dx * o; g.position.set(x - O.x, H.at(x, z) + q.up, z - O.z); }
+  }
+  const rules = createRules({ car, inCar: () => player.inCar, edges: allEdges, pointOn, nearestEdge, signal, clock, say, t: tl, route: setRoute, stopNav, changed: () => opts.onRules?.(), flash() { const f = $('.bigflash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); },
+    twin: (e, c) => { for (const q of allEdges()) if (q !== e && q.cls <= 3 && c.x > q.x0 - 9 && c.x < q.x1 + 9 && c.z > q.z0 - 9 && c.z < q.z1 + 9) for (let i = 1; i < q.P.length; i++) { const a = q.P[i - 1], b = q.P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((c.x - a[0]) * dx + (c.z - a[1]) * dz) / l)); if (Math.hypot(a[0] + dx * t - c.x, a[1] + dz * t - c.z) < q.hw + 0.5 && (dx * Math.sin(c.yaw) + dz * Math.cos(c.yaw)) / Math.sqrt(l) > 0.85) return true; } return false; } });
+
   // ---- кадр ----
   const v3 = new THREE.Vector3(), clampV = (x, a) => Math.max(-a, Math.min(a, x)); let waterT = 0;
   function stepCar(dt, thr, st) {
     const brake = keys.has('Space'); // ручной тормоз
-    if (thr > 0) car.v += (car.v < 0 ? 14 : 6.4 * Math.max(0.12, 1 - Math.abs(car.v) / 58)) * thr * dt; else if (thr < 0) car.v += (car.v > 0.2 ? -13 : -4.5) * -thr * dt;
-    if (brake) car.v -= Math.sign(car.v) * Math.min(Math.abs(car.v), 11 * dt); car.v -= car.v * (thr ? 0.012 : 0.16) * dt; if (!thr && Math.abs(car.v) < 0.25) car.v = 0; car.v = Math.max(-8, Math.min(50, car.v));
-    const maxS = 0.62 / (1 + Math.max(0, Math.abs(car.v) - 5) * 0.11); car.steer += (st * maxS - car.steer) * Math.min(1, dt * 7); car.yaw -= (car.v / 2.7) * Math.tan(car.steer) * dt;
+    if (thr > 0) car.v += (car.v < 0 ? 14 : 6.4 * carG.userData.spec.acc * Math.max(0.12, 1 - Math.abs(car.v) / (carG.userData.spec.vmax + 8))) * thr * dt; else if (thr < 0) car.v += (car.v > 0.2 ? -13 : -4.5) * -thr * dt;
+    if (brake) car.v -= Math.sign(car.v) * Math.min(Math.abs(car.v), 11 * dt); car.v -= car.v * (thr ? 0.012 : 0.16) * dt; if (!thr && Math.abs(car.v) < 0.25) car.v = 0; car.v = Math.max(-8, Math.min(carG.userData.spec.vmax, car.v));
+    const maxS = 0.62 / (1 + Math.max(0, Math.abs(car.v) - 5) * 0.11); car.steer += (st * maxS - car.steer) * Math.min(1, dt * 7); car.yaw -= (car.v / carG.userData.spec.base) * Math.tan(car.steer) * dt;
     const ox = car.x, oz = car.z, fx = Math.sin(car.yaw), fz = Math.cos(car.yaw); car.x += fx * car.v * dt; car.z += fz * car.v * dt;
     let hit = false; for (const f of [1.35, -1.35, 0]) { const c = { x: car.x + fx * f, z: car.z + fz * f }; if (collide(c, 0.95, car.y)) { car.x = c.x - fx * f; car.z = c.z - fz * f; hit = true; } } // нос, корма, середина
     for (const t of traffic) { const dx = car.x - t.x, dz = car.z - t.z, d = Math.hypot(dx, dz); if (d < 3.4 && d > 1e-3 && Math.abs(car.y - t.g.position.y) < 2.5) { car.x += (dx / d) * (3.4 - d); car.z += (dz / d) * (3.4 - d); t.v *= 0.2; hit = true; } }
-    if (hit) { if (Math.abs(car.v) > 3) car.bumps++; const went = ((car.x - ox) * fx + (car.z - oz) * fz) / dt; car.v = Math.abs(went) < Math.abs(car.v) ? went * 0.9 : car.v * 0.9; }
+    if (hit) { if (Math.abs(car.v) > 3) { car.bumps++; car.hitV = Math.abs(car.v); } const went = ((car.x - ox) * fx + (car.z - oz) * fz) / dt; car.v = Math.abs(went) < Math.abs(car.v) ? went * 0.9 : car.v * 0.9; }
     if (water(car.x, car.z) || !inUzFast(car.x, car.z, ox, oz)) { const w = water(car.x, car.z); car.x = ox; car.z = oz; car.v *= -0.2; if (simT > waterT) { waterT = simT + 3; say(tl(w ? 'Дальше вода' : 'Граница Узбекистана — дальше дороги нет')); } }
     const s = (a, b) => surface(car.x + fx * a + fz * b, car.z + fz * a - fx * b, car.y), hf = s(1.4, 0), hb = s(-1.4, 0), hl = s(0, 0.8), hr = s(0, -0.8), gy = (hf + hb + hl + hr) / 4 + 0.06;
     if (car.y > gy + 0.35) { car.vy -= 14 * dt; car.y = Math.max(gy, car.y + car.vy * dt); } else { car.y += (gy - car.y) * Math.min(1, dt * 18); car.vy = 0; }
     car.pitch += (clampV(-Math.atan2(hf - hb, 2.8), 0.4) - car.pitch) * Math.min(1, dt * 10); car.roll += (clampV(Math.atan2(hl - hr, 1.6), 0.3) - car.roll) * Math.min(1, dt * 10);
-    const ud = carG.userData; if (ud.wheels) for (const w of ud.wheels) w.rotation.x += (car.v * dt) / ud.wheelR; player.x = car.x; player.y = car.y; player.z = car.z; player.yaw = car.yaw;
+    const ud = carG.userData; for (const w of ud.wheels) w.rotation.x += (car.v * dt) / ud.wheelR; for (const w of ud.front) w.rotation.y = -car.steer; ud.brake.visible = brake || (thr < 0 && car.v > 0.2); player.x = car.x; player.y = car.y; player.z = car.z; player.yaw = car.yaw;
   }
   let uzT = 0, uzOk = true; const inUzFast = (x, z, ox, oz) => { if (simT > uzT) { uzT = simT + 0.4; const now = inUz(x, z); if (!now && uzOk && !inUz(ox, oz)) return true; uzOk = now; return now; } return true; };
   function stepWalk(dt, fwd, side) {
@@ -533,7 +553,7 @@ export async function createBig(container, opts = {}) {
     const p0 = focus(); if (!H.has(Math.floor(p0.x / HT), Math.floor(p0.z / HT))) return;
     if (player.inCar) stepCar(dt, fwd, side); else stepWalk(dt, fwd, side);
     const p = focus(); if (Math.abs(p.x - O.x) > 2048 || Math.abs(p.z - O.z) > 2048) rebase(p.x, p.z);
-    tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
+    rules.tick(dt); tickTraffic(dt, p); if ((navT += dt) > 0.25) { navTick(navT); navT = 0; }
   }
   function drawScene(dt) {
     const p = focus(); carG.position.set(car.x - O.x, car.y, car.z - O.z); carG.rotation.set(0, 0, 0); carG.rotateY(car.yaw); carG.rotateX(car.pitch); carG.rotateZ(car.roll); me.group.position.set(player.x - O.x, player.y, player.z - O.z);
@@ -559,7 +579,7 @@ export async function createBig(container, opts = {}) {
     const sp = $('.uzspeed'), kmh = Math.round(Math.abs(car.v) * 3.6), lim = $('.biglim'); sp.hidden = !player.inCar; sp.textContent = `${kmh} ${tl('км/ч')}`; lim.hidden = !player.inCar || !edge?.sp; if (edge) { lim.textContent = edge.sp; lim.classList.toggle('over', kmh > edge.sp + 5); }
     let sg = null; if (n && edge && player.inCar) { const dir = edge.one ? 1 : Math.cos(p.yaw - (pointOn(edge, n.s, tp), Math.atan2(tp.dx, tp.dz))) > 0 ? 1 : -1; for (const st of edge.stops) { const d = (st.s - n.s) * dir; if (st.dir === dir && d > -3 && d < 140 && (!sg || d < sg.d)) sg = { d, ...signal(st.id, st.ph, clock()) }; } } // светофор впереди
     api.sig = sg; const sb = $('.bigsig'); sb.hidden = !sg; if (sg) { sb.dataset.c = sg.c; sb.querySelector('b').textContent = Math.ceil(sg.left); }
-    drawMini();
+    const cm = rules.camera, cb = $('.bigcam'); cb.hidden = !cm; if (cm) { cb.querySelector('b').textContent = `${Math.max(10, Math.round(cm.d / 10) * 10)} ${tl('м')}`; cb.classList.toggle('over', kmh > cm.limit + 10); } placeCams(); drawMini();
   }
   function resize() { const w = container.clientWidth || 800, h = container.clientHeight || 500; renderer.setSize(w, h); camera.aspect = w / h; if (!wrap.hidden) drawMap(); }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
@@ -573,7 +593,7 @@ export async function createBig(container, opts = {}) {
 
   function dispose() {
     running = false; globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); camG.dispose(); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
     night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
@@ -586,7 +606,7 @@ export async function createBig(container, opts = {}) {
     cities: () => cities.map((c) => ({ name: nm(c.n), key: c.n[0], x: c.x, z: c.z, real: D.areas.some((a) => c.x > a.x0 && c.x < a.x1 && c.z > a.z0 && c.z < a.z1) })), travel(key) { const c = cities.find((q) => q.n[0] === key); if (!c) return false; say('🚗 ' + nm(c.n)); return teleport(c.x, c.z, 30000); },
     joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, emote(k) { if (player.inCar) return; player.emote = k; player.until = simT + 2.2; },
     snapshot() { drawScene(0); return renderer.domElement.toDataURL('image/jpeg', 0.9); },
-    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
+    simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
     state() { const p = focus(), T = [...detail.values()].filter((t) => t.state === 2), [lat, lon] = PR.inv(p.x, p.z); return { loaded: shown && !loading, x: p.x, y: p.y, z: p.z, lat, lon, ground: H.at(p.x, p.z), yaw: p.yaw, inCar: player.inCar, speed: Math.abs(car.v) * 3.6, bumps: car.bumps, street: edge?.name || null, limit: edge?.sp || 0, off: nearestEdge(p.x, p.z, 80)?.d ?? null, tiles: T.length, buildings: T.reduce((s, t) => s + t.nB, 0), trees: T.reduce((s, t) => s + t.nTrees, 0), traffic: traffic.map((t) => ({ x: t.x, z: t.z, v: t.v })), waiting: inFlight(), quality, ratio, fps, night, map: !wrap.hidden, view: camState.mode, signal: api.sig ? { ...api.sig } : null, nav: nav ? { s: nav.s, dist: nav.dist, time: nav.time, off: nav.off, title: nav.title, steps: nav.steps, next: nav.steps.find((q) => q.s > nav.s + 4) } : null, origin: { ...O }, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, place: $('.uzplace b').textContent, town: $('.uzplace small').textContent }; },
     debug: { traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt: (x, z) => [...(grid.get(cell(x, z)) || [])].some((s) => inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h))) },
   };

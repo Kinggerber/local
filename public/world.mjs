@@ -10,7 +10,7 @@ import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 import { makePart, ghostify } from './builder.mjs';
 import { isFlora, makeFlora } from './flora.mjs';
 import { isFacade, facadeize, night as facadeNight } from './facade.mjs';
-import { isAuto, makeAuto, setAutoLights } from './autos.mjs';
+import { isAuto, makeAuto, setAutoLights, autoEnv } from './autos.mjs';
 import { humanize } from './people.mjs';
 
 // ---------- персонажи ----------
@@ -288,7 +288,7 @@ export async function createWorld(container, opts = {}) {
   container.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; pm.dispose();
+  scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; pm.dispose(); autoEnv(renderer);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
   const clock = new THREE.Clock();
   const statics = new THREE.Group(); scene.add(statics);

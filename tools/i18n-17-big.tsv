@@ -2,7 +2,7 @@
 Большая карта	Katta xarita	Big map
 Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
 Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
-Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — во всём Ташкенте. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa butun Toshkentda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover all of Tashkent. Other cities will be added one by one.
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте и Самарканде. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent va Samarqandda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent and Samarkand. Other cities will be added one by one.
 Подробные районы	Batafsil hududlar	Detailed areas
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
@@ -54,3 +54,106 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 ч	soat	h
 мин	daq	min
 км	km	km
+Гараж	Garaj	Garage
+Права и штрафы	Guvohnoma va jarimalar	Licence and fines
+седан	sedan	saloon
+хэтчбек	xetchbek	hatchback
+внедорожник	yo'ltanlamas	SUV
+минивэн	miniven	minivan
+купе	kupe	coupe
+пикап	pikap	pickup
+Цвет машины	Mashina rangi	Car colour
+Права есть	Guvohnoma bor	Licensed
+Прав нет	Guvohnoma yo'q	No licence
+Штрафные баллы	Jarima ballari	Penalty points
+Идёт экзамен	Imtihon ketyapti	Exam in progress
+Ошибок	Xatolar	Mistakes
+Закончить экзамен	Imtihonni tugatish	End the exam
+Теория сдана	Nazariya topshirildi	Theory passed
+Теория не сдана	Nazariya topshirilmadi	Theory failed
+Сдать теорию	Nazariyani topshirish	Take the theory test
+Экзамен в городе	Shahardagi imtihon	City driving exam
+Дальше — экзамен в городе	Keyingisi — shahardagi imtihon	Next: the city driving exam
+Понятно	Tushunarli	Got it
+Вопрос	Savol	Question
+Дорожный знак	Yo'l belgisi	Road sign
+Неоплаченные штрафы	To'lanmagan jarimalar	Unpaid fines
+Неоплаченных штрафов нет	To'lanmagan jarima yo'q	No unpaid fines
+Оплатить	To'lash	Pay
+Монеты игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 монет. Суммы, баллы и вопросы — для игры, это не официальный экзамен	Tangalar o'yin uchun, ularni sotib olish yoki yechib olish mumkin emas. Buzilishsiz har bir kilometr 10 tanga beradi. Summalar, ballar va savollar o'yin uchun, bu rasmiy imtihon emas	Coins are for the game only and cannot be bought or withdrawn. Every kilometre without a violation earns 10 coins. Amounts, points and questions are for the game; this is not an official exam
+Камеры стоят на больших улицах и у светофоров. Впереди камера — на экране появится 📷 и расстояние до неё	Kameralar katta ko'chalarda va svetoforlarda turadi. Oldinda kamera bo'lsa, ekranda 📷 va ungacha masofa ko'rinadi	Cameras stand on main streets and at traffic lights. When one is ahead, 📷 and the distance appear on screen
+Проезд на красный	Qizil chiroqda o'tish	Running a red light
+Превышение скорости до 20 км/ч	Tezlikni 20 km/soatgacha oshirish	Speeding by up to 20 km/h
+Превышение на 20–40 км/ч	Tezlikni 20–40 km/soatga oshirish	Speeding by 20–40 km/h
+Превышение больше чем на 40 км/ч	Tezlikni 40 km/soatdan ko'p oshirish	Speeding by more than 40 km/h
+Езда по встречной	Qarama-qarshi tomonda yurish	Driving on the wrong side
+Авария	Avariya	Crash
+балл.	ball	pts
+Ошибка на экзамене	Imtihondagi xato	Exam mistake
+Набрано 12 баллов — права забрали. Сдайте экзамен заново.	12 ball to'plandi — guvohnoma olib qo'yildi. Imtihonni qayta topshiring.	You reached 12 points and lost your licence. Take the exam again.
+Экзамен сдан! Права ваши, в подарок 500 монет.	Imtihon topshirildi! Guvohnoma sizniki, sovg'aga 500 tanga.	Exam passed! The licence is yours, plus a gift of 500 coins.
+Экзамен не сдан. Попробуйте ещё раз.	Imtihon topshirilmadi. Yana urinib ko'ring.	Exam failed. Try again.
+Не хватает монет: аккуратная езда приносит 10 монет за километр.	Tanga yetmaydi: ehtiyotkor haydash har kilometr uchun 10 tanga beradi.	Not enough coins: careful driving earns 10 coins per kilometre.
+Сначала сядьте в машину	Avval mashinaga o'tiring	Get in the car first
+Экзамен	Imtihon	Exam
+Экзамен начался: доедьте по навигатору. Красный, встречная или три ошибки — не сдан.	Imtihon boshlandi: navigator bo'yicha yetib boring. Qizil chiroq, qarama-qarshi tomon yoki uchta xato — topshirilmadi.	The exam has started: follow the navigator. A red light, the wrong side or three mistakes means a fail.
+Здесь негде проводить экзамен. Перенеситесь в Ташкент или Самарканд.	Bu yerda imtihon o'tkazib bo'lmaydi. Toshkent yoki Samarqandga o'ting.	There is nowhere to hold the exam here. Jump to Tashkent or Samarkand.
+Что означает этот знак?	Bu belgi nimani bildiradi?	What does this sign mean?
+Что нужно сделать у этого знака?	Bu belgi oldida nima qilish kerak?	What must you do at this sign?
+Уступи дорогу	Yo'l bering	Give way
+Главная дорога	Asosiy yo'l	Priority road
+Въезд запрещён	Kirish taqiqlangan	No entry
+Конец всех ограничений	Barcha cheklovlar tugashi	End of all restrictions
+Остановка запрещена	To'xtash taqiqlangan	No stopping
+Тупик	Boshi berk ko'cha	Dead end
+Полностью остановиться и пропустить других	To'liq to'xtab, boshqalarni o'tkazib yuborish	Stop completely and let others pass
+Только сбавить скорость	Faqat tezlikni kamaytirish	Just slow down
+Посигналить и ехать	Signal berib yurish	Sound the horn and go
+Пешеходный переход	Piyodalar o'tish joyi	Pedestrian crossing
+Дети	Bolalar	Children
+Пешеходная зона	Piyodalar hududi	Pedestrian zone
+Не быстрее 60 км/ч	60 km/soatdan tez emas	No faster than 60 km/h
+Не медленнее 60 км/ч	60 km/soatdan sekin emas	No slower than 60 km/h
+До города 60 км	Shahargacha 60 km	60 km to the city
+Горит красный сигнал, машин рядом нет. Ваши действия?	Qizil chiroq yonmoqda, yaqinda mashina yo'q. Nima qilasiz?	The light is red and no cars are near. What do you do?
+Ждать зелёного у стоп-линии	To'xtash chizig'ida yashilni kutish	Wait for green at the stop line
+Осторожно проехать	Ehtiyotkorlik bilan o'tish	Drive through carefully
+Проехать, если спешу	Shoshilsam, o'taman	Drive through if in a hurry
+Загорелся жёлтый, до стоп-линии далеко. Что делать?	Sariq chiroq yondi, to'xtash chizig'igacha uzoq. Nima qilish kerak?	The light turns yellow and the stop line is far. What should you do?
+Плавно остановиться	Ohista to'xtash	Stop smoothly
+Прибавить газу	Gaz berish	Speed up
+Остановиться на перекрёстке	Chorrahada to'xtash	Stop in the junction
+Пешеход вышел на переход без светофора. Что делать?	Piyoda svetoforsiz o'tish joyiga chiqdi. Nima qilish kerak?	A pedestrian steps onto a crossing with no lights. What should you do?
+Остановиться и пропустить	To'xtab, o'tkazib yuborish	Stop and let them cross
+Посигналить и проехать	Signal berib o'tib ketish	Sound the horn and drive on
+Объехать его	Uni aylanib o'tish	Drive around them
+Можно ли обгонять, если посередине сплошная линия?	O'rtada uzluksiz chiziq bo'lsa, quvib o'tish mumkinmi?	May you overtake across a solid centre line?
+Нет, пересекать её нельзя	Yo'q, uni kesib o'tish mumkin emas	No, it must not be crossed
+Да, если встречных нет	Ha, qarshidan mashina kelmasa	Yes, if nothing is coming
+Да, но только днём	Ha, lekin faqat kunduzi	Yes, but only by day
+Сзади едет скорая с сиреной и маячком. Ваши действия?	Orqadan sirenali tez yordam kelmoqda. Nima qilasiz?	An ambulance with siren and lights is behind you. What do you do?
+Уступить ей дорогу	Unga yo'l berish	Give way to it
+Ехать как ехал	Avvalgidek yurish	Carry on as before
+Поехать следом за ней	Uning ortidan yurish	Follow it
+Когда нужно пристёгиваться?	Xavfsizlik kamarini qachon taqish kerak?	When must seat belts be worn?
+Всегда, и всем в машине	Doim, mashinadagi hammaga	Always, by everyone in the car
+Только на трассе	Faqat trassada	Only on the motorway
+Только водителю	Faqat haydovchiga	Only by the driver
+Пошёл дождь, дорога мокрая. Как изменится тормозной путь?	Yomg'ir yog'di, yo'l ho'l. Tormoz yo'li qanday o'zgaradi?	It rains and the road is wet. How does braking distance change?
+Станет длиннее	Uzayadi	It gets longer
+Станет короче	Qisqaradi	It gets shorter
+Не изменится	O'zgarmaydi	It stays the same
+Можно ли держать телефон в руке за рулём?	Rulda telefonni qo'lda ushlash mumkinmi?	May you hold a phone while driving?
+Нет, только громкая связь	Yo'q, faqat qo'lsiz aloqa	No, hands-free only
+Да, если ехать медленно	Ha, sekin yurilsa	Yes, if driving slowly
+Да, на пустой дороге	Ha, bo'sh yo'lda	Yes, on an empty road
+Перекрёсток равнозначных дорог. Кого пропустить?	Teng ahamiyatli yo'llar chorrahasi. Kimni o'tkazib yuborish kerak?	A junction of equal roads. Who has priority?
+Того, кто приближается справа	O'ngdan yaqinlashayotganni	Whoever approaches from the right
+Того, кто приближается слева	Chapdan yaqinlashayotganni	Whoever approaches from the left
+Никого	Hech kimni	Nobody
+Куда включить поворотник перед поворотом налево?	Chapga burilishdan oldin qaysi chiroqni yoqish kerak?	How do you signal before turning left?
+Налево и заранее	Chap tomonni, oldindan	Left, and in good time
+Не нужно, если нет машин	Mashina bo'lmasa, kerak emas	No need if there are no cars
+Уже во время поворота	Burilish paytida	Only during the turn
+Дальше	Keyingisi	Next
+Самарканд	Samarqand	Samarkand

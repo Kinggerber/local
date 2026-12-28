@@ -5,7 +5,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { mergeGeometries, mergeVertices } from './vendor/three/BufferGeometryUtils.js';
 import { createCharacter, tagSprite } from './world.mjs';
-import { makeAuto, setAutoLights } from './autos.mjs';
+import { makeAuto, setAutoLights, autoEnv, savedCar } from './autos.mjs';
 import { createLife } from './country-life.mjs';
 import { prepareSights, buildSights } from './country-sights.mjs';
 import { loadTracks, prepareTracks, buildTracks, racePlan } from './country-tracks.mjs';
@@ -623,7 +623,7 @@ export async function createCountry(container, opts = {}) {
   renderer.domElement.setAttribute('aria-label', 'Страна: WASD или стрелки — идти или ехать, F — сесть в машину или выйти, M — карта, Shift — бег');
   container.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; scene.environment = envTex; pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; autoEnv(renderer); scene.environment = envTex; pm.dispose();
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, Q.far + 1500);
   const SKY = new THREE.Color('#a9c7e3'), HAZE = new THREE.Color('#d9dccf');
   scene.fog = new THREE.Fog(HAZE, Q.far * 0.35, Q.far); scene.background = SKY;
@@ -732,7 +732,7 @@ export async function createCountry(container, opts = {}) {
   scene.add(me.group);
   const player = { pos: new THREE.Vector3(), yaw: 0, inCar: false, vy: 0, onGround: true };
   const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || ''); const carColor = hex(opts.carColor) ? opts.carColor : hex(opts.cfg?.top) ? opts.cfg.top : '#e5e7eb'; // по умолчанию — цвета вашей одежды // этот цвет видят и другие игроки
-  const car = { g: makeAuto('sedan', carColor), pos: new THREE.Vector3(), yaw: 0, v: 0, steer: 0, bumps: 0, bumpT: 0, frozen: false };
+  const car = { g: makeAuto(savedCar().id, savedCar().color || carColor, { hi: true }), pos: new THREE.Vector3(), yaw: 0, v: 0, steer: 0, bumps: 0, bumpT: 0, frozen: false };
   car.g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(car.g);
   // ночью: фары своей машины, звёзды и луна
   const headlight = new THREE.SpotLight('#fff4dc', 0, 60, 0.5, 0.45, 1.2); headlight.visible = false; scene.add(headlight, headlight.target);

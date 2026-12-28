@@ -65,7 +65,9 @@ const sfx = Date.now().toString(36);
   // переезд из панели: Самарканд, другой конец страны
   await page.click('[data-biggo="Самарканд"]'); await page.waitForFunction(() => pbGame.state().loaded && pbGame.state().lon < 68, null, { timeout: 60000 }); s = await state();
   assert(Math.abs(s.lat - 39.65) < 0.2 && Math.abs(s.lon - 66.96) < 0.25 && s.off !== null && s.off < 15, 'Самарканд: на настоящей дороге, ' + s.place);
-  await page.waitForFunction(() => pbGame.state().tiles === 0, null, { timeout: 30000 }); assert(true, 'улицы Ташкента выгружены из памяти');
+  s = await state(); assert(s.buildings > 100, 'Самарканд с домами: ' + s.buildings);
+  await page.evaluate(() => pbGame.travel('Нукус')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.tiles === 0 && q.lat > 42; }, null, { timeout: 60000 }); assert(true, 'подробные улицы выгружены из памяти');
+  await page.evaluate(() => pbGame.travel('Самарканд')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.lat < 40; }, null, { timeout: 60000 });
 
   // карта: открыть, отдалить, нажать — переехать
   await page.keyboard.press('Escape'); await page.click('[data-big="map"]'); assert((await state()).map, 'карта открыта');
