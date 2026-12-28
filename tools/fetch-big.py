@@ -17,9 +17,9 @@ UA = {'User-Agent': 'Local-map-builder/1.0'}
 MIRRORS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 BOX = (37.1, 55.9, 45.7, 73.3)  # юг, запад, север, восток
 
-def overpass(q, path):
-    if os.path.exists(path): print('есть', os.path.basename(path)); return
-    for k in range(9):
+def overpass(q, path, tries=9):
+    if os.path.exists(path): return True
+    for k in range(tries):
         url = MIRRORS[k % len(MIRRORS)]
         try:
             t = time.time()
@@ -29,9 +29,10 @@ def overpass(q, path):
             with open(path + '.part', 'wb') as f: f.write(r)
             os.replace(path + '.part', path)
             print(os.path.basename(path), len(d['elements']), 'объектов', len(r) // 1024, 'КБ', round(time.time() - t), 'с', flush=True)
-            time.sleep(1.5); return
+            time.sleep(1.5); return True
         except Exception as e:
             print('  повтор', os.path.basename(path), url.split('/')[2], str(e)[:120], flush=True); time.sleep(3 + 3 * k)
+    if tries < 9: return False
     raise SystemExit('не скачалось: ' + path)
 
 def cells(n, m):
@@ -68,12 +69,15 @@ def terrain():
 def detail(name):
     a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]
     s, w, n, e = a['box']; k = a.get('split', 3)
+    def cell(tag, s, w, n, e, tries): # не отдали целиком — четырьмя частями
+        bb = ','.join(f'{v:.5f}' for v in (s, w, n, e))
+        if overpass(f'[out:json][timeout:250][bbox:{bb}];(way[highway];way[building];relation[building];way["building:part"];way[natural~"^(water|wood)$"];relation[natural=water];way[waterway~"^(river|canal|stream)$"];'
+                    f'way[leisure~"^(park|garden|pitch|playground|stadium)$"];relation[leisure=park];way[landuse~"^(grass|forest|cemetery)$"];way[railway~"^(rail|tram)$"];way[natural=tree_row];node[natural=tree];node[highway~"^(traffic_signals|crossing|bus_stop)$"];'
+                    f'way[barrier~"^(wall|fence)$"];node[amenity=fountain];);out body geom qt;', f'{SRC}/d-{name}-{tag}.json', tries): return
+        cs, cw = (s + n) / 2, (w + e) / 2
+        for q, b in (('a', (s, w, cs, cw)), ('b', (s, cw, cs, e)), ('c', (cs, w, n, cw)), ('d', (cs, cw, n, e))): cell(tag + q, *b, 5 if len(tag) < 6 else 9)
     for i in range(k):
-        for j in range(k):
-            bb = ','.join(f'{v:.5f}' for v in (s + (n - s) * i / k, w + (e - w) * j / k, s + (n - s) * (i + 1) / k, w + (e - w) * (j + 1) / k))
-            overpass(f'[out:json][timeout:250][bbox:{bb}];(way[highway];way[building];relation[building];way["building:part"];way[natural~"^(water|wood)$"];relation[natural=water];way[waterway~"^(river|canal|stream)$"];'
-                     f'way[leisure~"^(park|garden|pitch|playground|stadium)$"];relation[leisure=park];way[landuse~"^(grass|forest|cemetery)$"];way[railway~"^(rail|tram)$"];way[natural=tree_row];node[natural=tree];node[highway~"^(traffic_signals|crossing|bus_stop)$"];'
-                     f'way[barrier~"^(wall|fence)$"];node[amenity=fountain];);out body geom qt;', f'{SRC}/d-{name}-{i}-{j}.json')
+        for j in range(k): cell(f'{i}-{j}', s + (n - s) * i / k, w + (e - w) * j / k, s + (n - s) * (i + 1) / k, w + (e - w) * (j + 1) / k, 5)
 
 os.makedirs(SRC, exist_ok=True)
 cmd = sys.argv[1] if len(sys.argv) > 1 else ''

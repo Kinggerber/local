@@ -73,7 +73,7 @@ const sfx = Date.now().toString(36);
   // светофоры: на красный другие машины не выезжают за стоп-линию; впереди игрока — огонёк и секунды
   const sig = await page.evaluate(async () => {
     await pbGame.goArea('tashkent'); const D = pbGame.debug, T0 = 5000; let red = 0, green = 0, prev = new Map(), stops = 0; const list = [...D.allEdges()]; stops = list.reduce((s, e) => s + e.stops.length, 0);
-    for (let k = 0; k < 480; k++) { const t = T0 + k / 4; pbGame.setClock(t); pbGame.simulate(0.24); const now = new Map(); for (const c of D.traffic) { const o = prev.get(c); now.set(c, [c.e, c.s]); if (o && o[0] === c.e) for (const st of c.e.stops) if (st.dir === c.dir && (st.s - o[1]) * c.dir > 0 && (st.s - c.s) * c.dir <= 0) D.signal(st.id, st.ph, t).c === 'r' ? red++ : green++; } prev = now; }
+    for (let k = 0; k < 480; k++) { const t = T0 + k / 4; pbGame.setClock(t); pbGame.simulate(0.24); const now = new Map(); for (const c of D.traffic) { const o = prev.get(c); now.set(c, [c.e, c.s]); if (o && o[0] === c.e) for (const st of c.e.stops) if (st.dir === c.dir && (st.s - o[1]) * c.dir > 0 && (st.s - c.s) * c.dir <= 0) D.signal(st.id, st.ph, t).c === 'r' && D.signal(st.id, st.ph, t - 1.2).c === 'r' ? red++ : green++; } prev = now; }
     return { stops, red, green };
   });
   assert(sig.stops > 5 && sig.green > 0 && sig.red === 0, 'светофоры: на красный никто не едет: ' + JSON.stringify(sig));

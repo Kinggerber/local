@@ -322,26 +322,36 @@ export async function createBig(container, opts = {}) {
     const g = makeAuto(LOOK[Math.floor(Math.random() * LOOK.length)]); scene.add(g); const o = laneOff(e, dir, k); traffic.push({ g, e, s, dir, k, v: 8, max: 0.75 + Math.random() * 0.3, x: tp.x - tp.dz * dir * o, z: tp.z + tp.dx * dir * o, yaw: Math.atan2(tp.dx * dir, tp.dz * dir) });
   }
   // заранее выбрать, куда ехать на следующем перекрёстке, и занять свою полосу: направо — правую, налево — левую
-  function chooseNext(t) {
-    const e = t.e, n = t.dir > 0 ? e.b : e.a, all = [...(nodes.get(n) || [])].filter((x) => x !== e && x.cls <= 4 && (x.a === n || !x.one)), same = all.filter((x) => x.cls <= e.cls), list = same.length && Math.random() < 0.8 ? same : all; t.for = e; t.nx = list[Math.floor(Math.random() * list.length)] || null; t.turn = 0; if (!t.nx) return;
-    const P = t.nx.a === n ? t.nx.P : [...t.nx.P].reverse(), E = t.dir > 0 ? e.P : [...e.P].reverse(), a = angDiff(Math.atan2(P[1][0] - P[0][0], P[1][1] - P[0][1]), Math.atan2(E[E.length - 1][0] - E[E.length - 2][0], E[E.length - 1][1] - E[E.length - 2][1])); if (Math.abs(a) > 0.6) { t.turn = Math.sign(a); t.k = a < 0 ? 0 : laneN(e) - 1; }
+  function after(e, dir) {
+    const n = dir > 0 ? e.b : e.a, all = [...(nodes.get(n) || [])].filter((x) => x !== e && x.cls <= 4 && (x.a === n || !x.one)), same = all.filter((x) => x.cls <= e.cls), list = same.length && Math.random() < 0.8 ? same : all, nx = list[Math.floor(Math.random() * list.length)]; if (!nx) return null;
+    const nd = nx.a === n ? 1 : -1, P = nd > 0 ? nx.P : [...nx.P].reverse(), E = dir > 0 ? e.P : [...e.P].reverse(), q = E.length, a = angDiff(Math.atan2(P[1][0] - P[0][0], P[1][1] - P[0][1]), Math.atan2(E[q - 1][0] - E[q - 2][0], E[q - 1][1] - E[q - 2][1])); return { e: nx, dir: nd, turn: Math.abs(a) > 0.6 ? Math.sign(a) : 0 };
+  }
+  function chooseNext(t) { // план на 60 м вперёд: на коротких отрезках видно и следующую стоп-линию
+    if (t.for !== t.e) { t.for = t.e; if (t.plan?.[0]?.e === t.e && t.plan[0].dir === t.dir) t.plan.shift(); else t.plan = []; t.first = null; }
+    let l = 0, e = t.e, d = t.dir; for (const q of t.plan) { l += q.e.L; e = q.e; d = q.dir; } while (t.plan.length < 6 && l < 60) { const q = after(e, d); if (!q) break; t.plan.push(q); l += q.e.L; e = q.e; d = q.dir; }
+    const f = t.plan[0] || null; if (f !== t.first) { t.first = f; t.nx = f?.e || null; t.turn = f?.turn || 0; if (t.turn) t.k = t.turn < 0 ? 0 : laneN(t.e) - 1; }
   }
   function tickTraffic(dt, p) {
     const now = clock();
     if (traffic.length < Q.traffic && Math.random() < 0.25) spawnCar(p);
     for (let q = traffic.length - 1; q >= 0; q--) {
-      const t = traffic[q], e = t.e; if (t.nx === undefined || t.for !== e) chooseNext(t); const left = t.dir > 0 ? e.L - t.s : t.s; let v0 = Math.min(28, (e.sp / 3.6) * t.max);
-      let held = false; const nd = t.nx && left < 60 ? (t.nx.a === (t.dir > 0 ? e.b : e.a) ? 1 : -1) : 0, ahead = e.stops.filter((q) => q.dir === t.dir).map((q) => [q, (q.s - t.s) * t.dir]); if (nd) for (const q of t.nx.stops) if (q.dir === nd) ahead.push([q, left + (nd > 0 ? q.s : t.nx.L - q.s)]); // стоп-линия бывает и в начале следующего отрезка
+      const t = traffic[q], e = t.e; if (!t.plan || t.for !== e) chooseNext(t); const left = t.dir > 0 ? e.L - t.s : t.s; let v0 = Math.min(28, (e.sp / 3.6) * t.max);
+      let held = false; const ahead = []; { let q = e, qd = t.dir, base = t.dir > 0 ? -t.s : t.s - e.L; for (let k = 0; base < 60; k++) { for (const st of q.stops) if (st.dir === qd) ahead.push([st, base + (qd > 0 ? st.s : q.L - st.s)]); base += q.L; const g = t.plan[k]; if (!g) break; q = g.e; qd = g.dir; } }
       for (const [st, d] of ahead) { if (d < -1 || d > 60) continue; held = true; const c = signal(st.id, st.ph, now).c; if (c === 'r' || c === 'ry' || (c === 'y' && d > (t.v * t.v) / 11)) v0 = Math.min(v0, Math.sqrt(5.5 * Math.max(0, d - 3.4))); }
       if (left < 22 && t.turn) v0 = Math.min(v0, 5 + left * 0.35); else if (!held && left < 22 && (e.cls >= 3 || (nodes.get(t.dir > 0 ? e.b : e.a)?.size || 0) > 2)) v0 = Math.min(v0, 6 + left * 0.35);
       const fx = Math.sin(t.yaw), fz = Math.cos(t.yaw); let gap = 99; // кто впереди: другая машина или игрок
       const seeAhead = (x, z, len) => { const dx = x - t.x, dz = z - t.z, f = dx * fx + dz * fz, s = Math.abs(dx * fz - dz * fx); if (f > 0 && f < 30 && s < 1.9) gap = Math.min(gap, f - len); };
-      for (const o of traffic) if (o !== t) seeAhead(o.x, o.z, 4.8); seeAhead(car.x, car.z, 4.8); if (!player.inCar) seeAhead(player.x, player.z, 3.2);
+      for (const o of traffic) if (o !== t) { const c = Math.cos(o.yaw - t.yaw); if (c < 0.5 && (t.stuck > 3 || c < -0.6 || Math.hypot(o.x - t.x, o.z - t.z) > 11)) continue; seeAhead(o.x, o.z, 4.8); } // встречные не мешают, поперечного ждём недолго
+      seeAhead(car.x, car.z, 4.8); if (!player.inCar) seeAhead(player.x, player.z, 3.2);
+      if (gap < 9 && t.v < 3 && laneN(e) > 1 && !((t.moved || 0) > simT)) { // впереди стоят не у светофора — объехать по соседней полосе, если она свободна
+        t.moved = simT + 1.5 + Math.random(); if (!ahead.some(([st, d]) => d > 0 && d < 45 && signal(st.id, st.ph, now).c !== 'g')) for (const k of [t.k + 1, t.k - 1]) { if (k < 0 || k >= laneN(e)) continue; pointOn(e, t.s, tp); const o = laneOff(e, t.dir, k), lx = tp.x - tp.dz * t.dir * o, lz = tp.z + tp.dx * t.dir * o, free = (x, z) => { const dx = x - lx, dz = z - lz, f = dx * fx + dz * fz; return Math.abs(dx * fz - dz * fx) > 1.8 || f > 16 || f < -9; }; if (free(car.x, car.z) && traffic.every((o2) => o2 === t || free(o2.x, o2.z))) { t.k = k; t.go = simT + 3; break; } }
+      }
+      if (t.go > simT) gap = Math.max(gap, 4.5);
       if (gap < 18) v0 = Math.min(v0, Math.max(0, (gap - 1.5) * 0.8)); t.stuck = t.v < 0.4 ? (t.stuck || 0) + dt : 0;
       t.v += Math.max(-9 * dt, Math.min(2.6 * dt, v0 - t.v)); t.s += t.v * dt * t.dir;
       if (t.s < 0 || t.s > e.L) { // перекрёсток: выбрать, куда дальше
         const n = t.dir > 0 ? e.b : e.a, over = t.dir > 0 ? t.s - e.L : -t.s, opts2 = [...(nodes.get(n) || [])].filter((x) => x !== e && x.cls <= 4 && (x.a === n || !x.one)); if (!opts2.length) { if (!e.one && e.cls >= 3) { t.dir *= -1; t.s = Math.max(0, Math.min(e.L, t.s)); } else dropCar(q); continue; }
-        const same = opts2.filter((x) => x.cls <= e.cls), list = same.length && Math.random() < 0.8 ? same : opts2, nx = opts2.includes(t.nx) ? t.nx : list[Math.floor(Math.random() * list.length)]; t.e = nx; t.dir = nx.a === n ? 1 : -1; t.s = t.dir > 0 ? Math.min(over, nx.L) : Math.max(0, nx.L - over); t.k = Math.min(t.k, laneN(nx) - 1);
+        const same = opts2.filter((x) => x.cls <= e.cls), list = same.length && Math.random() < 0.8 ? same : opts2, nx = opts2.includes(t.nx) ? t.nx : list[Math.floor(Math.random() * list.length)]; t.e = nx; t.dir = nx === t.first?.e ? t.first.dir : nx.a === n ? 1 : -1; t.s = t.dir > 0 ? Math.min(over, nx.L) : Math.max(0, nx.L - over); t.k = Math.min(t.k, laneN(nx) - 1);
       }
       pointOn(t.e, t.s, tp); const o = laneOff(t.e, t.dir, t.k), gx = tp.x - tp.dz * t.dir * o, gz = tp.z + tp.dx * t.dir * o, f = 1 - Math.exp(-dt * 5), ox = t.x, oz = t.z; t.x += t.v * dt * Math.sin(t.yaw); t.z += t.v * dt * Math.cos(t.yaw); t.x += (gx - t.x) * f; t.z += (gz - t.z) * f;
       t.yaw += angDiff(Math.atan2(tp.dx * t.dir, tp.dz * t.dir), t.yaw) * (1 - Math.exp(-dt * 4)); const d = Math.hypot(t.x - p.x, t.z - p.z); if (d > 520 || (t.stuck > 70 && d > 60)) { dropCar(q); continue; }
