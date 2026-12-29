@@ -193,6 +193,7 @@ export const MISSIONS = [
     { k: 'night', on: false }] },
 ];
 export const UI = {
+  voices: ['Голоса героев', 'Qahramonlar ovozi', 'Character voices'],
   tomate: ['К другу', "Do'stimning oldiga", 'Go to my friend'], waitMate: ['ждём друга', "do'stimizni kutyapmiz", 'waiting for your friend'], waitYou: ['друг ждёт вас', "do'stingiz kutyapti", 'your friend is waiting for you'], cargo: ['груз у друга, вы сопровождаете', "yuk do'stingizda, siz hamrohsiz", 'your friend has the cargo, you escort'],
   both: ['Решаете вместе: нужен одинаковый ответ.', "Birga hal qilasiz: javob bir xil bo'lishi kerak.", 'You decide together: your answers must match.'], pickHost: ['Задание выбирает друг, который вас позвал.', "Topshiriqni sizni chaqirgan do'stingiz tanlaydi.", 'The friend who invited you picks the mission.'],
   next: ['Дальше', 'Davom', 'Next'], retry: ['Ещё раз', 'Yana bir bor', 'Try again'], quit: ['Закончить', 'Tugatish', 'Stop'], train: ['Доехать поездом', 'Poyezdda yetib olish', 'Take the train'], win: ['Задание выполнено', 'Topshiriq bajarildi', 'Mission complete'], left: ['Осталось', 'Qoldi', 'Left'], knocks: ['удары', 'zarbalar', 'knocks'],

@@ -1,6 +1,9 @@
 // Панель под «Большой картой»: гараж, права и штрафы, экзамен по теории.
 import { CARS, PAINTS } from './autos.mjs';
 import { UPS } from './big-work.mjs';
+import { CAST } from './big-voice.mjs';
+import { WHO } from './big-story-data.mjs';
+import { IDLE } from './big-phone-data.mjs';
 import { FINES, LIMIT, QUESTIONS, PASS } from './big-rules.mjs';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -15,11 +18,12 @@ export function mountPanel(root, g) {
       ${open.length ? `<p class="block-title" style="margin-top:10px">Неоплаченные штрафы</p>${open.slice(0, 8).map((f) => `<div class="bigfine"><span><span>${esc(FINES[f.kind]?.[0])}</span></span><b data-noi18n>${f.sum} 🪙</b><button type="button" class="secondary" data-pay="${f.i}">Оплатить</button></div>`).join('')}` : '<p class="muted" style="font-size:13px">Неоплаченных штрафов нет.</p>'}
       <p class="muted" style="font-size:12px">Монеты игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 монет. Суммы, баллы и вопросы — для игры, это не официальный экзамен.</p>`;
   };
+  let heroAt = -1; const hello = (k) => { const l = { uz: 1, en: 2 }[g.voiceLang()] || 0; return `${WHO[k].n[l]}. ${IDLE[k][l]}`; }; globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (sto.isConnected) story(); });
   const story = () => {
     const L = g.story.list(), n = L.filter((m) => m.done).length, cur = L.find((m) => m.now) || L.find((m) => m.open && !m.done) || L[L.length - 1], chs = []; for (const m of L) { if (m.chapter || !chs.length) chs.push([]); chs[chs.length - 1].push(m); }
     const was = sto.dataset.at === cur.id ? [...sto.querySelectorAll('details')].map((d) => d.open) : []; sto.dataset.at = cur.id; // что раскрыли сами, остаётся раскрытым
     sto.innerHTML = `<div class="bigstat"><span><span>Пройдено:</span> <b data-noi18n>${n} / ${L.length}</b></span></div><div class="bigmis">${chs.map((c, i) => `<details${was[i] ?? c.includes(cur) ? ' open' : ''}><summary data-noi18n>${c.every((m) => m.done) ? '✓ ' : c.some((m) => m.open) ? '' : '🔒 '}${esc(c[0].chapter)} <small>${c.filter((m) => m.done).length} / ${c.length}</small></summary>${c.map((m) => `<div${m.now ? ' class="now"' : ''}><b data-noi18n>${m.done ? '✓ ' : m.open ? '' : '🔒 '}${esc(m.title)} <small>+${m.done ? Math.round(m.pay / 5) : m.pay} 🪙</small></b>${m.now ? '<button type="button" class="secondary" data-story="stop">Прервать</button>' : m.open ? `<button type="button"${m.done ? ' class="secondary"' : ''} data-story="${m.id}">${m.done ? 'Ещё раз' : 'Начать'}</button>` : ''}</div>`).join('')}</details>`).join('')}</div>
-      <p class="muted" style="font-size:12px">Права для сюжета не нужны, но камеры работают. В другой город можно ехать самому или поездом. Герои и фирмы вымышлены.</p>`;
+      <div class="chipset" style="margin-top:10px"><button type="button" class="secondary" data-hero="${g.voices.on ? 0 : 1}" aria-pressed="${g.voices.on}">${g.voices.on ? '🔊 Голоса героев включены' : '🔇 Голоса героев выключены'}</button>${g.voices.on && g.voices.has() ? '<button type="button" class="secondary" data-hero="try">▶ Послушать</button>' : ''}</div>${g.voices.on && !g.voices.has() ? '<p class="muted" style="font-size:12px">На этом устройстве нет голоса для выбранного языка, поэтому герои говорят только текстом. Голос можно добавить в настройках речи устройства.</p>' : ''}<p class="muted" style="font-size:12px">Права для сюжета не нужны, но камеры работают. В другой город можно ехать самому или поездом. Герои и фирмы вымышлены.</p>`;
   };
   const UP = { engine: ['Мотор', 'разгон и скорость'], brakes: ['Тормоза', 'короче путь'], tires: ['Шины', 'острее руль'] };
   const work = () => {
@@ -38,8 +42,8 @@ export function mountPanel(root, g) {
   }
   root.onbig?.abort(); const ac = (root.onbig = new AbortController());
   root.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt],[data-work],[data-up],[data-story]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
-    if (d.story) { if (d.story === 'stop') g.story.stop(); else if (g.story.start(d.story)) document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); story(); } else if (d.car) { g.setCar(d.car, me.color); garage(); } else if (d.paint) { g.setCar(me.id, d.paint); garage(); } else if (d.pay) g.rules.pay(Number(d.pay));
+    const b = e.target.closest('[data-car],[data-paint],[data-rule],[data-pay],[data-opt],[data-work],[data-up],[data-story],[data-hero]'); if (!b || !gar.isConnected) return; const d = b.dataset, me = g.myCar();
+    if (d.hero === 'try') { const L = Object.keys(CAST).filter((k) => k !== 'me'); heroAt = (heroAt + 1) % L.length; g.voices.say(L[heroAt], hello(L[heroAt]), 'panel'); } else if (d.hero) { g.setVoices(d.hero === '1'); story(); } else if (d.story) { if (d.story === 'stop') g.story.stop(); else if (g.story.start(d.story)) document.getElementById('worldView')?.scrollIntoView({ block: 'nearest' }); story(); } else if (d.car) { g.setCar(d.car, me.color); garage(); } else if (d.paint) { g.setCar(me.id, d.paint); garage(); } else if (d.pay) g.rules.pay(Number(d.pay));
     else if (d.opt) { const q = quiz.list[quiz.i]; quiz.done = true; quiz.pick = Number(d.opt); if (q.opts[quiz.pick] !== q.right) quiz.miss++; drawQuiz(); }
     else if (d.rule === 'theory' && !g.rules.data.theory) { quiz = { i: 0, miss: 0, done: false, list: mixUp(QUESTIONS).slice(0, PASS.n).map(([text, opts, sign]) => ({ text, sign, right: opts[0], opts: mixUp(opts) })) }; drawQuiz(); }
     else if (d.rule === 'next') { quiz.i++; quiz.done = false; drawQuiz(); } else if (d.rule === 'done') { quiz = null; rules(); }

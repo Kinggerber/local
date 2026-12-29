@@ -100,6 +100,7 @@ node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js
 node test/bigphone.js
+node test/bigvoice.js
 node test/bigcabin.js
 node test/bigduo.js
 node test/bigduo2.js

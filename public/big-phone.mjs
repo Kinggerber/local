@@ -12,7 +12,7 @@ export function createPhone(w) {
   const L = (a) => a[w.lang() === 'uz' ? 1 : w.lang() === 'en' ? 2 : 0], T = (k) => L(P[k]), el = w.el;
   let S = { read: {}, dnd: false, missed: [] }; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.read) S = { read: { ...s.read }, dnd: !!s.dnd, missed: (Array.isArray(s.missed) ? s.missed : []).filter((x) => CALLS[x]) }; } catch { /* нет записи */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* хранилище закрыто */ } };
-  let open = false, app = '', arg = '', call = null, idle = 0, ring = 0, uiT = 0, html = '', photos = [], seenNear = 0, note = '', offered = new Set(), going = false;
+  let open = false, app = '', arg = '', call = null, idle = 0, ring = 0, uiT = 0, html = '', photos = [], seenNear = 0, note = '', offered = new Set(), going = false, spoke = '';
   const done = () => w.story.data.done, flag = (v) => { if (v === undefined) return true; const [k, x] = Array.isArray(v) ? v : ['help', v]; return !!w.story.data.flags[k] === x; };
   const mails = (who) => MSGS.filter((m) => m[1] === who && (!m[0] || done().includes(m[0])) && flag(m[5])), people = () => Object.keys(IDLE).filter((k) => mails(k).length), unread = (who) => Math.max(0, mails(who).length - (S.read[who] || 0));
   const next = () => w.story.list().find((m) => m.open && !m.done), nearNew = () => Math.max(0, w.chat().total - seenNear), badge = (a) => (a === 'chats' ? people().reduce((n, k) => n + unread(k), 0) + nearNew() : a === 'calls' ? S.missed.length : a === 'wallet' ? w.rules.data.fines.filter((f) => !f.paid).length : 0);
@@ -39,6 +39,7 @@ export function createPhone(w) {
   };
   const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function draw(force) {
+    const line = call?.state === 'talk' ? `${call.who}|${call.text}` : ''; if (line !== spoke) { spoke = line; if (line) w.voice.say(call.who, call.text, 'phone'); else w.voice.stop('phone'); }
     paint(force); // экран может отметить сообщения прочитанными, поэтому счётчик — после него
     const n = APPS.reduce((s, a) => s + badge(a[0]), 0), b = w.btn.querySelector('em'), bt = n ? String(n > 99 ? '99+' : n) : ''; if (b.textContent !== bt) b.textContent = bt; b.hidden = !n; w.btn.setAttribute('aria-label', T('phone'));
   }
