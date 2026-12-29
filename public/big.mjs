@@ -5,7 +5,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 import { createCharacter } from './world.mjs';
-import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isAuto } from './autos.mjs';
+import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isOwnCar, TRAFFIC } from './autos.mjs';
 import { createRules } from './big-rules.mjs';
 import { createWork } from './big-work.mjs';
 import { createPeers } from './big-peers.mjs';
@@ -319,7 +319,7 @@ export async function createBig(container, opts = {}) {
   const me = await createCharacter(opts.body, opts.cfg || {}); me.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(me.group);
   const carColor = /^#[0-9a-f]{6}$/i.test(opts.cfg?.top || '') ? opts.cfg.top : '#2f6fb0', mine = savedCar(); let carG = makeAuto(mine.id, mine.color || carColor, { hi: true }); scene.add(carG);
   let livery = '';
-  function setCar(id, color) { if (!isAuto(id)) return false; const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : carG.userData.paint; scene.remove(carG); carG = makeAuto(id, c, { hi: true, livery }); scene.add(carG); saveCar(id, c); return true; }
+  function setCar(id, color) { if (!isOwnCar(id)) return false; const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : carG.userData.paint; scene.remove(carG); carG = makeAuto(id, c, { hi: true, livery }); scene.add(carG); saveCar(id, c); return true; }
   const player = { x: 0, y: 0, z: 0, yaw: 0, vy: 0, inCar: true, ground: true, anim: 'idle' }, car = { x: 0, y: 0, z: 0, yaw: 0, v: 0, steer: 0, vy: 0, bumps: 0, pitch: 0, roll: 0 };
   const focus = () => (player.inCar ? car : player), keys = new Set(), joy = { x: 0, y: 0, run: false }, camState = { yaw: 0, pitch: 0.24, dist: 9, target: new THREE.Vector3(), free: 0, mode: 0 };
   let simT = 0, edge = null, loading = true, night = false;
@@ -336,12 +336,12 @@ export async function createBig(container, opts = {}) {
   const laneN = (e) => (e.one ? e.ln : Math.max(1, Math.floor(e.ln / 2)));
 
   // ---- другие машины на улицах ----
-  const traffic = [], LOOK = ['lochin', 'chaqqon', 'lochin', 'burgut', 'taxi', 'chaqqon', 'karvon', 'lochin', 'burgut', 'qoplon', 'chaqqon', 'shunqor'], tp = {};
+  const traffic = [], LOOK = TRAFFIC, tp = {}, lenOf = (t) => Math.max(4.8, t.g.userData.spec.L + 0.3);
   function dropCar(k) { scene.remove(traffic[k].g); traffic.splice(k, 1); }
   function spawnCar(p) {
     const list = [...allEdges()].filter((e) => e.cls <= 4 && e.L > 25 && e.x1 > p.x - 420 && e.x0 < p.x + 420 && e.z1 > p.z - 420 && e.z0 < p.z + 420); if (!list.length) return;
     const e = list[Math.floor(Math.random() * list.length)], s = Math.random() * e.L; pointOn(e, s, tp); const d = Math.hypot(tp.x - p.x, tp.z - p.z); if (d < 70 || d > 420) return; if (e.cls === 4 && Math.random() < 0.7) return;
-    const dir = e.one || Math.random() < 0.5 ? 1 : -1, k = Math.floor(Math.random() * laneN(e)); if (e.stops.some((q) => q.dir === dir && (q.s - s) * dir > -2 && (q.s - s) * dir < 25)) return; if (traffic.some((t) => t.e === e && t.dir === dir && t.k === k && Math.abs(t.s - s) < 14)) return;
+    const dir = e.one || Math.random() < 0.5 ? 1 : -1, k = Math.floor(Math.random() * laneN(e)); if (e.stops.some((q) => q.dir === dir && (q.s - s) * dir > -2 && (q.s - s) * dir < 25)) return; if (traffic.some((t) => t.e === e && t.dir === dir && t.k === k && Math.abs(t.s - s) < 10 + lenOf(t))) return;
     const g = makeAuto(LOOK[Math.floor(Math.random() * LOOK.length)]); scene.add(g); const o = laneOff(e, dir, k); traffic.push({ g, e, s, dir, k, v: 8, max: 0.75 + Math.random() * 0.3, x: tp.x - tp.dz * dir * o, z: tp.z + tp.dx * dir * o, yaw: Math.atan2(tp.dx * dir, tp.dz * dir) });
   }
   // заранее выбрать, куда ехать на следующем перекрёстке, и занять свою полосу: направо — правую, налево — левую
@@ -364,8 +364,8 @@ export async function createBig(container, opts = {}) {
       if (left < 22 && t.turn) v0 = Math.min(v0, 5 + left * 0.35); else if (!held && left < 22 && (e.cls >= 3 || (nodes.get(t.dir > 0 ? e.b : e.a)?.size || 0) > 2)) v0 = Math.min(v0, 6 + left * 0.35);
       const fx = Math.sin(t.yaw), fz = Math.cos(t.yaw); let gap = 99; // кто впереди: другая машина или игрок
       const seeAhead = (x, z, len) => { const dx = x - t.x, dz = z - t.z, f = dx * fx + dz * fz, s = Math.abs(dx * fz - dz * fx); if (f > 0 && f < 30 && s < 1.9) gap = Math.min(gap, f - len); };
-      for (const o of traffic) if (o !== t) { const c = Math.cos(o.yaw - t.yaw); if (c < 0.5 && (t.stuck > 3 || c < -0.6 || Math.hypot(o.x - t.x, o.z - t.z) > 11)) continue; seeAhead(o.x, o.z, 4.8); } // встречные не мешают, поперечного ждём недолго
-      seeAhead(car.x, car.z, 4.8); if (!player.inCar) seeAhead(player.x, player.z, 3.2);
+      for (const o of traffic) if (o !== t) { const c = Math.cos(o.yaw - t.yaw); if (c < 0.5 && (t.stuck > 3 || c < -0.6 || Math.hypot(o.x - t.x, o.z - t.z) > 11)) continue; seeAhead(o.x, o.z, (lenOf(o) + lenOf(t)) / 2); } // встречные не мешают, поперечного ждём недолго
+      seeAhead(car.x, car.z, 2.4 + lenOf(t) / 2); if (!player.inCar) seeAhead(player.x, player.z, 3.2);
       if (gap < 9 && t.v < 3 && laneN(e) > 1 && !((t.moved || 0) > simT)) { // впереди стоят не у светофора — объехать по соседней полосе, если она свободна
         t.moved = simT + 1.5 + Math.random(); if (!ahead.some(([st, d]) => d > 0 && d < 45 && signal(st.id, st.ph, now).c !== 'g')) for (const k of [t.k + 1, t.k - 1]) { if (k < 0 || k >= laneN(e)) continue; pointOn(e, t.s, tp); const o = laneOff(e, t.dir, k), lx = tp.x - tp.dz * t.dir * o, lz = tp.z + tp.dx * t.dir * o, free = (x, z) => { const dx = x - lx, dz = z - lz, f = dx * fx + dz * fz; return Math.abs(dx * fz - dz * fx) > 1.8 || f > 16 || f < -9; }; if (free(car.x, car.z) && traffic.every((o2) => o2 === t || free(o2.x, o2.z))) { t.k = k; t.go = simT + 3; break; } }
       }
@@ -590,7 +590,7 @@ export async function createBig(container, opts = {}) {
     const maxS = 0.62 * (1 + work.up.tires * 0.07) / (1 + Math.max(0, Math.abs(car.v) - 5) * 0.11); car.steer += (st * maxS - car.steer) * Math.min(1, dt * 7); car.yaw -= (car.v / carG.userData.spec.base) * Math.tan(car.steer) * dt;
     const ox = car.x, oz = car.z, fx = Math.sin(car.yaw), fz = Math.cos(car.yaw); car.x += fx * car.v * dt; car.z += fz * car.v * dt;
     let hit = false; for (const f of [1.35, -1.35, 0]) { const c = { x: car.x + fx * f, z: car.z + fz * f }; if (collide(c, 0.95, car.y)) { car.x = c.x - fx * f; car.z = c.z - fz * f; hit = true; } } // нос, корма, середина
-    for (const t of traffic) { const dx = car.x - t.x, dz = car.z - t.z, d = Math.hypot(dx, dz); if (d < 3.4 && d > 1e-3 && Math.abs(car.y - t.g.position.y) < 2.5) { car.x += (dx / d) * (3.4 - d); car.z += (dz / d) * (3.4 - d); t.v *= 0.2; hit = true; } }
+    for (const t of traffic) { let dx = car.x - t.x, dz = car.z - t.z; { const h = Math.max(0, (t.g.userData.spec.L - 4.6) / 2), ax = Math.sin(t.yaw), az = Math.cos(t.yaw), q = Math.max(-h, Math.min(h, dx * ax + dz * az)); dx -= ax * q; dz -= az * q; } const d = Math.hypot(dx, dz); if (d < 3.4 && d > 1e-3 && Math.abs(car.y - t.g.position.y) < 2.5) { car.x += (dx / d) * (3.4 - d); car.z += (dz / d) * (3.4 - d); t.v *= 0.2; hit = true; } }
     if (hit) { if (Math.abs(car.v) > 3) { car.bumps++; car.hitV = Math.abs(car.v); } const went = ((car.x - ox) * fx + (car.z - oz) * fz) / dt; car.v = Math.abs(went) < Math.abs(car.v) ? went * 0.9 : car.v * 0.9; }
     if (water(car.x, car.z) || !inUzFast(car.x, car.z, ox, oz)) { const w = water(car.x, car.z); car.x = ox; car.z = oz; car.v *= -0.2; if (simT > waterT) { waterT = simT + 3; say(tl(w ? 'Дальше вода' : 'Граница Узбекистана — дальше дороги нет')); } }
     const s = (a, b) => surface(car.x + fx * a + fz * b, car.z + fz * a - fx * b, car.y), hf = s(1.4, 0), hb = s(-1.4, 0), hl = s(0, 0.8), hr = s(0, -0.8), gy = (hf + hb + hl + hr) / 4 + 0.1;

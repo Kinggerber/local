@@ -1222,7 +1222,7 @@ async function onWorld(ws, msg) {
 // ---------- «Страна»: кто кого видит, кому что доходит ----------
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
-const UZ_CARS = ['lochin', 'chaqqon', 'burgut', 'karvon', 'shunqor', 'qoplon']; // модели из public/autos.mjs
+const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon']; // модели из public/autos.mjs
 const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null });
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
@@ -1613,7 +1613,7 @@ const CSP = [
   `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com ${Services.EMBED_HOSTS.join(' ')}`,
   "object-src 'none'", "base-uri 'self'", "form-action 'self' https://accounts.google.com", "frame-ancestors 'self'",
 ].join('; ');
-const MIME = { '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const MIME = { '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const UUID = /^[0-9a-f-]{36}$/i;
 
 function json(res, code, body) {
@@ -3382,7 +3382,7 @@ async function handleHttp(req, res) {
       'x-frame-options': 'SAMEORIGIN', // чужой сайт не может встроить страницу; свои плавающие окна — могут
       'referrer-policy': 'same-origin',
       // библиотеки меняются только с версией сайта; страницу и свои скрипты браузер перепроверяет
-      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') ? 'public, max-age=604800' : (file.startsWith('formula/') && !html) || (file.startsWith('big/') && file !== path.join('big', 'index.json')) ? 'public, max-age=86400' : 'no-cache',
+      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') || file.startsWith('autos/') ? 'public, max-age=604800' : (file.startsWith('formula/') && !html) || (file.startsWith('big/') && file !== path.join('big', 'index.json')) ? 'public, max-age=86400' : 'no-cache',
       ...(html ? { 'content-security-policy': CSP, 'permissions-policy': 'geolocation=(self), microphone=(self "https://meet.jit.si"), camera=(self "https://meet.jit.si"), display-capture=(self "https://meet.jit.si"), payment=(), usb=()' } : {}),
     });
     res.end(data);

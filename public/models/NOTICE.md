@@ -4,7 +4,7 @@
 в том числе в коммерческих проектах, без указания авторства. Мы всё равно благодарим авторов:
 
 - **Quaternius** — https://quaternius.com — персонажи `worker`, `rogue`, животные (`cat`, `shiba`, `pug`, `husky`, `fox`, `deer`), растения и камни.
-- **Kenney** — https://www.kenney.nl — Mini Characters (`mini_male_*`, `mini_female_*`), City Kit Commercial (`building_*`, `skyscraper_*`), Nature Kit. Машины в городе строятся кодом (`public/autos.mjs`), моделей машин здесь нет.
+- **Kenney** — https://www.kenney.nl — Mini Characters (`mini_male_*`, `mini_female_*`), City Kit Commercial (`building_*`, `skyscraper_*`), Nature Kit. Машины лежат отдельно, в `public/autos/`, под CC BY 4.0 (см. `public/autos/NOTICE.md`).
 
 Файлы взяты из сборки `@netforge/asset-library-files` 0.2.0 (npm), где они оптимизированы (meshopt) и каждая модель
 сверена с исходной страницей автора; в этой сборке используются только модели под CC0. Текст лицензии — `CC0-1.0.txt`.

@@ -5,7 +5,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { mergeGeometries, mergeVertices } from './vendor/three/BufferGeometryUtils.js';
 import { createCharacter, tagSprite } from './world.mjs';
-import { makeAuto, setAutoLights, autoEnv, savedCar } from './autos.mjs';
+import { makeAuto, setAutoLights, autoEnv, savedCar, TRAFFIC } from './autos.mjs';
 import { createLife } from './country-life.mjs';
 import { prepareSights, buildSights } from './country-sights.mjs';
 import { loadTracks, prepareTracks, buildTracks, racePlan } from './country-tracks.mjs';
@@ -784,7 +784,7 @@ export async function createCountry(container, opts = {}) {
 
   // ---- машины на дорогах ----
   const traffic = [];
-  const KINDS = ['sedan', 'sedan', 'hatchback_sports', 'suv', 'van', 'taxi', 'sedan', 'suv'];
+  const KINDS = TRAFFIC;
   function spawnTraffic() {
     if (traffic.length >= Q.traffic) return;
     for (let tries = 0; tries < 6; tries++) {
