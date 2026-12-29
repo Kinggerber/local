@@ -5982,6 +5982,7 @@ function drawBigPanel(g) {
     <div class="chipset"><button type="button" class="secondary" data-big="car">🚗 Сесть / выйти (F)</button><button type="button" class="secondary" data-big="map">🗺 Карта (M)</button><button type="button" class="secondary" data-big="view">🎥 Вид (C)</button>
       <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
     ${g ? `<p class="block-title" style="margin-top:12px">Сюжет «Йўлдош»</p><div id="bigStory"></div><p class="block-title" style="margin-top:12px">Вместе с друзьями</p><div id="bigTogether"></div><p class="block-title" style="margin-top:12px">Гараж</p><div id="bigGarage"></div><p class="block-title" style="margin-top:12px">Права и штрафы</p><div id="bigRules"></div><p class="block-title" style="margin-top:12px">Работа</p><div id="bigWork"></div>` : ''}
+    ${g?.famous ? `<p class="block-title" style="margin-top:12px">Знаменитые места</p><div class="chipset">${g.famous().map((q) => `<button type="button" class="secondary" data-bigsee="${q.id}" title="${esc(q.city)}" data-noi18n>🕌 ${esc(q.name)}</button>`).join('').replace(/🕌 (?=[^<]*(Телебашня|Teleminora|TV Tower|Гостиница|mehmonxonasi|Hotel))/g, '🏙 ')}</div>` : ''}
     <p class="block-title" style="margin-top:12px">Подробные районы</p>
     ${g ? `<div class="bigcities">${g.areas().map((a, n) => `<details name="bigcity"${n ? '' : ' open'}><summary><b>${esc(a.title)}</b> <small><span data-noi18n>${a.km2} км²</span> · <span>домов:</span> <span data-noi18n>${a.buildings.toLocaleString('ru')}</span></small></summary>${a.made ? '<p class="muted" style="font-size:12px;margin:0 0 6px">(большая часть примерная: на открытой карте здесь отмечено мало домов)</p>' : ''}<div class="chipset"><button type="button" data-bigarea="${esc(a.id)}">🏙 В город</button>${a.spots.map((q) => `<button type="button" class="secondary" data-bigspot="${q.x},${q.z}" data-noi18n>${esc(q.name)}</button>`).join('')}</div></details>`).join('')}</div>` : '<span class="muted">Загружаю…</span>'}
     <p class="block-title" style="margin-top:12px">Поехать в город</p>
@@ -5992,8 +5993,8 @@ function drawBigPanel(g) {
   bigPanel = g && BIGP ? BIGP.mountPanel($('worldPanel'), g) : null;
 }
 $('worldPanel').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-big],[data-bigarea],[data-biggo],[data-bigspot]'); if (!b || !game?.big) return; const d = b.dataset; Sound.click();
-  if (d.bigspot) game.teleport(...d.bigspot.split(',').map(Number)); else if (d.bigarea) game.goArea(d.bigarea); else if (d.biggo) game.travel(d.biggo);
+  const b = e.target.closest('[data-big],[data-bigarea],[data-biggo],[data-bigspot],[data-bigsee]'); if (!b || !game?.big) return; const d = b.dataset; Sound.click();
+  if (d.bigsee) game.visit(d.bigsee); else if (d.bigspot) game.teleport(...d.bigspot.split(',').map(Number)); else if (d.bigarea) game.goArea(d.bigarea); else if (d.biggo) game.travel(d.biggo);
   else if (d.big === 'car') game.toggleCar(); else if (d.big === 'map') game.toggleMap(); else if (d.big === 'view') game.toggleView(); else if (d.big === 'day') game.setNight(false); else if (d.big === 'night') game.setNight(true);
   else if (d.big === 'photo') { const a = document.createElement('a'); a.href = game.snapshot(); a.download = 'local-map.jpg'; a.click(); }
   $('worldView').scrollIntoView({ block: 'nearest', behavior: 'instant' }); document.querySelector('#worldView canvas')?.focus({ preventScroll: true });

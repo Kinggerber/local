@@ -233,7 +233,7 @@ function buildingsGeo(list, H, ox, oz, filter, T = {}) {
 const GREEN = { 1: [80, 104, 52], 2: [76, 102, 50], 3: [138, 104, 76] };
 export function detailGeo(T, i, j, H) {
   const ox = i * DT, oz = j * DT, gr = new Buf(), wt = new Buf(), fn = new Buf(), y = (x, z) => H.at(ox + x, oz + z);
-  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => b[0] <= TALL * 10, T);
+  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => !b.hid && b[0] <= TALL * 10, T);
   for (const [k, d] of T.g || []) flat(gr, undelta(d), [], (x, z) => y(x, z) + (k === 3 ? 0.03 : k === 2 ? 0.015 : 0.01), 48, GREEN[k]);
   for (const d of T.w || []) { const r = undelta(d), lv = Math.min(...r.map(([x, z]) => y(x, z))); flat(wt, r, [], (x, z) => Math.max(lv, y(x, z)) + 0.035, 48); }
   for (const [w10, d] of T.l || []) { const [P] = densify(undelta(d), null, 24); ribbon(wt, P, (q) => y(P[q][0], P[q][1]), w10 / 20, 0.03); }
@@ -247,7 +247,7 @@ export function detailGeo(T, i, j, H) {
   const signs = (T.sg || []).map(([a, b, nx, nz, w, cat, top, shop, name]) => [a / 10, y(a / 10, b / 10) + top / 10, b / 10, nx / 100, nz / 100, w / 10, cat, name]);
   return { ...R, ...B, green: gr.out(), water: wt.out(), fence: fn.out(4), trees, props, signs };
 }
-export function skyGeo(list, area, H) { return buildingsGeo(list, H, area.x0, area.z0, () => true); }
+export function skyGeo(list, area, H) { return buildingsGeo(list, H, area.x0, area.z0, (b) => !b.hid); }
 
 // ---------- кусок дорог и воды страны, 16 км ----------
 export function regionGeo(T, i, j, H) {

@@ -11,6 +11,8 @@ import { createWork } from './big-work.mjs';
 import { createPeers } from './big-peers.mjs';
 import { createPeople, heroPerson } from './big-people.mjs';
 import { disposeFolk } from './folk.mjs';
+import { createLandmarks } from './big-landmarks.mjs';
+import { PLACES } from './big-places.mjs';
 import { createStory } from './big-story.mjs';
 import { createVoices } from './big-voice.mjs';
 import { createPhone } from './big-phone.mjs';
@@ -123,7 +125,7 @@ export async function createBig(container, opts = {}) {
   worker.onmessage = ({ data }) => { const w = waits.get(data.id); waits.delete(data.id); if (w) data.error ? w[1](new Error(data.error)) : w[0](data); };
   worker.onerror = (e) => { for (const w of waits.values()) w[1](new Error(e.message || 'фоновый поток')); waits.clear(); };
   const ask = (m, tr) => new Promise((ok, bad) => { m.id = ++jobId; waits.set(m.id, [ok, bad]); worker.postMessage(m, tr || []); });
-  await ask({ type: 'init', v: D.v, areas: D.areas, mask: D.mask, d: [...detSet], r: [...regSet], towns: PL.map((p) => [p.x, p.z, p.r * (p.k === 0 ? 0.8 : 0.7)]) });
+  await ask({ type: 'init', proj: D.proj, v: D.v, areas: D.areas, mask: D.mask, d: [...detSet], r: [...regSet], towns: PL.map((p) => [p.x, p.z, p.r * (p.k === 0 ? 0.8 : 0.7)]) });
   const hJobs = new Map();
   function needHeights(x, z) { // девять кусков высот вокруг
     const ti = Math.floor(x / HT), tj = Math.floor(z / HT), out = [];
@@ -233,7 +235,13 @@ export async function createBig(container, opts = {}) {
   const inFlight = () => [...detail.values(), ...region.values(), ...near.values(), ...wild.values()].filter((t) => t.state === 1).length;
   const fail = (map, k) => (e) => { map.delete(k); lost = simT + 4; console.warn('большая карта:', e.message); };
   let midAt = null, farAt = null;
+  // знаменитые места: точные модели (big-landmarks.mjs)
+  const marks = createLandmarks({ PR, H, need: needHeights, running: () => running, put, drop, addSolid(s) { s.cells = []; for (let i = Math.floor(s.x0 / 32); i <= Math.floor(s.x1 / 32); i++) for (let j = Math.floor(s.z0 / 32); j <= Math.floor(s.z1 / 32); j++) { const k = i + ',' + j; if (!grid.has(k)) grid.set(k, new Set()); grid.get(k).add(s); s.cells.push(k); } }, dropSolid(s) { for (const k of s.cells) { const c = grid.get(k); if (c) { c.delete(s); if (!c.size) grid.delete(k); } } } });
+  async function visit(id) { // к месту — пешком на лучшую точку, машина рядом
+    const v = marks.view(id); if (!v || !(await teleport(v.x, v.z))) return false; await marks.near(v); if (!running) return false; const s = Math.sin(v.yaw), c = Math.cos(v.yaw); Object.assign(player, { inCar: false, x: v.x, z: v.z, y: H.at(v.x, v.z), yaw: v.yaw, vy: 0 }); me.group.visible = true; Object.assign(car, { x: v.x - c * 4.5 - s * 1.5, z: v.z + s * 4.5 - c * 1.5, yaw: v.yaw, v: 0 }); car.y = H.at(car.x, car.z); rebase(v.x, v.z); Object.assign(camState, { yaw: v.yaw + Math.PI, pitch: 0.02, dist: 6, free: 4 }); if (camState.mode === 3) camState.mode = 0; camState.target.set(v.x - O.x, player.y + 1.55, v.z - O.z); streaming(player); hudTick(true); say('🕌 ' + nm(PLACES.find((q) => q.id === id).n)); return true;
+  }
   function streaming(p) { // что нужно рядом — попросить, что далеко — убрать
+    marks.tick(p);
     if (!running || simT < lost) return; let free = 5 - inFlight(); const ti = Math.floor(p.x / DT), tj = Math.floor(p.z / DT);
     needHeights(p.x, p.z).catch(() => { lost = simT + 4; });
     if (!hJobs.size || !H.has(Math.floor(p.x / HT), Math.floor(p.z / HT))) return;
@@ -604,6 +612,7 @@ export async function createBig(container, opts = {}) {
       if (mode === 0) for (let d = 1.5; d <= dist; d += 0.75) { const x = T.x + O.x + ux * d, z = T.z + O.z + uz * d, y = T.y + uy * d; let bad = false; for (const s of grid.get(cell(x, z)) || []) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y < s.y + s.h + 0.3 && inRing(x, z, s.P) && !s.holes.some((h) => inRing(x, z, h))) { bad = true; break; } if (bad) { dist = Math.max(1.4, d - 0.9); break; } } // не прятаться за стеной дома
       camera.position.set(T.x + ux * dist, T.y + uy * dist, T.z + uz * dist); const gy = H.at(camera.position.x + O.x, camera.position.z + O.z) + 0.6; if (camera.position.y < gy) camera.position.y = gy; camera.lookAt(T);
     }
+    if (camState.fix) { const f = camState.fix; camera.position.set(f[0] - O.x, f[1], f[2] - O.z); camera.lookAt(f[3] - O.x, f[4], f[5] - O.z); } // свободная камера для снимков
     carG.visible = mode !== 1 && !inside; if (inside) camera.fov = cabin.cam.fov; else camera.fov = 58 + (player.inCar ? Math.min(12, Math.abs(car.v) * 0.25) : 0); camera.updateProjectionMatrix();
     v3.set(p.x - O.x, p.y, p.z - O.z); sun.target.position.copy(v3); sun.position.copy(v3).addScaledVector(SUN, 240); farCam.fov = camera.fov; farCam.aspect = camera.aspect; farCam.updateProjectionMatrix(); farCam.position.copy(camera.position); farCam.quaternion.copy(camera.quaternion); sky.position.copy(camera.position); stars.position.copy(camera.position);
     if (head.visible) { head.position.set(car.x - O.x + Math.sin(car.yaw) * 1.8, car.y + 0.8, car.z - O.z + Math.cos(car.yaw) * 1.8); head.target.position.set(car.x - O.x + Math.sin(car.yaw) * 22, car.y, car.z - O.z + Math.cos(car.yaw) * 22); }
@@ -631,16 +640,16 @@ export async function createBig(container, opts = {}) {
 
   function dispose() {
     running = false; heroes.stop(); globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; TG.dispose(); Object.values(PG).forEach((g) => g.dispose()); [armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); disposeFolk(); cabin?.dispose(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    marks.dispose(); for (const o of [...objs]) drop(o); traffic.length = 0; TG.dispose(); Object.values(PG).forEach((g) => g.dispose()); [armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); disposeFolk(); cabin?.dispose(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
-    night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; for (const T of detail.values()) if (T.board) T.board.material.emissiveIntensity = on ? 0.85 : 0; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
+    night = on; marks.night(on); M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; for (const T of detail.values()) if (T.board) T.board.material.emissiveIntensity = on ? 0.85 : 0; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
     for (const l of lights) { l.d.intensity = on ? 0.45 : 2.8; l.d.color.set(on ? '#9db4ff' : '#fff0d4'); l.h.intensity = on ? 0.95 : 0.8; l.h.color.set(on ? '#7f93c8' : '#d6e6ff'); }
   }
   const api = {
     big: true, dispose, say, toggleCar, toggleView, toggleMap, setNight, teleport, setWeather() {}, setQuality() {},
     ll: (lat, lon) => PR.fwd(lat, lon), teleportLL(lat, lon, reach) { return teleport(...PR.fwd(lat, lon), reach); }, areas: () => D.areas.map((a) => ({ id: a.id, title: a.title, spots: (a.spots || []).map((q) => ({ name: nm(q), x: q[2], z: q[3] })), buildings: a.buildings, made: a.made || 0, km2: Math.round((a.tiles * DT * DT) / 1e5) / 10 })),
-    goArea(id) { const a = D.areas.find((q) => q.id === id); return a ? teleport((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) : false; },
+    visit, marks, famous: () => PLACES.map((q) => ({ id: q.id, name: nm(q.n), city: nm(q.city) })), goArea(id) { const a = D.areas.find((q) => q.id === id); return a ? teleport((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) : false; },
     cities: () => cities.map((c) => ({ name: nm(c.n), key: c.n[0], x: c.x, z: c.z, real: D.areas.some((a) => c.x > a.x0 && c.x < a.x1 && c.z > a.z0 && c.z < a.z1) })), travel(key) { const c = cities.find((q) => q.n[0] === key); if (!c) return false; say('🚗 ' + nm(c.n)); return teleport(c.x, c.z, 30000); },
     joystick(x, y, run) { joy.x = x; joy.y = y; joy.run = !!run; }, jump() { if (player.ground && !player.inCar) { player.vy = 5; player.ground = false; } }, horn() { if (!player.inCar) return false; beep(0.5, 380); crew.sendEmote('horn'); return true; }, emote(k) { if (player.inCar || crew.ride) return; crew.sendEmote(k); player.emote = k; player.until = simT + 2.2; },
     snapshot() { drawScene(0); return renderer.domElement.toDataURL('image/jpeg', 0.9); },

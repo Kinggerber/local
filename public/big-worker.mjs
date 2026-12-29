@@ -1,9 +1,16 @@
 // Большая карта: фоновый поток. Скачивает куски и строит из них геометрию, чтобы картинка не замирала при подгрузке.
 import { Graph, route, find } from './big-nav.mjs';
-import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, DT, RT } from './big-geo.mjs';
+import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, projection, DT, RT } from './big-geo.mjs';
+import { zones, hidden, cleared } from './big-places.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
 const raw = new Map(); // ключ → обещание с данными куска
+let Z = []; // знаменитые места: там стоят точные модели, примерные дома, вывески и деревья убираются
+function tidy(T, ox, oz) {
+  if (T.tidy) return T; T.tidy = 1; if (!Z.some((p) => p.x > ox - p.r && p.x < ox + DT + p.r && p.z > oz - p.r && p.z < oz + DT + p.r)) return T; const mid = (d) => { const P = undelta(d, ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } return [x / P.length, z / P.length]; }, out = (x10, z10) => !cleared(Z, ox + x10 / 10, oz + z10 / 10);
+  for (const b of T.b || []) if (hidden(Z, ...mid(b[6]), b[2])) b.hid = 1; T.sg = (T.sg || []).filter((s) => out(s[0], s[1])); T.e = (T.e || []).filter((s) => out(s[0], s[1])); T.s = (T.s || []).filter((s) => out(s[1], s[2])); T.f = (T.f || []).filter((f) => !undelta(f[1], ox, oz).some((q, i, P) => { const a = P[i - 1] || q, n = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 3) || 1; for (let k = 0; k <= n; k++) if (cleared(Z, a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n)) return true; return false; }) && !cleared(Z, ...mid(f[1])));
+  const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!cleared(Z, ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; return T;
+}
 const json = (url) => { if (!raw.has(url)) { raw.set(url, fetch(url + '?v=' + ver).then((r) => { if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); }).catch((e) => { raw.delete(url); throw e; })); if (raw.size > 260) raw.delete(raw.keys().next().value); } return raw.get(url); };
 const urban = (x, z) => { if (det.has(Math.floor(x / DT) + ',' + Math.floor(z / DT))) return 1; let u = 0; for (const t of towns) { const d = Math.hypot(x - t[0], z - t[1]); if (d < t[2]) u = Math.max(u, Math.min(1, (t[2] - d) / (t[2] * 0.35))); } return u; };
 async function segsNear(x0, z0, x1, z1) { // дороги страны у куска: деревья на них не растут
@@ -27,12 +34,12 @@ const JOBS = {
   async route(m) { return { route: route(await graph([m.x, m.z], [m.tx, m.tz]), m.x, m.z, m.yaw, m.tx, m.tz) }; },
   async places(m) { const g = await graph([m.x, m.z]); return { list: g.poi.map((p) => ({ n: [p[0], p[1]], x: p[2], z: p[3], d: Math.hypot(p[2] - m.x, p[3] - m.z) })).filter((p) => p.d < 7000) }; }, // откуда и куда бывают заказы
   async find(m) { return { list: find(await graph([m.x, m.z]), m.q, m.x, m.z) }; },
-  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; return {}; },
+  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; Z = zones(projection(m.proj)); return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
   async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
-  async detail(m) { const T = await json(`/big/d/${m.i}_${m.j}.json`); return { geo: detailGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: T.b || [], n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
+  async detail(m) { const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT); return { geo: detailGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
   async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
-  async sky(m) { return { geo: skyGeo(await json(`/big/sky-${m.area.id}.json`), m.area, H) }; },
+  async sky(m) { const L = await json(`/big/sky-${m.area.id}.json`); for (const b of L) { const P = undelta(b[6], m.area.x0, m.area.z0); if (hidden(Z, P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length, b[2])) b.hid = 1; } return { geo: skyGeo(L, m.area, H) }; },
 };
 onmessage = async ({ data: m }) => { try { const r = await JOBS[m.type](m); postMessage({ id: m.id, ...r }, [...new Set(buffersOf(r.geo).concat(buffersOf(r.trees)))]); } catch (e) { postMessage({ id: m.id, error: String(e?.message || e) }); } };
