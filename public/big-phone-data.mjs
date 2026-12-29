@@ -11,8 +11,17 @@ export const CALLS = {
   choice: ['dil', 'У мавзолея Саманидов стоит машина Тимура с открытым капотом. Посмотришь?', "Somoniylar maqbarasi yonida Temurning mashinasi kapoti ochiq turibdi. Qarab qo'yasanmi?", "Timur's car is by the Samanid Mausoleum with its bonnet up. Will you take a look?"],
   khiva: ['usto', 'Последний лист в Хиве, у Зухры-опы. Она ждёт у стен Ичан-Калы. Будь с ней помягче.', "Oxirgi varaq Xivada, Zuhra opada. U Ichan qal'a devori yonida kutyapti. Muloyim bo'l.", 'The last page is in Khiva, with Zuhra-opa. She is waiting by the walls of Ichan Qala. Be gentle with her.'],
   home: ['tim', 'Я у Восточных ворот. Приезжай, надо закончить нашу историю.', "Men Sharqiy darvoza yonidaman. Kel, hikoyamizni yakunlash kerak.", 'I am at the Eastern Gate. Come, we have a story to finish.'],
+  fifth: ['dil', 'Бросай всё и приезжай в Чиланзар! В дедушкиной тетради есть пятый лист.', "Hammasini qo'yib, Chilonzorga kel! Bobomning daftarida beshinchi varaq bor ekan.", "Drop everything and come to Chilonzor! There is a fifth page in grandfather's notebook."],
+  silk: ['oz', 'Это Озода. Я уже в Коканде, у дворца. Вторая половина шёлка где-то здесь!', "Bu Ozoda. Men allaqachon Qo'qonda, saroy yonidaman. Atlasning ikkinchi yarmi shu yerda!", 'It is Ozoda. I am already in Kokand, by the palace. The other half of the silk is here somewhere!'],
+  bees: ['oz', 'Ты боишься пчёл? Нет? Тогда жду в Андижане у дома Бабура.', "Asalaridan qo'rqasanmi? Yo'qmi? Unda Andijonda, Bobur uyi yonida kutaman.", 'Are you afraid of bees? No? Then I will be waiting in Andijan by the Babur house.'],
+  snatch: ['oz', 'Приезжай в Наманган, на Чорсу. Тут крутится жёлтая машина, мне не по себе.', "Namanganga, Chorsuga kel. Bu yerda sariq mashina aylanib yuribdi, ko'nglim g'ash.", 'Come to Chorsu in Namangan. A yellow car keeps circling here and it makes me uneasy.'],
+  dust: ['salim', 'Я в Карши, чиню купол. Привози свой шёлк, кажется, я знаю первый узел.', "Men Qarshidaman, gumbazni ta'mirlayapman. Atlasingni olib kel, birinchi tugunni bilsam kerak.", 'I am in Karshi, mending a dome. Bring your silk, I think I know the first knot.'],
+  letter: ['mad', 'Здравствуйте, я Мадина, археолог из Термеза. Мы нашли письмо, подписанное «Карим».', "Assalomu alaykum, men termizlik arxeolog Madinaman. «Karim» deb imzolangan maktub topdik.", 'Hello, I am Madina, an archaeologist in Termez. We have found a letter signed “Karim”.'],
+  canvas: ['zuh', 'Ты про Юнуса спрашиваешь? У меня его картина. Встречай меня в Ургенче, на вокзале.', "Yunusni so'rayapsanmi? Menda uning surati bor. Meni Urganch vokzalida kutib ol.", 'You are asking about Yunus? I have his painting. Meet me at Urgench station.'],
+  north: ['zar', 'Я в Нукусе, у музея Савицкого. Приезжай скорее, времени почти нет!', "Men Nukusda, Savitskiy muzeyi yonidaman. Tezroq kel, vaqt deyarli qolmadi!", 'I am in Nukus, by the Savitsky Museum. Hurry, there is almost no time left!'],
+  parcel: ['dil', 'Пятая посылка для Бахрома. Он на Сквере. Мне страшно, но поезжай.', "Beshinchi jo'natma Bahromga atalgan. U Skverda. Qo'rqyapman, lekin bor.", 'The fifth parcel is for Bahrom. He is at Skver. I am scared, but go.'],
 };
-// сообщения приходят, когда пройдено задание (null — есть сразу); if — от выбора в сюжете
+// сообщения приходят, когда пройдено задание (null — есть сразу); последнее — от выбора в сюжете: true/false о помощи Тимуру или [выбор, ответ]
 export const MSGS = [
   [null, 'dil', 'Это мой новый номер. Телефон открывается клавишей P.', "Bu mening yangi raqamim. Telefon P tugmasi bilan ochiladi.", 'This is my new number. Press P to open the phone.'],
   ['garage', 'usto', 'Балам, это Рахим. Застрянешь пешком, звони: пригоню твою машину.', "Bolam, bu Rahim. Piyoda qolsang, qo'ng'iroq qil: mashinangni olib boraman.", 'My child, it is Rahim. If you get stuck on foot, call me and I will bring your car.'],
@@ -27,6 +36,15 @@ export const MSGS = [
   ['khiva', 'zuh', 'Я склеила лист и повесила на стену. Приезжай на чай.', "Varaqni yopishtirib, devorga ilib qo'ydim. Choyga kel.", 'I glued the page together and hung it on the wall. Come for tea.'],
   ['home', 'tim', 'Первая смена завтра в семь. Кто бы мог подумать.', "Birinchi navbatim ertaga soat yettida. Kim o'ylabdi deysiz.", 'My first shift is tomorrow at seven. Who would have thought.', true],
   ['home', 'dil', 'Вывеска горит! Заезжай посмотреть.', "Peshlavha yonyapti! Kelib ko'r.", 'The sign is lit! Come and see it.'],
+  ['fifth', 'oz', 'Отец бы обрадовался. Он всегда говорил, что шёлк помнит дорогу.', "Otam xursand bo'lardi. U doim ipak yo'lni eslab qoladi, derdi.", 'Father would be glad. He always said silk remembers the road.'],
+  ['bees', 'oz', 'Дядя передал ещё банку мёда. Пчёлы тебя запомнили 🐝', "Amakim yana bir banka asal berib yubordi. Asalarilar seni eslab qolishdi 🐝", 'Uncle sent another jar of honey. The bees remember you 🐝'],
+  ['snatch', 'sar', 'Извини за шёлк. Ездишь ты хорошо.', "Atlas uchun uzr. Yaxshi haydar ekansan.", 'Sorry about the silk. You drive well.'],
+  ['dust', 'salim', 'Повесил копию снимка в мастерской. Два друга, одна вывеска.', "Surat nusxasini ustaxonaga osib qo'ydim. Ikki do'st, bitta peshlavha.", 'I hung a copy of the photo in the workshop. Two friends, one sign.'],
+  ['letter', 'bah', 'Спасибо, что сказали сразу.', "Darhol aytganingiz uchun rahmat.", 'Thank you for telling me straight away.', ['truth', true]],
+  ['letter', 'mad', 'Жёлтая машина уехала на север. Поторопитесь.', "Sariq mashina shimolga ketdi. Shoshiling.", 'The yellow car has gone north. You had better hurry.', ['truth', false]],
+  ['north', 'zar', 'Для архива: вывеска сделана вручную, липа, масляная краска. И очень много терпения.', "Arxiv uchun: peshlavha qo'lda yasalgan, jo'ka yog'ochi, moyli bo'yoq. Va juda ko'p sabr.", 'For the archive: the sign is handmade, limewood, oil paint. And a great deal of patience.'],
+  ['parcel', 'bah', 'Завтра первый общий рейс. Место за рулём ваше.', "Ertaga birinchi umumiy reys. Rul sizniki.", 'Our first joint run is tomorrow. The wheel is yours.'],
+  ['parcel', 'dil', 'Новая тетрадь лежит на столе. Записывай!', "Yangi daftar stolda turibdi. Yozaver!", 'The new notebook is on the table. Start writing!'],
 ];
 // что отвечают, когда звоните вы, а дела нет
 export const IDLE = {
@@ -35,6 +53,10 @@ export const IDLE = {
   tim: ['Занят. Гоняюсь. Перезвоню, когда выиграю.', "Bandman. Poygadaman. Yutsam, qo'ng'iroq qilaman.", 'Busy. Racing. I will call back when I win.'],
   zar: ['В архиве тишина и пыль. Всё как я люблю.', 'Arxivda jimlik va chang. Xuddi men yoqtirgandek.', 'Silence and dust in the archive. Just how I like it.'],
   salim: ['Учу внука класть изразцы. Терпение, балам, терпение.', "Nabiramga koshin terishni o'rgatyapman. Sabr, bolam, sabr.", 'Teaching my grandson to lay tiles. Patience, my child, patience.'],
+  oz: ['Тку новый отрез. Загляни, когда будешь в долине.', "Yangi mato to'qiyapman. Vodiyga kelsang, kirib o't.", 'I am weaving a new length of silk. Drop in when you are in the valley.'],
+  sar: ['Жёлтую машину перекрашивать не буду. Она счастливая.', "Sariq mashinani qayta bo'yatmayman. U omadli.", 'I am not repainting the yellow car. It is lucky.'],
+  mad: ['Мы на раскопе. Здесь две тысячи лет торопиться некуда.', "Qazishmadamiz. Bu yerda ikki ming yildan beri shoshadigan joy yo'q.", 'We are at the dig. Nobody has been in a hurry here for two thousand years.'],
+  bah: ['Слушаю. Если это не срочно, лучше заезжайте на чай.', "Eshitaman. Shoshilinch bo'lmasa, yaxshisi choyga keling.", 'Speaking. If it is not urgent, come round for tea instead.'],
   zuh: ['Чай заварен. Дорогу ты знаешь.', "Choy damlangan. Yo'lni bilasan.", 'The tea is ready. You know the way.'],
 };
 export const CAR = ['Стой на месте, машина уже рядом с тобой.', "Joyingda tur, mashina yoningda.", 'Stay where you are, the car is right next to you.'];

@@ -1,23 +1,24 @@
-// «Большая карта»: сюжет «Йўлдош» — все десять заданий от начала до конца, провалы и повтор, выбор, перевод, запись прохождения.
+// «Большая карта»: сюжет «Йўлдош» — все задания от начала до конца (главы 1–4 здесь, 5–7 — bigstory2.js), провалы и повтор, выбор, перевод, запись прохождения.
 const { HTTP, ORIGIN, login, assert } = require('./helpers');
-const sfx = Date.now().toString(36);
+const sfx = Date.now().toString(36), P2 = process.env.PART === '2';
 (async () => {
   const { MISSIONS, WHO, UI } = await import('../public/big-story-data.mjs'), AREAS = require('../tools/big-areas.json');
   const tri = (a) => Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'string' && x.trim()); let lines = 0, bad = [];
   for (const m of MISSIONS) { if (!tri(m.t) || (m.ch && !tri(m.ch))) bad.push(m.id); for (const q of m.steps) { if (q.goal && !tri(q.goal)) bad.push(m.id + ' цель'); if (q.at && AREAS[q.at[0]].spots.filter((s) => s[0] === q.at[1]).length !== 1) bad.push(q.at.join()); for (const l of q.l || []) { lines++; if (!WHO[l[0]] || !tri(l.slice(1))) bad.push(m.id + ' реплика ' + l[1]); } if (q.o && !(tri(q.q) && q.o.every((o) => tri(o[0])))) bad.push(m.id + ' выбор'); } }
-  for (const k in UI) if (!tri(UI[k])) bad.push('UI ' + k); assert(!bad.length && MISSIONS.length === 10, `10 заданий, ${lines} реплик на трёх языках ${bad.join('; ')}`);
+  for (const k in UI) if (!tri(UI[k])) bad.push('UI ' + k); assert(!bad.length && MISSIONS.length === 19, `19 заданий, ${lines} реплик на трёх языках ${bad.join('; ')}`);
   const cookie = await login(`bigs-${sfx}@test.local`);
   await fetch(HTTP + '/api/me', { method: 'POST', headers: { cookie, origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ handle: `bigs${sfx}`.slice(0, 20) }) });
   const { chromium } = require('playwright'), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]); await ctx.addInitScript(() => localStorage.setItem('pb_world_q', '"low"'));
+  if (P2) await ctx.addInitScript((d) => { if (!localStorage.getItem('pb_big_story')) localStorage.setItem('pb_big_story', JSON.stringify({ done: d, flags: { help: true } })); }, MISSIONS.slice(0, 10).map((m) => m.id));
   const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (x) => { if (x.type() === 'error') errors.push(x.text()); });
   const shot = (n) => process.env.SHOT_DIR && page.screenshot({ path: `${process.env.SHOT_DIR}/${n}.png` }), st = () => page.evaluate(() => ({ ...pbGame.story.state(), talk: pbGame.story.talking }));
   const enter = async () => { await page.goto(HTTP + '/#world'); await page.click('[data-wtab="big"]'); await page.waitForFunction(() => window.pbGame?.big && window.pbGame.state().loaded, null, { timeout: 90000 }); };
   const wait = (what) => page.waitForFunction(() => { const s = pbGame.story, q = s.state(); return !s.on || s.talking || q.ready || q.far; }, null, { timeout: 60000, polling: 100 }).catch(async () => { assert(false, `зависло: ${what} ${JSON.stringify(await st())}`); });
   const jump = () => page.evaluate(() => { const g = pbGame, C = g.debug.car, q = g.story.state(); g.debug.traffic.length = 0; C.x = q.x; C.z = q.z; C.v = 0; C.y = g.debug.surface(C.x, C.z, 1e4); g.simulate(1.2); });
   await enter();
-  assert((await page.locator('#bigStory [data-story]').count()) === 1 && !(await page.evaluate(() => pbGame.story.start('home'))), 'открыто только первое задание');
-  const seen = {}; let coins0 = await page.evaluate(() => pbGame.rules.data.coins);
+  if (P2) assert((await page.locator('#bigStory [data-story]').count()) === 11 && !(await page.evaluate(() => pbGame.story.start('silk'))), 'прошли первые главы — открылось продолжение'); else assert((await page.locator('#bigStory [data-story]').count()) === 1 && !(await page.evaluate(() => pbGame.story.start('home'))), 'открыто только первое задание');
+  const seen = P2 ? { talk: 1, find: 1, race: 1, far: 1 } : {}; let coins0 = await page.evaluate(() => pbGame.rules.data.coins);
   async function step(id) { // один шаг; провалы проверяем по одному разу
     await wait(id); const q = await st(); if (!q.id) return false;
     if (q.fail) { assert(false, `${id}: провал ${q.fail} на шаге ${q.step}`); }
@@ -36,16 +37,28 @@ const sfx = Date.now().toString(36);
         await page.evaluate(() => { const r = pbGame.story.rival; r.s = r.len - 5; pbGame.debug.car.v = 0; pbGame.simulate(1); }); assert((await st()).fail === 'f_race', 'Тимур приехал первым — провал'); await page.click('.bigtalk [data-say="ok"]'); await page.waitForFunction(() => pbGame.story.state().ready && !pbGame.story.talking, null, { timeout: 60000 }); assert((await page.evaluate(() => pbGame.story.rival.s)) < 60, 'повтор: снова со старта'); }
       await page.evaluate(() => pbGame.simulate(3.3)); await jump(); return true;
     }
+    if (q.kind === 'catch') { // сначала даём уйти, потом догоняем
+      const go = (gap) => page.evaluate((gap) => { const g = pbGame, C = g.debug.car; let t = 0; g.simulate(3.2); while (g.story.rival && t < 900) { const r = g.story.rival; if (gap) { const s = Math.max(1, r.s - gap); let i = 1; while (i < r.pts.length - 1 && r.D[i] < s) i++; const a = r.pts[i - 1], b = r.pts[i], k = (s - r.D[i - 1]) / (r.D[i] - r.D[i - 1] || 1); C.x = a[0] + (b[0] - a[0]) * k; C.z = a[1] + (b[1] - a[1]) * k; C.y = r.y; } C.v = 0; g.debug.traffic.length = 0; g.simulate(0.25); t += 0.25; if (gap && !g.mid && t > 4) { g.mid = g.story.goal(); break; } } return { t, goal: g.mid, st: g.story.state() }; }, gap);
+      if (!seen.gone) { seen.gone = 1; const a = await go(0); assert(a.st.fail === 'f_gone', `стоим — машина ушла: ${Math.round(a.t)} с`); await page.evaluate(() => pbGame.story.answer('ok')); await page.waitForFunction(() => pbGame.story.state().ready && !pbGame.story.talking, null, { timeout: 60000 }); const b = await go(13); assert(/рядом [2-7]\/8/.test(b.goal), 'едем рядом: ' + b.goal); await page.waitForTimeout(400); await shot('story-catch'); }
+      const c = await go(13); assert(!c.st.fail && c.st.step === q.step + 1, 'догнали жёлтую машину'); return true;
+    }
     if (q.kind === 'tail') {
       const r = await page.evaluate(() => { const g = pbGame, C = g.debug.car; let t = 0, min = 1e9, max = 0; g.simulate(3.2); while (g.story.rival && t < 900) { const r = g.story.rival, s = Math.max(1, r.s - 45); let i = 1; while (i < r.pts.length - 1 && r.D[i] < s) i++; const a = r.pts[i - 1], b = r.pts[i], k = (s - r.D[i - 1]) / (r.D[i] - r.D[i - 1] || 1); C.x = a[0] + (b[0] - a[0]) * k; C.z = a[1] + (b[1] - a[1]) * k; C.v = 0; C.y = r.y; g.debug.traffic.length = 0; const d = Math.hypot(r.x - C.x, r.z - C.z); min = Math.min(min, d); max = Math.max(max, d); g.simulate(0.25); t += 0.25; } return { t, min, max, st: g.story.state() }; }); assert(!r.st.fail && r.t > 30 && r.t < 330, `слежка: ${Math.round(r.t)} с, расстояние ${Math.round(r.min)}–${Math.round(r.max)} м ${r.st.fail || ''}`); return true;
     }
     if (id === 'glass' && q.step === 2 && !seen.bump) { seen.bump = 1; await page.evaluate(() => { const g = pbGame, C = g.debug.car; for (let i = 0; i < 3; i++) { C.bumps += 5; g.simulate(1.5); } }); assert((await st()).fail === 'f_bump', 'три удара — сервиз разбит (подряд считаются за один)'); await page.evaluate(() => pbGame.story.answer('ok')); await page.waitForFunction(() => pbGame.story.state().ready && !pbGame.story.talking, null, { timeout: 60000 }); }
     if (id === 'archive' && q.step === 4 && !seen.time) { seen.time = 1; assert(/⏱/.test(await page.evaluate(() => pbGame.story.goal())), 'есть отсчёт времени'); }
+    if (id === 'bees' && q.step === 2 && !seen.slow) { seen.slow = 1; const r = await page.evaluate(() => { const g = pbGame, C = g.debug.car, x = C.x, z = C.z, y = C.y, run = (kmh, t) => { for (let i = 0; i < t * 10; i++) { Object.assign(C, { x, z, y, v: kmh / 3.6 }); g.debug.traffic.length = 0; g.simulate(0.1); if (g.story.state().fail) return g.story.state().fail; } return g.story.goal(); }; return [run(48, 5), run(70, 2), run(40, 4), run(80, 6)]; }); assert(/не быстрее 50/.test(r[0]) && !/слишком/.test(r[0]) && /слишком быстро/.test(r[1]) && !/слишком/.test(r[2]) && r[3] === 'f_slow', 'пчёлы: ' + r.join(' | ')); await page.evaluate(() => pbGame.story.answer('ok')); await page.waitForFunction(() => pbGame.story.state().ready && !pbGame.story.talking, null, { timeout: 60000 }); }
     await jump(); return true;
   }
-  for (const m of MISSIONS) {
+  for (const m of P2 ? MISSIONS.slice(10) : MISSIONS.slice(0, 10)) {
     assert(await page.evaluate((id) => pbGame.story.start(id), m.id), `началось: ${m.t[0]}`); let n = 0; while (n++ < 60 && await step(m.id)); assert((await page.evaluate(() => pbGame.story.data.done)).includes(m.id), `пройдено: ${m.t[0]}`);
     const c = await page.evaluate(() => pbGame.rules.data.coins); assert(c >= coins0 + m.pay, `награда ${m.pay}`); coins0 = c;
+  }
+  if (P2) { // второй раз: Бахрому не говорим — вместо срочной поездки гонка с Сардором
+    await enter(); assert(await page.evaluate(() => pbGame.story.data.done.length === 19 && pbGame.story.data.flags.truth === true), 'прохождение и выбор сохранились'); seen.no = 1;
+    for (const id of ['letter', 'north', 'parcel']) { assert(await page.evaluate((i) => pbGame.story.start(i), id), 'ещё раз: ' + id); let n = 0, race = 0; while (n++ < 60) { if ((await st()).kind === 'race') race = 1; if (!await step(id)) break; } assert(!(await page.evaluate(() => pbGame.story.on)) && (id !== 'north' || race), `${id}: другая ветка пройдена`); }
+    assert((await page.evaluate(() => pbGame.story.data.flags.truth)) === false, 'другой выбор записан'); await page.evaluate(() => pbGame.phone.toggle?.(false)); assert((await page.locator('#bigStory details').count()) === 7 && (await page.locator('#bigStory details[open]').count()) === 1, 'главы сворачиваются, открыта нынешняя'); await page.locator('#bigStory').scrollIntoViewIfNeeded(); if (process.env.SHOT_DIR) await page.locator('#bigStory').screenshot({ path: `${process.env.SHOT_DIR}/story-list.png` });
+    assert(!errors.length, 'ошибок нет: ' + errors.slice(0, 3).join(' | ')); await browser.close(); console.log('OK сюжет, главы 5–7'); process.exit(0);
   }
   await enter(); assert((await page.evaluate(() => pbGame.story.data.done.length)) === 10 && (await page.evaluate(() => pbGame.story.data.flags.help)) === true, 'прохождение и выбор сохранились');
   seen.no = 1; assert(await page.evaluate(() => pbGame.story.start('choice')), 'пройденное можно повторить'); const c1 = await page.evaluate(() => pbGame.rules.data.coins); let hops = 0; while (hops < 30 && await step('choice')) hops++; assert(hops <= 6 && (await page.evaluate(() => pbGame.story.data.flags.help)) === false && (await page.evaluate(() => pbGame.rules.data.coins)) - c1 < 300, `«Ехать дальше»: короткая ветка, ${hops} шагов, повтор платит меньше`);

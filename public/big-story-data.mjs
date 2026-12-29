@@ -6,10 +6,14 @@ export const WHO = {
   zar: { n: ['Зарина', 'Zarina', 'Zarina'], role: ['хранительница архива', 'arxiv saqlovchisi', 'archive keeper'], c: '#2563eb', body: 'w_suit', cfg: {} },
   salim: { n: ['Салим-ака', 'Salim aka', 'Salim-aka'], role: ['мастер по изразцам', 'koshin ustasi', 'tile master'], c: '#0f766e', body: 'm_adventurer', cfg: { hairColor: '#8a8a8a' } },
   zuh: { n: ['Зухра-опа', 'Zuhra opa', 'Zuhra-opa'], role: ['хранительница дома в Хиве', 'Xivadagi uy sohibasi', 'keeper of the house in Khiva'], c: '#7c3aed', body: 'w_formal', cfg: { hairColor: '#8a8a8a' } },
+  oz: { n: ['Озода', 'Ozoda', 'Ozoda'], role: ['мастерица по шёлку', 'atlas ustasi', 'silk weaver'], c: '#c026d3', body: 'w_adventurer', cfg: { hairColor: '#1c1410' } },
+  sar: { n: ['Сардор', 'Sardor', 'Sardor'], role: ['новый водитель «Чақмоқ»', '«Chaqmoq»ning yangi haydovchisi', 'new driver at “Chaqmoq”'], c: '#ca8a04', body: 'm_casual', cfg: {} },
+  mad: { n: ['Мадина', 'Madina', 'Madina'], role: ['археолог из Термеза', 'termizlik arxeolog', 'archaeologist in Termez'], c: '#059669', body: 'w_worker', cfg: { hairColor: '#2f1e14' } },
+  bah: { n: ['Бахром', 'Bahrom', 'Bahrom'], role: ['хозяин фирмы «Чақмоқ»', '«Chaqmoq» firmasi egasi', 'owner of “Chaqmoq”'], c: '#334155', body: 'm_adventurer', cfg: { hairColor: '#4b5563' } },
   me: { n: ['Вы', 'Siz', 'You'], role: ['', '', ''], c: '#475569' },
 };
-const T = 'tashkent', S = 'samarkand', B = 'bukhara', K = 'khiva';
-// шаги: go — доехать и остановиться; talk — разговор; choice — выбор; race — обогнать соперника; tail — ехать за машиной; find — найти пешком; night — время суток
+const T = 'tashkent', S = 'samarkand', B = 'bukhara', K = 'khiva', F = 'fergana', Q = 'kokand', A = 'andijan', N = 'namangan', R = 'karshi', M = 'termez', U = 'urgench', X = 'nukus';
+// шаги: go — доехать и остановиться; talk — разговор; choice — выбор; race — обогнать соперника; tail — ехать за машиной; find — найти пешком; night — время суток; catch — догнать и держаться рядом hold секунд; у go: bumps — сколько ударов выдержит груз, limit — на время, slow — не быстрее (км/ч); foe — соперник не Тимур, а другой герой
 export const MISSIONS = [
   { id: 'garage', ch: ['Глава 1. Ташкент', '1-bob. Toshkent', 'Chapter 1. Tashkent'], t: ['Дедушкин гараж', 'Boboning garaji', "Grandfather's garage"], pay: 200, steps: [
     { k: 'go', at: [T, 'Чиланзар'], who: 'dil', goal: ['Встретьтесь с Дильнозой', 'Dilnoza bilan uchrashing', 'Meet Dilnoza'] },
@@ -90,11 +94,110 @@ export const MISSIONS = [
     { k: 'go', at: [T, 'Чиланзар'], who: 'dil', goal: ['Возвращайтесь к Дильнозе в Ташкент', 'Toshkentga, Dilnozaning oldiga qayting', 'Return to Dilnoza in Tashkent'] },
     { k: 'talk', if: ['help', true], l: [['dil', 'Четыре посылки, четыре города. И Тимур просится к нам водителем!', "To'rtta jo'natma, to'rtta shahar. Temur ham bizga haydovchi bo'lmoqchi!", 'Four parcels, four cities. And Timur is asking to drive for us!'], ['usto', '«Йўлдош» значит попутчик. Теперь понимаешь, почему дед так его назвал.', "«Yo'ldosh» — yo'l hamrohi degani. Endi bobong nega shunday nomlaganini tushunasan.", "“Yo'ldosh” means companion on the road. Now you see why your grandfather chose the name."]] },
     { k: 'talk', if: ['help', false], l: [['dil', 'Четыре посылки, четыре города. Гараж наш, вывеска горит!', "To'rtta jo'natma, to'rtta shahar. Garaj bizniki, peshlavha yonyapti!", 'Four parcels, four cities. The garage is ours and the sign is lit!'], ['usto', 'Дед бы гордился. Но в машине есть и второе сиденье. Подумай, кого на него посадить.', "Bobong faxrlanardi. Lekin mashinada ikkinchi o'rindiq ham bor. Unga kimni o'tqazishni o'yla.", 'Your grandfather would be proud. But a car has a second seat. Think about who should take it.']] }] },
+  { id: 'fifth', ch: ['Глава 5. Долина шёлка', "5-bob. Ipak vodiysi", 'Chapter 5. The silk valley'], t: ['Пятый лист', 'Beshinchi varaq', 'The fifth page'], pay: 600, steps: [
+    { k: 'go', at: [T, 'Чиланзар'], who: 'dil', goal: ['Дильноза что-то нашла в тетради', 'Dilnoza daftardan nimadir topibdi', 'Dilnoza has found something in the notebook'] },
+    { k: 'talk', l: [
+      ['dil', 'Смотри: обложка двойная. Внутри ещё один лист, пятый!', "Qara: muqova ikki qavatli ekan. Ichida yana bir varaq bor, beshinchisi!", 'Look, the cover is double. There is another page inside, a fifth one!'],
+      ['dil', 'Адреса нет. Только слова: «Дорога записана на шёлке. Спроси в Фергане».', "Manzil yo'q. Faqat shunday yozilgan: «Yo'l ipakka yozilgan. Farg'onada so'ra».", 'No address. Only the words: “The road is written on silk. Ask in Fergana.”']] },
+    { k: 'talk', if: ['help', true], l: [['tim', 'Осторожнее. В «Чақмоқ» взяли нового водителя, и он тоже спрашивал про эту тетрадь.', "Ehtiyot bo'l. «Chaqmoq»qa yangi haydovchi olishdi, u ham shu daftarni so'rab yuribdi.", 'Be careful. “Chaqmoq” has hired a new driver, and he has been asking about this notebook too.']] },
+    { k: 'talk', if: ['help', false], l: [['usto', 'У гаража второй день стоит жёлтая машина. Не нравится она мне.', "Garaj oldida ikki kundan beri sariq mashina turibdi. Menga yoqmayapti.", 'A yellow car has been sitting by the garage for two days. I do not like it.']] },
+    { k: 'go', at: [F, 'Парк аль-Фергани'], who: 'oz', goal: ['Найдите в Фергане мастерицу Озоду', "Farg'onada usta Ozodani toping", 'Find Ozoda the weaver in Fergana'] },
+    { k: 'talk', l: [
+      ['oz', 'Карим-бобо? Он заказал у моего отца отрез атласа с необычным узором. Мы думали, это просто красиво.', "Karim bobo? U otamga g'alati naqshli atlas buyurtma qilgan. Biz shunchaki chiroyli deb o'ylardik.", 'Karim-bobo? He ordered a length of silk from my father with an unusual pattern. We thought it was just pretty.'],
+      ['me', 'А если узор это карта?', "Agar naqsh xarita bo'lsa-chi?", 'And what if the pattern is a map?'],
+      ['oz', 'Тогда нужен весь отрез! Половина у меня, половину отец отдал в Коканд. Бери мою и покажи её старому ткачу у вокзала.', "Unda butun mato kerak! Yarmi menda, yarmini otam Qo'qonga bergan. Menikini ol, vokzal yonidagi keksa to'quvchiga ko'rsat.", 'Then you need all of it! I have half, and father gave the other half to Kokand. Take mine and show it to the old weaver by the station.']] },
+    { k: 'go', at: [F, 'Вокзал'], who: 'salim', body: 'm_farmer', limit: 2, goal: ['Успейте к ткачу до поезда', "To'quvchi poyezdga chiqmasdan yetib oling", 'Reach the weaver before the train leaves'] },
+    { k: 'talk', l: [['me', 'Он узнал узор: синяя нить это река, красная дорога. Дальше Коканд!', "U naqshni tanidi: ko'k ip — daryo, qizil ip — yo'l. Endi Qo'qonga!", 'He knew the pattern: the blue thread is a river, the red one a road. On to Kokand!']] }] },
+  { id: 'silk', t: ['Узор из атласа', 'Atlas naqshi', 'The silk pattern'], pay: 600, steps: [
+    { k: 'go', at: [Q, 'Дворец Худояр-хана'], who: 'oz', goal: ['Озода ждёт у дворца в Коканде', "Ozoda Qo'qonda, saroy yonida kutmoqda", 'Ozoda is waiting by the palace in Kokand'] },
+    { k: 'talk', l: [
+      ['oz', 'Я приехала раньше. Вторую половину разрезали на лоскуты для праздника, а вчера был ветер.', "Men oldinroq keldim. Ikkinchi yarmini bayramga atab qiyqimlarga bo'lishgan, kecha esa shamol bo'lgan.", 'I got here first. They cut the other half into ribbons for a holiday, and yesterday it was windy.'],
+      ['oz', 'Пять лоскутов где-то здесь. Поищем пешком?', "Beshta qiyqim shu yaqin-atrofda. Piyoda qidiramizmi?", 'Five ribbons are somewhere around here. Shall we look on foot?']] },
+    { k: 'find', n: 5, goal: ['Соберите пять лоскутов атласа', "Beshta atlas qiyqimini yig'ing", 'Collect the five silk ribbons'] },
+    { k: 'talk', l: [['oz', 'Все пять! Отвези их в театр Хамзы, там костюмеры сошьют отрез обратно.', "Beshtasi ham topildi! Ularni Hamza teatriga olib bor, liboschilar matoni qayta tikib berishadi.", 'All five! Take them to the Hamza Theatre, the costume makers will sew the cloth back together.']] },
+    { k: 'go', at: [Q, 'Театр Хамзы'], who: 'zar', body: 'w_formal', goal: ['Отвезите лоскуты костюмерам', "Qiyqimlarni liboschilarga eltib bering", 'Take the ribbons to the costume makers'] },
+    { k: 'talk', l: [['me', 'Карта целая. На ней три узла: Карши, Термез и Нукус.', "Xarita butun. Unda uchta tugun bor: Qarshi, Termiz va Nukus.", 'The map is whole. There are three knots on it: Karshi, Termez and Nukus.'], ['dil', 'Это же через всю страну! Но сначала помоги Озоде в Андижане, она нас выручила.', "Bu axir butun mamlakat bo'ylab-ku! Lekin avval Andijonda Ozodaga yordam ber, u bizga yordam berdi.", 'That is right across the country! But first help Ozoda in Andijan, she did us a favour.']] }] },
+  { id: 'bees', t: ['Пчёлы не любят спешки', "Asalarilar shoshqaloqlikni yoqtirmaydi", 'Bees hate a hurry'], pay: 700, steps: [
+    { k: 'go', at: [A, 'Дом Бабура'], who: 'oz', goal: ['Встретьтесь с Озодой в Андижане', 'Andijonda Ozoda bilan uchrashing', 'Meet Ozoda in Andijan'] },
+    { k: 'talk', l: [
+      ['oz', 'Это улей моего дяди. Он переезжает в сад у парка Пушкина.', "Bu amakimning asalari uyasi. Uni Pushkin bog'i yonidagi boqqa ko'chiryapmiz.", "This is my uncle's beehive. It is moving to a garden by Pushkin Park."],
+      ['oz', 'Быстрее пятидесяти нельзя: пчёлы проснутся. И тогда проснёмся мы все.', "Ellikdan tez yurma: asalarilar uyg'onadi. Keyin hammamiz uyg'onamiz.", 'No faster than fifty or the bees will wake up. And then we all will.']] },
+    { k: 'go', at: [A, 'Парк Пушкина'], who: 'usto', body: 'm_farmer', slow: 50, goal: ['Довезите улей спокойно', "Uyani shoshmasdan yetkazing", 'Deliver the beehive calmly'] },
+    { k: 'talk', l: [['oz', 'Ни одного укуса! Держи банку мёда. И отрез, он сшит. Не потеряй!', "Birorta ham chaqmadi! Mana bir banka asal. Mato ham tayyor, tikildi. Yo'qotib qo'yma!", 'Not a single sting! Here is a jar of honey. And the cloth, all sewn up. Do not lose it!']] }] },
+  { id: 'snatch', t: ['Жёлтая машина', 'Sariq mashina', 'The yellow car'], pay: 800, steps: [
+    { k: 'go', at: [N, 'Чорсу'], who: 'oz', goal: ['Заедьте к Озоде в Наманган', 'Namanganga, Ozodaning oldiga kiring', 'Stop by Ozoda in Namangan'] },
+    { k: 'talk', l: [
+      ['oz', 'Какой-то парень попросил посмотреть шёлк, схватил его и бежать!', "Bir yigit atlasni ko'rsam maylimi dedi-yu, olib qochdi!", 'Some guy asked to see the silk, grabbed it and ran!'],
+      ['oz', 'Вон его жёлтая машина! Держись рядом, пока он не остановится.', "Ana uning sariq mashinasi! To'xtaguncha yonidan qolma.", 'There is his yellow car! Stay close until he stops.']] },
+    { k: 'catch', at: [N, 'Парк Афсона'], sp: 19, hold: 8, foe: 'sar', goal: ['Догоните жёлтую машину', 'Sariq mashinaga yetib oling', 'Catch the yellow car'] },
+    { k: 'talk', l: [
+      ['sar', 'Всё, стою, стою! Забирай. Я не вор, мне велели привезти карту.', "Bo'ldi, to'xtadim! Ol. Men o'g'ri emasman, xaritani olib kel deyishdi.", 'All right, I am stopping! Take it. I am no thief, I was told to bring the map.'],
+      ['me', 'Кто велел?', 'Kim aytdi?', 'Who told you?'],
+      ['sar', 'Бахром, хозяин «Чақмоқ». Он сказал, что ваш дед обокрал его отца.', "Bahrom, «Chaqmoq» egasi. Bobongiz otasini talagan, dedi u.", 'Bahrom, the owner of “Chaqmoq”. He says your grandfather robbed his father.']] }] },
+  { id: 'dust', ch: ['Глава 6. Южная дорога', "6-bob. Janub yo'li", 'Chapter 6. The southern road'], t: ['Двое на снимке', 'Suratdagi ikki kishi', 'Two men in a photo'], pay: 700, steps: [
+    { k: 'go', at: [R, 'Мечеть Кок-Гумбаз'], who: 'salim', goal: ['Салим-ака чинит изразцы в Карши', "Salim aka Qarshida koshinlarni ta'mirlayapti", 'Salim-aka is mending tiles in Karshi'] },
+    { k: 'talk', l: [
+      ['salim', 'Первый узел это набережная. Там твой дед взял свою первую посылку. Они были вдвоём.', "Birinchi tugun — daryo bo'yi. Bobong birinchi jo'natmasini o'sha yerda olgan. Ular ikki kishi edi.", 'The first knot is the embankment. That is where your grandfather took his first parcel. There were two of them.'],
+      ['me', 'Вдвоём? Он никогда об этом не говорил.', "Ikki kishi? U bu haqda hech qachon aytmagan.", 'Two of them? He never spoke about it.'],
+      ['salim', 'Его друга звали Юнус. Поезжай, пока не стемнело совсем.', "Do'stining ismi Yunus edi. Qorong'i tushmasdan bor.", 'His friend was called Yunus. Go before it gets too dark.']] },
+    { k: 'night', on: true },
+    { k: 'go', at: [R, 'Набережная Кашкадарьи'], who: 'zuh', body: 'w_casual', limit: 1.9, goal: ['Успейте на набережную', "Daryo bo'yiga ulguring", 'Make it to the embankment in time'] },
+    { k: 'talk', l: [['me', 'Сторож отдаёт жестяную коробку. Крышка слетела, снимки рассыпались в темноте!', "Qorovul tunuka quti berdi. Qopqog'i ochilib, suratlar qorong'ida sochilib ketdi!", 'The keeper hands over a tin box. The lid flew off and the photos scattered in the dark!']] },
+    { k: 'find', n: 3, goal: ['Соберите старые снимки', "Eski suratlarni yig'ing", 'Collect the old photos'] },
+    { k: 'night', on: false },
+    { k: 'talk', l: [['me', 'Дед и Юнус под одной вывеской. На обороте: «Термез. Здесь мы поссорились».', "Bobom va Yunus bitta peshlavha ostida. Orqasida: «Termiz. Shu yerda urishib qoldik».", 'Grandfather and Yunus under one sign. On the back: “Termez. This is where we fell out.”']] }] },
+  { id: 'letter', t: ['Письмо Юнусу', 'Yunusga maktub', 'A letter to Yunus'], pay: 900, steps: [
+    { k: 'go', at: [M, 'Кокильдор-ота'], who: 'mad', goal: ['Мадина ждёт в Термезе, у Кокильдор-ота', "Madina Termizda, Ko'kildor ota yonida kutmoqda", 'Madina is waiting in Termez, by Kokildor-ota'] },
+    { k: 'talk', l: [
+      ['mad', 'Письмо вашего деда нашли при ремонте. Но его уже спрашивал парень на жёлтой машине.', "Bobongizning maktubi ta'mir paytida topildi. Lekin uni sariq mashinali bir yigit ham so'radi.", 'Your grandfather\'s letter turned up during repairs. But a young man in a yellow car has already asked for it.'],
+      ['mad', 'Он как раз отъезжает. Узнайте, куда, только не спугните.', "U hozir jo'nayapti. Qayerga ketishini biling, faqat cho'chitib yubormang.", 'He is just leaving. Find out where he goes, but do not scare him off.']] },
+    { k: 'tail', at: [M, 'Султан-Саодат'], sp: 14, foe: 'sar', goal: ['Проследите за Сардором', 'Sardorni kuzatib boring', 'Follow Sardor'] },
+    { k: 'talk', l: [
+      ['sar', 'Опять ты... Я просто смотрю. Бахром приезжает сюда каждый год. Здесь жил его отец, Юнус.', "Yana senmi... Shunchaki qarab turibman. Bahrom har yili shu yerga keladi. Bu yerda otasi Yunus yashagan.", 'You again... I am only looking. Bahrom comes here every year. His father Yunus lived here.'],
+      ['mad', 'Тогда слушайте письмо: «Юнус, прости. Вывеску я повесил один, а дорогу мы строили вдвоём. Твоя половина ждёт в Нукусе».', "Unda maktubni eshiting: «Yunus, kechir. Peshlavhani yolg'iz osdim, yo'lni esa birga qurganmiz. Sening yarming Nukusda kutyapti».", 'Then listen to the letter: “Yunus, forgive me. I hung the sign alone, but we built the road together. Your half is waiting in Nukus.”']] },
+    { k: 'choice', key: 'truth', who: 'mad', q: ['Бахром не знает об этом письме. Рассказать ему?', "Bahrom bu maktubdan bexabar. Unga aytasizmi?", 'Bahrom does not know about this letter. Will you tell him?'], o: [[['Рассказать сейчас', 'Hozir aytish', 'Tell him now'], true], [['Сначала найти посылку', "Avval jo'natmani topish", 'Find the parcel first'], false]] },
+    { k: 'talk', if: ['truth', true], l: [['bah', 'Отец ждал этого письма до последнего дня... Мне нужно подумать.', "Otam bu maktubni so'nggi kunigacha kutgan... O'ylab ko'rishim kerak.", 'My father waited for this letter until his last day... I need to think.']] },
+    { k: 'talk', if: ['truth', false], l: [['mad', 'Как знаете. Но у тайны короткие ноги: Сардор слышал всё.', "O'zingiz bilasiz. Lekin sirning oyog'i kalta: Sardor hammasini eshitdi.", 'As you wish. But secrets do not keep: Sardor heard everything.']] }] },
+  { id: 'canvas', ch: ['Глава 7. Северный узел', '7-bob. Shimoliy tugun', 'Chapter 7. The northern knot'], t: ['Картина Юнуса', 'Yunusning surati', "Yunus's painting"], pay: 800, steps: [
+    { k: 'go', at: [U, 'Вокзал Ургенча'], who: 'zuh', goal: ['Зухра-опа ждёт на вокзале Ургенча', 'Zuhra opa Urganch vokzalida kutmoqda', 'Zuhra-opa is waiting at Urgench station'] },
+    { k: 'talk', l: [
+      ['zuh', 'Юнус писал картины. Эту он подарил мне. На ней тот дом в Нукусе, где лежит посылка.', "Yunus rasm chizardi. Buni menga sovg'a qilgan. Unda jo'natma yotgan Nukusdagi uy tasvirlangan.", 'Yunus used to paint. He gave me this one. It shows the house in Nukus where the parcel is.'],
+      ['zuh', 'Краска старая, сыплется. Одно касание, не больше! В музее Авесто её укрепят.', "Bo'yog'i eski, to'kilyapti. Bir marta tegsa bo'ldi, ortiq emas! Avesto muzeyida mustahkamlashadi.", 'The paint is old and flaking. One bump at most! They will fix it at the Avesto Museum.']] },
+    { k: 'go', at: [U, 'Музей Авесто'], who: 'mad', body: 'w_suit', bumps: 1, goal: ['Довезите картину до музея', 'Suratni muzeyga yetkazing', 'Bring the painting to the museum'] },
+    { k: 'talk', l: [['me', 'Под рамой ключ и надпись: «Нукус, вокзал, камера семь».', "Rom ostida kalit va yozuv bor: «Nukus, vokzal, yettinchi kamera».", 'Under the frame there is a key and a note: “Nukus, station, locker seven.”'], ['zuh', 'Полвека висела у меня на стене, а я и не знала!', "Yarim asr devorimda osilib turibdi-yu, bilmabman!", 'It hung on my wall for half a century and I never knew!']] }] },
+  { id: 'north', t: ['Камера семь', 'Yettinchi kamera', 'Locker seven'], pay: 1000, steps: [
+    { k: 'go', at: [X, 'Музей Савицкого'], who: 'zar', goal: ['Зарина прилетела в Нукус', 'Zarina Nukusga uchib keldi', 'Zarina has flown to Nukus'] },
+    { k: 'talk', l: [['zar', 'Я проверила архив: старые камеры на вокзале сегодня вывозят. Навсегда!', "Arxivni tekshirdim: vokzaldagi eski kameralarni bugun olib ketishyapti. Butunlay!", 'I checked the archive: they are taking the old station lockers away today. For good!']] },
+    { k: 'talk', if: ['truth', true], l: [['sar', 'Бахром просил помочь. Я позвоню на вокзал и задержу их, а ты гони!', "Bahrom yordam ber dedi. Men vokzalga qo'ng'iroq qilib, ularni ushlab turaman, sen hayda!", 'Bahrom asked me to help. I will call the station and hold them up, you drive!']] },
+    { k: 'go', if: ['truth', true], at: [X, 'Вокзал'], who: 'zar', limit: 1.8, goal: ['Успейте на вокзал, пока камеры не увезли', 'Kameralarni olib ketishmasdan vokzalga yeting', 'Reach the station before the lockers are gone'] },
+    { k: 'talk', if: ['truth', false], l: [['sar', 'Бахром знает про письмо, и он в ярости. Кто первый на вокзале, того и посылка!', "Bahrom maktubni bilib qoldi, g'azabda. Vokzalga kim birinchi yetsa, jo'natma o'shaniki!", 'Bahrom knows about the letter and he is furious. First to the station takes the parcel!']] },
+    { k: 'race', if: ['truth', false], at: [X, 'Вокзал'], sp: 22, foe: 'sar', goal: ['Обгоните Сардора', "Sardordan o'zib keting", 'Beat Sardor'] },
+    { k: 'talk', l: [
+      ['zar', 'Успели! Камера семь, вот она. Открывай.', "Ulgurdik! Yettinchi kamera, mana u. Och.", 'We made it! Locker seven, here it is. Open it.'],
+      ['me', 'Внутри половина старой вывески. На ней три буквы: «ДОШ».', "Ichida eski peshlavhaning yarmi. Unda shunday yozilgan: «DOSH».", 'Inside is half of an old sign. It reads “DOSH”.'],
+      ['dil', 'А на чердаке гаража лежит вторая, «ЙЎЛ»! Дорога и друг. Одно слово, распиленное надвое.', "Garaj chordog'ida esa ikkinchisi yotibdi: «YO'L»! Yo'l va do'st. Ikkiga arralangan bitta so'z.", "And the other half, “YO'L”, is in the garage attic! Road and friend. One word, sawn in two."]] }] },
+  { id: 'parcel', t: ['Пятая посылка', "Beshinchi jo'natma", 'The fifth parcel'], pay: 2500, steps: [
+    { k: 'go', at: [T, 'Сквер'], who: 'bah', goal: ['Отвезите посылку Бахрому в Ташкент', "Jo'natmani Toshkentga, Bahromga olib boring", 'Take the parcel to Bahrom in Tashkent'] },
+    { k: 'talk', if: ['truth', true], l: [['bah', 'Я прочёл письмо сто раз. Всю жизнь я строил «Чақмоқ» назло человеку, который просил прощения.', "Maktubni yuz marta o'qidim. Umr bo'yi «Chaqmoq»ni kechirim so'ragan odamga qasdma-qasd qurdim.", 'I have read the letter a hundred times. All my life I built “Chaqmoq” to spite a man who was asking for forgiveness.']] },
+    { k: 'talk', if: ['truth', false], l: [
+      ['bah', 'Почему я узнаю об этом от водителя? Вся ваша семья одинаковая: молчите до последнего!', "Nega buni haydovchidan eshitishim kerak? Butun oilangiz bir xil: oxirigacha jim yurasizlar!", 'Why do I hear this from a driver? Your whole family is the same: silent to the last!'],
+      ['me', 'Он молчал пятьдесят лет и жалел об этом. Поэтому я здесь. Это ваше.', "U ellik yil jim yurdi va afsuslandi. Shuning uchun keldim. Bu sizniki.", 'He was silent for fifty years and regretted it. That is why I am here. This is yours.']] },
+    { k: 'talk', l: [['bah', 'Почерк отца на обороте... Поехали. Эту вывеску надо собрать.', "Orqasida otamning yozuvi... Ketdik. Bu peshlavhani butun qilish kerak.", "My father's handwriting on the back... Let us go. This sign has to be put together."]] },
+    { k: 'night', on: true },
+    { k: 'go', at: [T, 'Чиланзар'], who: 'dil', slow: 70, bumps: 2, goal: ['Довезите вывеску до гаража', 'Peshlavhani garajga yetkazing', 'Bring the sign to the garage'] },
+    { k: 'talk', if: ['help', true], l: [['tim', 'Держу лестницу! Кто бы сказал, что я буду вешать вывеску вместе с Бахромом.', "Narvonni ushlab turibman! Bahrom bilan birga peshlavha osaman deb kim o'ylabdi.", 'I have got the ladder! Who would have thought I would be hanging a sign with Bahrom.']] },
+    { k: 'talk', if: ['help', false], l: [['usto', 'Второе сиденье больше не пустует. Дед бы улыбнулся.', "Ikkinchi o'rindiq endi bo'sh emas. Bobong jilmaygan bo'lardi.", 'The second seat is no longer empty. Your grandfather would smile.']] },
+    { k: 'talk', l: [
+      ['bah', '«Йўлдош» и «Чақмоқ» теперь ездят вместе. Быстро, но без злости.', "«Yo'ldosh» va «Chaqmoq» endi birga yuradi. Tez, lekin adovatsiz.", "“Yo'ldosh” and “Chaqmoq” ride together now. Fast, but without the anger."],
+      ['dil', 'Тетрадь закончилась. Я купила новую. Первая страница твоя.', "Daftar tugadi. Yangisini oldim. Birinchi sahifasi seniki.", 'The notebook is full. I bought a new one. The first page is yours.']] },
+    { k: 'night', on: false }] },
 ];
 export const UI = {
   tomate: ['К другу', "Do'stimning oldiga", 'Go to my friend'], waitMate: ['ждём друга', "do'stimizni kutyapmiz", 'waiting for your friend'], waitYou: ['друг ждёт вас', "do'stingiz kutyapti", 'your friend is waiting for you'], cargo: ['груз у друга, вы сопровождаете', "yuk do'stingizda, siz hamrohsiz", 'your friend has the cargo, you escort'],
   both: ['Решаете вместе: нужен одинаковый ответ.', "Birga hal qilasiz: javob bir xil bo'lishi kerak.", 'You decide together: your answers must match.'], pickHost: ['Задание выбирает друг, который вас позвал.', "Topshiriqni sizni chaqirgan do'stingiz tanlaydi.", 'The friend who invited you picks the mission.'],
   next: ['Дальше', 'Davom', 'Next'], retry: ['Ещё раз', 'Yana bir bor', 'Try again'], quit: ['Закончить', 'Tugatish', 'Stop'], train: ['Доехать поездом', 'Poyezdda yetib olish', 'Take the train'], win: ['Задание выполнено', 'Topshiriq bajarildi', 'Mission complete'], left: ['Осталось', 'Qoldi', 'Left'], knocks: ['удары', 'zarbalar', 'knocks'],
   far: ['отстаёте!', 'ortda qolyapsiz!', 'falling behind!'], near: ['слишком близко!', 'juda yaqin!', 'too close!'], start: ['Старт!', 'Start!', 'Go!'], walk: ['выйдите из машины (F)', 'mashinadan tushing (F)', 'get out of the car (F)'], found: ['Нашли!', 'Topdingiz!', 'Found it!'],
+  slow: ['не быстрее', "tezligi ko'pi bilan", 'no faster than'], kmh: ['км/ч', 'km/soat', 'km/h'], fast: ['слишком быстро!', 'juda tez!', 'too fast!'], close: ['рядом', 'yonida', 'close'],
+  f_slow: ['Слишком быстро! Груз этого не выдержал.', "Juda tez! Yuk bunga chidamadi.", 'Too fast! The cargo could not take it.'], f_gone: ['Машина ушла.', 'Mashina qochib ketdi.', 'The car got away.'], f_raceb: ['Сардор приехал первым.', 'Sardor birinchi yetib keldi.', 'Sardor got there first.'], f_lostb: ['Вы потеряли Сардора из виду.', "Sardorni ko'zdan qochirdingiz.", 'You lost sight of Sardor.'], f_seenb: ['Сардор вас заметил.', 'Sardor sizni sezib qoldi.', 'Sardor noticed you.'],
   f_time: ['Время вышло.', 'Vaqt tugadi.', 'Time is up.'], f_bump: ['Груз разбился: слишком много ударов.', "Yuk sindi: zarbalar ko'p bo'ldi.", 'The cargo broke: too many knocks.'], f_race: ['Тимур приехал первым.', 'Temur birinchi yetib keldi.', 'Timur got there first.'], f_lost: ['Вы потеряли Тимура из виду.', "Temurni ko'zdan qochirdingiz.", 'You lost sight of Timur.'], f_seen: ['Тимур вас заметил.', 'Temur sizni sezib qoldi.', 'Timur noticed you.'], f_foot: ['Вы вышли из машины.', 'Mashinadan tushdingiz.', 'You got out of the car.'], f_road: ['Не получилось проложить путь.', "Yo'l topilmadi.", 'No route could be found.'],
 };

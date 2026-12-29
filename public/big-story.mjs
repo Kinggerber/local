@@ -3,6 +3,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { makeAuto } from './autos.mjs';
 import { thin } from './big-peers.mjs';
 import { MISSIONS, WHO, UI } from './big-story-data.mjs';
+const RIDE = { sar: ['lochin', '#e0a800'] }, isCargo = (q, st) => !!(st?.max || q.bumps != null || q.slow); // машина соперника (по умолчанию — Тимур); груз, с которым нельзя как попало
 const KEY = 'pb_big_story', hyp = Math.hypot, FAR = 25000;
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.done)) return { done: s.done.filter((x) => MISSIONS.some((m) => m.id === x)), flags: s.flags || {} }; } catch { /* нет записи */ } return { done: [], flags: {} }; };
 // w: { scene, O, car, player, focus, surface, solidAt, nearEdge, spot(area,name), route, plan(x,z), navRaw, stopNav, mark, say, beep, teleport, night, lang(), earn, busy(), box: элемент, changed() }
@@ -23,7 +24,7 @@ export function createStory(w) {
     const was = st?.q.k, q = cur.steps[++step], chat = q && (q.k === 'talk' || q.k === 'choice'); clean(chat && ['go', 'talk', 'choice'].includes(was)); // собеседник остаётся рядом, пока идёт разговор
     if (!q) { const m = cur; win(m); duo?.send('state', { m: '', win: m.id, fl: flag(m) }); return; }
     if (q.if && !!S.flags[q.if[0]] !== q.if[1]) { st = { q: { k: was } }; return next(); }
-    if (chat && (was === 'find' || was === 'race')) { const k = (q.l || []).map((l) => l[0]).find((x) => x !== 'me'), s = WHO[k], c = p(); if (s) mark({ x: c.x, z: c.z, person: true, body: s.body, cfg: s.cfg }, k); }
+    if (chat && (was === 'find' || was === 'race' || was === 'catch')) { const k = (q.l || []).map((l) => l[0]).find((x) => x !== 'me'), s = WHO[k], c = p(); if (s) mark({ x: c.x, z: c.z, person: true, body: s.body, cfg: s.cfg }, k); }
     if (chat && was !== 'tail') w.greet(true);
     begin(q);
   }
@@ -39,11 +40,11 @@ export function createStory(w) {
   async function aim(q, to, my) { // конечная точка — на дороге, поэтому берём конец пути
     let r = null; if (q.k === 'go') { for (let i = 0; i < 3 && !r; i++) { r = await w.route(to.x, to.z, to.title); if (my !== turn) return; } const e = r ? r.pts[r.pts.length - 1] : [to.x, to.z], who = WHO[q.who]; Object.assign(st, { x: e[0], z: e[1], ready: true, reach: r ? 30 : 90, max: q.limit && r ? Math.max(60, r.time * q.limit + 25) : 0 }); mark({ x: e[0], z: e[1], person: true, body: q.body || who?.body, cfg: who?.cfg }, q.who, q.body); return draw(); }
     if (!player.inCar) return fail('f_foot'); r = await w.plan(to.x, to.z); if (my !== turn) return; if (!r || r.dist < 300) return fail('f_road'); const pts = thin(r.pts), D = [0]; for (let i = 1; i < pts.length; i++) D.push(D[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const yaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), tail = q.k === 'tail'; Object.assign(car, { x: pts[0][0], z: pts[0][1], yaw, v: 0, steer: 0 }); car.y = w.surface(car.x, car.z, 1e4) + 0.1; const e = pts[pts.length - 1];
-    foe(pts, D, yaw, tail);
+    const yaw = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), tail = q.k !== 'race'; Object.assign(car, { x: pts[0][0], z: pts[0][1], yaw, v: 0, steer: 0 }); car.y = w.surface(car.x, car.z, 1e4) + 0.1; const e = pts[pts.length - 1];
+    foe(pts, D, yaw, tail, q.foe); if (q.k === 'catch') { rival.s = 70; drive(0); }
     w.navRaw(pts, to.title); if (!tail) mark({ x: e[0], z: e[1] }); Object.assign(st, { x: e[0], z: e[1], ready: true, go: simT + 3, said: 9 }); draw();
   }
-  function foe(pts, D, yaw, tail) { rival = { g: makeAuto('shunqor', '#c81e1e'), pts, D, s: tail ? 38 : 1, v: 0, off: tail ? 0 : 3.2, yaw, x: 0, z: 0, len: D[D.length - 1] }; rival.g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(rival.g); drive(0); }
+  function foe(pts, D, yaw, tail, id) { rival = { g: makeAuto(...(RIDE[id] || ['shunqor', '#c81e1e'])), pts, D, s: tail ? 38 : 1, v: 0, off: tail ? 0 : 3.2, yaw, x: 0, z: 0, len: D[D.length - 1] }; rival.g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(rival.g); drive(0); }
   function drive(dt, want = 0) { // соперник едет по пути и сбрасывает скорость перед поворотами
     const r = rival; r.v += Math.max(-9 * dt, Math.min(5.5 * dt, want - r.v)); r.s = Math.min(r.len, r.s + r.v * dt); let i = 1; while (i < r.pts.length - 1 && r.D[i] < r.s) i++; const a = r.pts[i - 1], b = r.pts[i], l = r.D[i] - r.D[i - 1] || 1, t = Math.max(0, (r.s - r.D[i - 1]) / l), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, yaw = Math.atan2(dx, dz), f = dt ? 1 - Math.exp(-dt * 5) : 1;
     const gx = a[0] + (b[0] - a[0]) * t - dz * r.off, gz = a[1] + (b[1] - a[1]) * t + dx * r.off, ox = r.x, oz = r.z; r.x += (gx - r.x) * (dt ? 1 - Math.exp(-dt * 9) : 1); r.z += (gz - r.z) * (dt ? 1 - Math.exp(-dt * 9) : 1); r.yaw += Math.atan2(Math.sin(yaw - r.yaw), Math.cos(yaw - r.yaw)) * f;
@@ -68,13 +69,15 @@ export function createStory(w) {
     if (st.far) { if (hyp(st.spot.x - c.x, st.spot.z - c.z) < FAR) { clean(); begin(q); } return; } if (!st.ready) return; st.t += dt;
     if (q.k === 'go') {
       if (st.max && st.t > st.max) return fail('f_time'); if (car.bumps !== bumps0) { bumps0 = car.bumps; if (st.t - st.hitAt > 1.2) st.knocks++; st.hitAt = st.t; } /* скользнул вдоль стены — один удар */ if (q.bumps != null && st.knocks > q.bumps) return fail('f_bump');
-      const near = hyp(c.x - st.x, c.z - st.z) < st.reach && (!player.inCar || Math.abs(car.v) < 0.7), m = !st.max && q.bumps == null ? mate() : null, near2 = !m || m.withMe || (hyp(m.x - st.x, m.z - st.z) < st.reach + 30 && Math.abs(m.v) < 3); st.wait = near === near2 || !m ? 0 : near ? 1 : 2; st.hold = near && near2 ? st.hold + dt : 0; if (st.hold > 0.8) next(); return;
+      if (q.slow) { st.bad = Math.abs(car.v) * 3.6 > q.slow + 4 && player.inCar ? st.bad + dt : Math.max(0, st.bad - dt); if (st.bad > 3) return fail('f_slow'); }
+      const near = hyp(c.x - st.x, c.z - st.z) < st.reach && (!player.inCar || Math.abs(car.v) < 0.7), m = !isCargo(q, st) ? mate() : null, near2 = !m || m.withMe || (hyp(m.x - st.x, m.z - st.z) < st.reach + 30 && Math.abs(m.v) < 3); st.wait = near === near2 || !m ? 0 : near ? 1 : 2; st.hold = near && near2 ? st.hold + dt : 0; if (st.hold > 0.8) next(); return;
     }
     if (q.k === 'find') { for (const o of [...items]) if (!player.inCar && hyp(o.x - c.x, o.z - c.z) < 2.2) take(o); if (!items.length) next(); return; }
     if (!player.inCar) return fail('f_foot'); if (simT < st.go) { const n = Math.ceil(st.go - simT); if (n !== st.said) { st.said = n; w.say(String(n)); w.beep(0.3, 520); } car.v = 0; return; } if (st.said !== 0) { st.said = 0; w.say(L(UI.start)); w.beep(0.5, 900); }
     const d = hyp(rival.x - car.x, rival.z - car.z), left = hyp(car.x - st.x, car.z - st.z), m2 = mate(), dd = m2 ? Math.min(d, hyp(rival.x - m2.x, rival.z - m2.z)) : d; st.d = d; // вдвоём считается тот, кто ближе
-    if (q.k === 'race') { const lead = rival.s - mine(); drive(dt, Math.min(corner(rival), q.sp * (lead > 120 ? 0.72 : lead > 50 ? 0.88 : lead < -80 ? 1.12 : 1))); st.lead = lead; if (left < 24) return next(); if (rival.s >= rival.len - 4) return fail('f_race'); return; }
-    drive(dt, Math.min(corner(rival), dd > 100 ? q.sp * 0.75 : q.sp)); st.bad = dd > 140 || (dd < 12 && rival.v > 3) ? st.bad + dt : Math.max(0, st.bad - dt * 2); if (st.bad > (dd < 12 ? 4 : 9)) return fail(dd < 12 ? 'f_seen' : 'f_lost'); if (rival.s >= rival.len - 4 && dd < 140) next();
+    if (q.k === 'race') { const lead = rival.s - mine(); drive(dt, Math.min(corner(rival), q.sp * (lead > 120 ? 0.72 : lead > 50 ? 0.88 : lead < -80 ? 1.12 : 1))); st.lead = lead; if (left < 24) return next(); if (rival.s >= rival.len - 4) return fail(q.foe ? 'f_raceb' : 'f_race'); return; }
+    if (q.k === 'catch') { st.close = dd < 18 ? (st.close || 0) + dt : st.close || 0; st.knocks = Math.floor(st.close); drive(dt, Math.min(corner(rival), dd > 150 ? q.sp * 0.7 : q.sp)); st.bad = dd > 350 ? st.bad + dt : 0; if (st.close >= q.hold) return next(); if (st.bad > 9 || rival.s >= rival.len - 4) fail('f_gone'); return; }
+    drive(dt, Math.min(corner(rival), dd > 100 ? q.sp * 0.75 : q.sp)); st.bad = dd > 140 || (dd < 12 && rival.v > 3) ? st.bad + dt : Math.max(0, st.bad - dt * 2); if (st.bad > (dd < 12 ? 4 : 9)) return fail((dd < 12 ? 'f_seen' : 'f_lost') + (q.foe ? 'b' : '')); if (rival.s >= rival.len - 4 && dd < 140) next();
   }
   // ---- вдвоём: хозяин ведёт задание и рассылает снимок шага, гость показывает его у себя (тексты — свои, на своём языке) ----
   let pubT = 0, pubKey = '', pathTurn = -1; const r1 = (v) => Math.round((v || 0) * 10) / 10;
@@ -101,8 +104,8 @@ export function createStory(w) {
     if (mkey !== duo.mk) { duo.mk = mkey; const h = s.mk && WHO[s.mk[2]]; mark(s.mk ? { x: s.mk[0], z: s.mk[1], ...(h ? { person: true, body: /^[mw]_[a-z]+$/.test(s.mk[3]) ? s.mk[3] : h.body, cfg: h.cfg } : {}) } : null); }
     Object.assign(st, { far: s.far, ready: s.ready, x: s.x, z: s.z, max: s.max, t: s.t, knocks: s.knocks, total: s.total, wait: s.wait }); votes = [s.votes[1], s.votes[0]];
     if (s.night !== !!S.wasNight) { S.wasNight = s.night; w.night(s.night); }
-    if (q.k === 'race' || q.k === 'tail') {
-      if (s.path && !rival) { const D = [0]; for (let i = 1; i < s.path.length; i++) D.push(D[i - 1] + hyp(s.path[i][0] - s.path[i - 1][0], s.path[i][1] - s.path[i - 1][1])); foe(s.path, D, Math.atan2(s.path[1][0] - s.path[0][0], s.path[1][1] - s.path[0][1]), q.k === 'tail'); rival.s = s.rs; st.said = 9; w.navRaw(s.path, st.spot?.title || ''); place(); }
+    if (q.k === 'race' || q.k === 'tail' || q.k === 'catch') {
+      if (s.path && !rival) { const D = [0]; for (let i = 1; i < s.path.length; i++) D.push(D[i - 1] + hyp(s.path[i][0] - s.path[i - 1][0], s.path[i][1] - s.path[i - 1][1])); foe(s.path, D, Math.atan2(s.path[1][0] - s.path[0][0], s.path[1][1] - s.path[0][1]), q.k !== 'race', q.foe); rival.s = s.rs; st.said = 9; w.navRaw(s.path, st.spot?.title || ''); place(); }
       else if (s.ready && s.talk === -1 && !rival && simT - (duo.sync || -9) > 1) { duo.sync = simT; act('sync'); }
       if (rival) { st.go = simT + s.go; const e = s.rs - rival.s; rival.s += Math.abs(e) > 15 ? e : e * 0.3; rival.want = s.rv; }
     } else { const nk = s.far ? 'far' : s.ready && q.k === 'go' ? 'go' : ''; if (nk && nk !== duo.nav && !duo.jump) { duo.nav = nk; const t = nk === 'far' ? st.spot : { x: s.x, z: s.z, title: st.spot.title }; w.route(t.x, t.z, t.title); } }
@@ -122,7 +125,7 @@ export function createStory(w) {
   function frame() { items.forEach((o, i) => { o.g.position.set(o.x - O.x, w.surface(o.x, o.z, p().y + 4) + 1, o.z - O.z); o.g.children[0].rotation.y = simT * 2 + i; o.g.children[0].position.y = Math.sin(simT * 2.4 + i) * 0.15; }); }
   const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
   function goal() { // строка цели для экрана
-    if (!cur || !st || talk) return ''; const q = st.q; if (!q.goal) return ''; let s = L(q.goal); if (guest() && q.k === 'go' && (st.max || q.bumps != null)) s = `${L(UI.cargo)}: ${s}`; if (st.wait) s += ` · ${L((st.wait === 1) !== guest() ? UI.waitMate : UI.waitYou)}`; if (st.max) s += ` · ⏱ ${mmss(st.max - st.t)}`; if (q.bumps != null) s += ` · ${L(UI.knocks)} ${st.knocks}/${q.bumps}`;
+    if (!cur || !st || talk) return ''; const q = st.q; if (!q.goal) return ''; let s = L(q.goal); if (guest() && q.k === 'go' && isCargo(q, st)) s = `${L(UI.cargo)}: ${s}`; if (st.wait) s += ` · ${L((st.wait === 1) !== guest() ? UI.waitMate : UI.waitYou)}`; if (st.max) s += ` · ⏱ ${mmss(st.max - st.t)}`; if (q.bumps != null) s += ` · ${L(UI.knocks)} ${st.knocks}/${q.bumps}`; if (q.slow) s += ` · ${L(UI.slow)} ${q.slow} ${L(UI.kmh)}${st.bad > 0 ? ' · ' + L(UI.fast) : ''}`; if (q.k === 'catch' && st.d != null) s += ` · ${Math.round(st.d)} m · ${L(UI.close)} ${st.knocks}/${q.hold}`;
     if (q.k === 'find' && items.length) { const c = p(), n = Math.min(...items.map((o) => hyp(o.x - c.x, o.z - c.z))); s += ` · ${st.total - items.length}/${st.total} · ${Math.round(n)} m${player.inCar ? ' · ' + L(UI.walk) : ''}`; } if (q.k === 'tail' && st.d != null) s += ` · ${Math.round(st.d)} m${st.d > 110 ? ' · ' + L(UI.far) : st.d < 14 ? ' · ' + L(UI.near) : ''}`; if (q.k === 'race' && st.lead != null) s += ` · ${st.lead > 0 ? '−' : '+'}${Math.abs(Math.round(st.lead))} m`; return s;
   }
   function draw() { // окно разговора; текст наш, но всё равно только через textContent
@@ -135,6 +138,6 @@ export function createStory(w) {
     start, stop, answer, train, tick, frame, goal, get on() { return !!cur; }, get talking() { return !!talk; }, hold: () => !!cur && (!!talk || (!!rival && simT < (st?.go || 0))), get racing() { return !!rival; }, get rival() { return rival; }, points: () => items.map((o) => [o.x, o.z]).concat(rival ? [[rival.x, rival.z]] : []),
     get far() { if (st?.far) return L(UI.train); if (!guest() || !cur) return ''; const m = mate(), c = p(); return m && !m.driving && hyp(m.x - c.x, m.z - c.z) > 1000 ? L(UI.tomate) : ''; }, pair, unpair, apply, act: onAct, get duo() { return duo && { role: duo.role, mate: duo.mate }; }, enter() { if (!talk) return false; if (!talk.choice && !talk.fail) answer('ok'); return true; },
     list: () => MISSIONS.map((m) => ({ id: m.id, chapter: m.ch ? L(m.ch) : '', title: L(m.t), pay: m.pay, done: S.done.includes(m.id), open: open(m) && !guest(), now: cur === m })), get data() { return S; }, state: () => ({ id: cur?.id, step, kind: st?.q.k, ready: !!st?.ready, x: st?.x, z: st?.z, far: !!st?.far, items: items.map((o) => [o.x, o.z]), fail: talk?.fail || null, choice: !!talk?.choice }),
-    moved() { if (!guest() && cur && !st?.far && (st?.q.k !== 'go' || st.max || st.q.bumps != null) && !talk && st) fail(st.q.k === 'tail' ? 'f_lost' : 'f_time'); }, dispose() { clean(); [gem, gemM, postG, postM].forEach((q) => q.dispose()); },
+    moved() { if (!guest() && cur && !st?.far && (st?.q.k !== 'go' || isCargo(st.q, st)) && !talk && st) fail(st.q.k === 'tail' ? (st.q.foe ? 'f_lostb' : 'f_lost') : st.q.k === 'catch' ? 'f_gone' : 'f_time'); }, dispose() { clean(); [gem, gemM, postG, postM].forEach((q) => q.dispose()); },
   };
 }
