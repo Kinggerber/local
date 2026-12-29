@@ -2,6 +2,7 @@
 // На сервер уходит только место в игре, облик и машина; настоящее местоположение сюда не попадает.
 import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter, tagSprite } from './world.mjs';
+import { heroPerson } from './big-people.mjs';
 import { makeAuto } from './autos.mjs';
 
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), hyp = Math.hypot;
@@ -18,7 +19,7 @@ export function createPeers(w) {
   async function join(p) {
     leave(p.id); const s = { id: p.id, handle: p.handle, g: new THREE.Group(), x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, tyaw: p.yaw || 0, anim: p.anim || 'idle', inCar: !!p.car, v: p.v || 0, cc: p.cc, ck: p.ck, ride: p.ride || null, at: simT }; peers.set(p.id, s); scene.add(s.g);
     s.tag = tagSprite(p.handle); s.tag.scale.multiplyScalar(1.9); s.g.add(s.tag);
-    try { const c = await createCharacter(p.body, p.cfg || {}); if (peers.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.char = c; s.g.add(c.group); c.play('idle', 0); } catch {}
+    try { const c = await heroPerson(p.body, p.cfg || {}).catch(() => createCharacter(p.body, p.cfg || {})); if (peers.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.char = c; s.g.add(c.group); c.play('idle', 0); } catch {}
   }
   function moved(id, d) {
     const s = peers.get(id); if (!s) return; if (hyp(d.x - s.tx, d.z - s.tz) > 150) { if (ride === s) out(t('Друг перенёсся — вы вышли')); s.x = d.x; s.y = d.y; s.z = d.z; }

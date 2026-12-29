@@ -44,9 +44,12 @@ function pickPaint() { const total = STREET.reduce((a, [, w]) => a + w, 0); let 
 
 // ---------- материалы ----------
 const mats = new Set(), paints = new Map(), signMat = {}; let envTex = null, brakeMat = null, headMat = null, opticsMat = null, night = false;
-const lit = (m, k = 1) => { m.userData.env = k; m.envMap = envTex; m.envMapIntensity = night ? 0.12 : k; mats.add(m); return m; };
+const lit = (m, k = 1) => { m.userData.env = k; m.envMap = envTex; m.envMapIntensity = night && !skyEnv ? 0.12 : k; mats.add(m); return m; };
 // отражения улицы: небо, горизонт с домами, асфальт — вместо студийной комнаты
+let skyEnv = false; // отражается настоящее небо мира, а не студия
+export function setAutoEnv(e) { skyEnv = true; envTex = e; for (const m of mats) { m.envMap = e; m.needsUpdate = true; } }
 export function autoEnv(renderer) {
+  skyEnv = false;
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), s = g.createLinearGradient(0, 0, 0, 262); [[0, '#3f73b5'], [0.55, '#8db7de'], [1, '#e6eef2']].forEach((q) => s.addColorStop(...q)); g.fillStyle = s; g.fillRect(0, 0, 1024, 262);
   const r = g.createLinearGradient(0, 256, 0, 512); [[0, '#77756f'], [0.25, '#4b4b4b'], [1, '#333']].forEach((q) => r.addColorStop(...q)); g.fillStyle = r; g.fillRect(0, 256, 1024, 256);
   let x = 0, i = 0; while (x < 1024) { const w = 18 + ((i * 37) % 46), t = 8 + ((i * 53) % 34); g.fillStyle = ['#a89f90', '#8d8a85', '#c0b7a5', '#4d6144', '#55694a'][i % 5]; g.fillRect(x, 258 - t, w, t); x += w + ((i * 13) % 14); i++; }
@@ -72,7 +75,7 @@ function paintMat(K, color) {
 const glassMats = {}; const glassMat = (a) => (glassMats[a] ??= lit(new THREE.MeshPhysicalMaterial({ color: '#07090b', roughness: 0.03, metalness: 0, transparent: true, opacity: a, depthWrite: false, side: THREE.DoubleSide }), 1.4));
 const lampMat = (map) => { const m = lit(new THREE.MeshStandardMaterial({ map, roughness: 0.12, metalness: 0, emissive: '#fff', emissiveMap: map, emissiveIntensity: night ? 1.9 : 0.12 })); m.userData.lamp = 1; return m; };
 // Включить фары и фонари (вызывается миром, когда темнеет)
-export function setAutoLights(dark) { night = !!dark; if (headMat) headMat.visible = night; for (const m of mats) { m.envMapIntensity = dark ? 0.12 : m.userData.env; if (m.userData.lamp) m.emissiveIntensity = dark ? 1.9 : 0.12; } for (const k in signMat) signMat[k].emissiveIntensity = dark ? 0.9 : 0.15; }
+export function setAutoLights(dark) { night = !!dark; if (headMat) headMat.visible = night; for (const m of mats) { m.envMapIntensity = dark && !skyEnv ? 0.12 : m.userData.env; if (m.userData.lamp) m.emissiveIntensity = dark ? 1.9 : 0.12; } for (const k in signMat) signMat[k].emissiveIntensity = dark ? 0.9 : 0.15; }
 function sign(text, bg, fg, w = 256, h = 64) {
   if (signMat[text]) return signMat[text]; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = `bold ${h * 0.7}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h * 0.54);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (signMat[text] = new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: 0.15, roughness: 0.4 }));

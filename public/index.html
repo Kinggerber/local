@@ -5980,7 +5980,7 @@ function drawBigPanel(g) {
   $('worldPanel').innerHTML = `<p class="block-title">Большая карта: вся страна 1:1</p>
     <p class="muted" style="font-size:13px;margin:0 0 8px">Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в пятнадцати городах: в Ташкенте, Самарканде, Бухаре, Хиве и почти во всех областных центрах. Другие города добавим по очереди.</p>
     <div class="chipset"><button type="button" class="secondary" data-big="car">🚗 Сесть / выйти (F)</button><button type="button" class="secondary" data-big="map">🗺 Карта (M)</button><button type="button" class="secondary" data-big="view">🎥 Вид (C)</button>
-      <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
+      <button type="button" class="secondary" data-big="day">☀️ День</button><button type="button" class="secondary" data-big="eve">🌇 Вечер</button><button type="button" class="secondary" data-big="night">🌙 Ночь</button><button type="button" class="secondary" data-big="photo">📸 Снимок</button></div>
     ${g ? `<p class="block-title" style="margin-top:12px">Сюжет «Йўлдош»</p><div id="bigStory"></div><p class="block-title" style="margin-top:12px">Вместе с друзьями</p><div id="bigTogether"></div><p class="block-title" style="margin-top:12px">Гараж</p><div id="bigGarage"></div><p class="block-title" style="margin-top:12px">Права и штрафы</p><div id="bigRules"></div><p class="block-title" style="margin-top:12px">Работа</p><div id="bigWork"></div>` : ''}
     ${g?.famous ? `<p class="block-title" style="margin-top:12px">Знаменитые места</p><div class="chipset">${g.famous().map((q) => `<button type="button" class="secondary" data-bigsee="${q.id}" title="${esc(q.city)}" data-noi18n>🕌 ${esc(q.name)}</button>`).join('').replace(/🕌 (?=[^<]*(Телебашня|Teleminora|TV Tower|Гостиница|mehmonxonasi|Hotel))/g, '🏙 ')}</div>` : ''}
     <p class="block-title" style="margin-top:12px">Подробные районы</p>
@@ -5995,7 +5995,7 @@ function drawBigPanel(g) {
 $('worldPanel').addEventListener('click', (e) => {
   const b = e.target.closest('[data-big],[data-bigarea],[data-biggo],[data-bigspot],[data-bigsee]'); if (!b || !game?.big) return; const d = b.dataset; Sound.click();
   if (d.bigsee) game.visit(d.bigsee); else if (d.bigspot) game.teleport(...d.bigspot.split(',').map(Number)); else if (d.bigarea) game.goArea(d.bigarea); else if (d.biggo) game.travel(d.biggo);
-  else if (d.big === 'car') game.toggleCar(); else if (d.big === 'map') game.toggleMap(); else if (d.big === 'view') game.toggleView(); else if (d.big === 'day') game.setNight(false); else if (d.big === 'night') game.setNight(true);
+  else if (d.big === 'car') game.toggleCar(); else if (d.big === 'map') game.toggleMap(); else if (d.big === 'view') game.toggleView(); else if (d.big === 'day') game.setNight(false); else if (d.big === 'eve') game.setDay('eve'); else if (d.big === 'night') game.setNight(true);
   else if (d.big === 'photo') { const a = document.createElement('a'); a.href = game.snapshot(); a.download = 'local-map.jpg'; a.click(); }
   $('worldView').scrollIntoView({ block: 'nearest', behavior: 'instant' }); document.querySelector('#worldView canvas')?.focus({ preventScroll: true });
 });
