@@ -2,7 +2,7 @@
 Большая карта	Katta xarita	Big map
 Большая карта: вся страна 1:1	Katta xarita: butun mamlakat 1:1	Big map: the whole country at 1:1
 Узбекистан 1:1	O'zbekiston 1:1	Uzbekistan 1:1
-Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в Ташкенте, Самарканде, Бухаре, Хиве, Фергане, Андижане, Намангане и Коканде. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa Toshkent, Samarqand, Buxoro, Xiva, Farg'ona, Andijon, Namangan va Qo'qonda. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover Tashkent, Samarkand, Bukhara, Khiva, Fergana, Andijan, Namangan and Kokand. Other cities will be added one by one.
+Километр здесь — настоящий километр. Главные дороги, реки, рельеф и названия — по всей стране, а улицы и дома до каждого двора — в пятнадцати городах: в Ташкенте, Самарканде, Бухаре, Хиве и почти во всех областных центрах. Другие города добавим по очереди.	Bu yerda kilometr — haqiqiy kilometr. Asosiy yo'llar, daryolar, relyef va nomlar butun mamlakat bo'yicha, ko'chalar va uylar esa o'n besh shaharda: Toshkent, Samarqand, Buxoro, Xiva va deyarli barcha viloyat markazlarida. Boshqa shaharlarni navbat bilan qo'shamiz.	A kilometre here is a real kilometre. Main roads, rivers, terrain and place names cover the whole country; streets and houses down to every yard cover fifteen cities: Tashkent, Samarkand, Bukhara, Khiva and almost all regional centres. Other cities will be added one by one.
 Подробные районы	Batafsil hududlar	Detailed areas
 Ташкент — центр	Toshkent — markaz	Tashkent — centre
 Сесть / выйти (F)	O'tirish / chiqish (F)	Get in / out (F)
@@ -242,7 +242,7 @@ G — выйти	G — tushish	G — get out
 Прервать	To'xtatish	Stop
 Права для сюжета не нужны, но камеры работают. В другой город можно ехать самому или поездом. Герои и фирмы вымышлены	Hikoya uchun guvohnoma kerak emas, lekin kameralar ishlaydi. Boshqa shaharga o'zingiz yoki poyezdda borasiz. Qahramonlar va firmalar to'qima	No licence is needed for the story, but the cameras work. You can drive to another city or take the train. The characters and firms are fictional
 Вид из салона	Salondan ko'rinish	Cabin view
-(почти все примерные: на открытой карте здесь отмечены только улицы)	(deyarli barchasi taxminiy: ochiq xaritada bu yerda faqat ko'chalar belgilangan)	(almost all are approximate: the open map only has the streets here)
+(большая часть примерная: на открытой карте здесь отмечено мало домов)	(ko'pchiligi taxminiy: ochiq xaritada bu yerda uylar kam belgilangan)	(mostly approximate: the open map has few houses here)
 Сюжет вдвоём	Syujet ikki kishi bo'lib	Story for two
 Вы вышли из пары	Siz juftlikdan chiqdingiz	You left the pair
 Друг вышел из сюжета	Do'stingiz syujetdan chiqdi	Your friend left the story
@@ -254,3 +254,5 @@ G — выйти	G — tushish	G — get out
 Друг уже проходит сюжет с кем-то	Do'stingiz syujetni boshqa birov bilan o'tyapti	Your friend is already playing the story with someone
 Друга нет на карте	Do'stingiz xaritada yo'q	Your friend is not on the map
 Сейчас позвать в сюжет нельзя	Hozir syujetga chaqirib bo'lmaydi	You cannot invite to the story right now
+🏙 В город	🏙 Shaharga	🏙 Go to the city
+домов:	uylar:	houses:

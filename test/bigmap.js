@@ -60,13 +60,13 @@ const sfx = Date.now().toString(36);
   assert(s.traffic.length > 2 && s.traffic.some((t) => t.v > 3), 'на улицах едут машины: ' + s.traffic.length);
 
   // районы города: дома и улицы есть и на окраинах
-  for (const n of ['Сергели', 'Юнусабад']) { await page.click(`[data-bigspot]:text-is("${n}")`); await page.waitForFunction((q) => { const t = pbGame.areas()[0].spots.find((v) => v.name === q), st = pbGame.state(); return st.loaded && Math.hypot(st.x - t.x, st.z - t.z) < 900; }, n, { timeout: 60000 }); s = await state(); assert(s.buildings > 150 && s.town + s.place, `${n}: домов вокруг ${s.buildings}, ${s.place}`); }
+  for (const n of ['Сергели', 'Юнусабад']) { await page.evaluate((n) => { [...document.querySelectorAll('[data-bigspot]')].find((b) => b.textContent === n).closest('details').open = true; }, `${n}`); await page.click(`[data-bigspot]:text-is("${n}")`); await page.waitForFunction((q) => { const t = pbGame.areas()[0].spots.find((v) => v.name === q), st = pbGame.state(); return st.loaded && Math.hypot(st.x - t.x, st.z - t.z) < 900; }, n, { timeout: 60000 }); s = await state(); assert(s.buildings > 150 && s.town + s.place, `${n}: домов вокруг ${s.buildings}, ${s.place}`); }
 
   // переезд из панели: Самарканд, другой конец страны
   await page.click('[data-biggo="Самарканд"]'); await page.waitForFunction(() => pbGame.state().loaded && pbGame.state().lon < 68, null, { timeout: 60000 }); s = await state();
   assert(Math.abs(s.lat - 39.65) < 0.2 && Math.abs(s.lon - 66.96) < 0.25 && s.off !== null && s.off < 15, 'Самарканд: на настоящей дороге, ' + s.place);
   s = await state(); assert(s.buildings > 100, 'Самарканд с домами: ' + s.buildings);
-  await page.evaluate(() => pbGame.travel('Нукус')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.tiles === 0 && q.lat > 42; }, null, { timeout: 60000 }); assert(true, 'подробные улицы выгружены из памяти');
+  await page.evaluate(() => pbGame.travel('Муйнак')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.tiles === 0 && q.lat > 43; }, null, { timeout: 60000 }); assert(true, 'подробные улицы выгружены из памяти');
   await page.evaluate(() => pbGame.travel('Самарканд')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.lat < 40; }, null, { timeout: 60000 });
 
   // карта: открыть, отдалить, нажать — переехать

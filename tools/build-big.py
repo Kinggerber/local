@@ -418,7 +418,7 @@ def merge(over):
     return out
 
 # города, где на карте OSM отмечены почти только улицы: пустые места вдоль жилых улиц занимаем примерными домами
-FILL = {'kokand'}
+FILL = {'kokand', 'termez'}
 def infill(A, els):
     x0, z0 = A['x0'], A['z0']; W, Hh = A['x1'] - x0, A['z1'] - z0; im = Image.new('L', (W, Hh)); d = ImageDraw.Draw(im); q = lambda p: [(x - x0, z - z0) for x, z in p]; rnd = random.Random(11); streets = []
     half = {'motorway': 13, 'trunk': 12, 'primary': 11, 'secondary': 9, 'tertiary': 6.5, 'unclassified': 5, 'residential': 4, 'living_street': 3.5, 'service': 3, 'track': 3}
@@ -487,7 +487,7 @@ def detail(A, dt, D, edges, name_idx):
         typ = 5 if kind in ('mosque', 'church', 'cathedral', 'temple') or 'place_of_worship' in am else 4 if kind in ('garage', 'garages', 'industrial', 'warehouse', 'service', 'shed', 'hangar') else 6 if kind in ('roof', 'carport') or t.get('building:part') == 'roof' else 1 if kind in ('apartments', 'residential', 'dormitory') else 3 if kind in ('school', 'university', 'kindergarten', 'hospital', 'civic', 'public', 'government', 'college') or re.search('school|univers|college|theatre|museum|hospital|clinic|kindergarten|library', am) else 2 if kind in ('commercial', 'office', 'hotel', 'retail', 'supermarket', 'mall') or am else 0
         src = own or t; hist = src.get('historic', '')
         if hist in ('building', 'monument', 'mausoleum', 'madrasa', 'tomb', 'mosque', 'castle', 'fort', 'caravanserai', 'minaret', 'city_gate') or kind in ('mosque', 'mausoleum', 'madrasa', 'minaret') or re.search('madrasa|мадраса|медресе|masjid|мечет|maqbara|мавзол|minor[ai]|минарет|xonaqo', (src.get('name', '') + ' ' + src.get('name:uz', '') + ' ' + src.get('name:ru', '')).lower()): typ = 8 # старинное: кирпич, арки, изразцы
-        if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 8 if 'Xudoyorxon' in src.get('name', '') else 9 # крепость: глина и кирпич без изразцов; дворец Худояр-хана — в изразцах
+        if hist in ('city_gate', 'castle', 'fort', 'citywalls') or src.get('barrier') == 'city_wall': typ = 8 if 'Xudoyorxon' in src.get('name', '') else 10 if 'Saodat' in src.get('name', '') else 9 # крепость: глина и кирпич без изразцов; дворец Худояр-хана — в изразцах
         elif hist and t.get('man_made') == 'tower' and 'brick' in t.get('building:material', ''): typ = 11 # кирпичный минарет ярусами, без куполов между ними
         elif typ == 8 and A['id'] in ('bukhara', 'khiva') and a < 1500 and t.get('man_made') != 'tower': typ = 10 # в Бухаре и Хиве старина почти вся из голого кирпича
         h, lv = numf(t.get('height')), numf(t.get('building:levels')); jit = int(hashlib.md5(f'{c[0]:.0f},{c[1]:.0f}'.encode()).hexdigest()[:4], 16) / 65535
@@ -509,6 +509,31 @@ def detail(A, dt, D, edges, name_idx):
         if mh < 3: od.polygon(px(p), fill=1); od.line(px(p + p[:1]), fill=1, width=3)
     # дороги — в сетку занятости
     for w, P in edges: od.line(px(P), fill=2 if w['c'] <= 5 else 3, width=max(1, round(w['w'] + (5 if w['c'] <= 3 else 2 if w['c'] <= 5 else .6))))
+    # канал рядом с дорогой уже: ширина на карте почти нигде не указана, а вода не должна заливать полосу
+    rim = Image.new('L', (W, Hh)); rd = ImageDraw.Draw(rim)
+    for w, P in edges:
+        if w['c'] <= 5 and not w['br'] and not w['tn']: rd.line(px(P), fill=1, width=max(1, round(w['w'] + 1)))
+    RM = np.array(rim)
+    def ribbons(g, wd):
+        out = []; cur = [g[0]]; cw = None
+        for (ax, az), (bx, bz) in zip(g, g[1:]):
+            L = math.dist((ax, az), (bx, bz)); n = max(1, math.ceil(L / 20))
+            if L < .01: continue
+            nx, nz = -(bz - az) / L, (bx - ax) / L
+            for i in range(n):
+                free = wd / 2; seen = 0
+                for f in (.1, .3, .5, .7, .9):
+                    q = (i + f) / n; x, z = ax + (bx - ax) * q - x0, az + (bz - az) * q - z0
+                    hit = lambda o: 0 <= (X := int(x + nx * o)) < W and 0 <= (Z := int(z + nz * o)) < Hh and RM[Z, X]
+                    if hit(0): continue # здесь дорога идёт поверх
+                    o = 1; seen += 1
+                    while o < free and not hit(o) and not hit(-o): o += 1
+                    free = min(free, o)
+                k = 0 if not seen else wd if free >= wd / 2 else max(1.5, round(free * 2 - 1)); e = (ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n)
+                if cw is not None and k != cw: out.append((cw, cur)); cur = [cur[-1]] # ширина 0 — канал под дорогой, воду не рисуем
+                cw = k; cur.append(e)
+        if len(cur) > 1: out.append((cw, cur))
+        return [q for q in out if q[0]]
     polys = []
     for e in els:
         t = e.get('tags', {}); lu, le, na = t.get('landuse'), t.get('leisure'), t.get('natural')
@@ -526,8 +551,9 @@ def detail(A, dt, D, edges, name_idx):
                 k = key(*cen(p)); polys.append((kd, p))
                 if ok(k): D[k]['g'].append([kd, delta(p, k[0] * DT, k[1] * DT)])
         elif t.get('waterway') and e['type'] == 'way' and not t.get('tunnel'):
-            g = geom(e); wd = numf(t.get('width')) or {'river': 18, 'canal': 9}.get(t['waterway'], 3); od.line(px(g), fill=4, width=round(wd + 1)); k = key(*g[len(g) // 2])
-            if ok(k): D[k]['l'].append([round(wd * 10), delta(simplify(g, .4), k[0] * DT, k[1] * DT)])
+            for wd, g in ribbons(geom(e), numf(t.get('width')) or {'river': 18, 'canal': 9}.get(t['waterway'], 3)):
+                od.line(px(g), fill=4, width=round(wd + 1)); k = key(*g[len(g) // 2])
+                if ok(k): D[k]['l'].append([round(wd * 10), delta(simplify(g, .4), k[0] * DT, k[1] * DT)])
         elif t.get('barrier') in ('wall', 'fence') and e['type'] == 'way':
             g = simplify(geom(e), .4); k = key(*g[len(g) // 2])
             if ok(k): D[k]['f'].append([0 if t['barrier'] == 'wall' else 1, delta(g, k[0] * DT, k[1] * DT)])
