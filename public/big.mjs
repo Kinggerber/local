@@ -25,9 +25,9 @@ import { wallMat, fenceMat, sideMat, createTrees, pickSpecies, signMesh, propGeo
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
 const QUAL = { // det — радиус подробных кусков, near — рельеф вблизи (кусков 512 м), far — дальность ближней сцены
-  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, people: 9, near: 2, far: 5200, wild: 1, leaf: 50, sign: 110, drops: 2200, grass: 0, lens: false },
-  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, people: 26, near: 3, far: 6500, wild: 2, leaf: 75, sign: 200, drops: 6500, grass: 15000, grassR: 21, lens: true },
-  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, people: 46, near: 4, far: 7500, wild: 3, leaf: 115, sign: 300, drops: 11000, grass: 36000, grassR: 32, lens: true },
+  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, people: 9, near: 2, far: 5200, wild: 1, leaf: 40, sign: 110, drops: 2200, grass: 0, lens: false },
+  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, people: 26, near: 3, far: 6500, wild: 2, leaf: 55, sign: 200, drops: 6500, grass: 15000, grassR: 21, lens: true },
+  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, people: 46, near: 4, far: 7500, wild: 3, leaf: 100, sign: 300, drops: 11000, grass: 36000, grassR: 32, lens: true },
 };
 const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const tl = (s) => globalThis.I18N?.t?.(s) ?? s;
