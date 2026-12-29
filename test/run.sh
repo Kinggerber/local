@@ -100,6 +100,8 @@ node test/bigtogether.js
 node test/bigstory.js
 node test/bigphone.js
 node test/bigcabin.js
+node test/bigduo.js
+node test/bigduo2.js
 node test/gates.js
 node test/friend-gates.js
 node test/uzmulti.js

@@ -72,6 +72,7 @@ export function createPeers(w) {
   }
   return {
     peers, tick, join, leave, moved, sit, out: () => out(), nearCar, clear() { for (const id of [...peers.keys()]) leave(id); }, get ride() { return ride; }, get race() { return race; }, raceSet, raceEnd,
+    mate(id) { const s = peers.get(id); return s ? { x: s.tx, z: s.tz, v: s.v, car: s.inCar, withMe: !!meId && s.ride === meId, driving: ride === s } : null; },
     hold: () => !!race && race.state === 'count' && simT < race.go, setMe(id) { meId = id; last.t = -9; },
     onMove(cb) { move = cb; last.t = -9; }, onEmote(cb) { emote = cb; }, sendEmote(k) { emote?.(k); },
     say(id, text) { if (id === 'me') { if (mine.bubble) { scene.remove(mine.bubble); free(mine.bubble); } mine.bubble = showSay(null, text); mine.until = simT + 6; scene.add(mine.bubble); return; } const s = peers.get(id); if (!s) return; if (s.bubble) { s.g.remove(s.bubble); free(s.bubble); } s.bubble = showSay(s, text); s.bubble.position.y = s.inCar ? 2.3 : 2.2; s.bubbleT = simT + 6; s.g.add(s.bubble); },

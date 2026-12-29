@@ -1097,9 +1097,11 @@ async function plotAccess(viewer, owner) {
   return null;
 }
 function plotBroadcast(ownerId, msg, exceptUserId = null) { for (const [uid, w] of plotRooms.get(ownerId) || []) if (uid !== exceptUserId) wsSend(w, msg); }
+const duos = require('./duo').createDuos({ send: (uid, room, msg) => { const w = plotRooms.get(room)?.get(uid); if (w) wsSend(w, msg); } }); // сюжет вдвоём
 function plotLeave(ws) {
   const st = ws.world; if (!st) return;
   if (st.uz) raceLeave(ws.user.id);
+  if (st.big) duos.leave(ws.user.id);
   ws.world = null;
   const room = plotRooms.get(st.owner);
   if (room?.get(ws.user.id) === ws) { room.delete(ws.user.id); if (!room.size) plotRooms.delete(st.owner); plotBroadcast(st.owner, { type: 'world_peer', action: 'left', id: ws.user.id }); }
@@ -1142,6 +1144,7 @@ async function onWorld(ws, msg) {
     if (ws.world?.owner !== key) plotLeave(ws);
     const room = plotRooms.get(key) || new Map(), prev = room.get(user.id);
     if (prev && prev !== ws) { plotLeave(prev); wsSend(prev, { type: 'world_kicked', message: 'Вы зашли в страну из другой вкладки' }); }
+    duos.leave(user.id); // вошёл заново — прежняя пара кончилась
     room.set(user.id, ws); plotRooms.set(key, room);
     ws.world = { uz: true, big, lim, hl, ride: null, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, lim), y: num(msg.y, hl), z: num(msg.z, lim), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', ck: '', t: 0, said: 0, farT: 0 };
     const me = ws.world, peers = [...room.values()].filter((w) => w !== ws && w.world && uzSee(me, w.world, user.id, w.user.id)).map((w) => uzPeer(w.world));
@@ -1175,6 +1178,13 @@ async function onWorld(ws, msg) {
     const key = 'uz>' + user.id + '>' + target.id;
     if (Date.now() - (plotInvites.get(key) || 0) < 15000) return wsSend(ws, { type: 'world_error', message: 'Подождите немного перед повторным приглашением' });
     plotInvites.set(key, Date.now());
+    if (place === 'big' && msg.duo) { // пройти сюжет вдвоём
+      const d = st?.big ? duos.ask(user, st.owner, target.id) : null;
+      if (!d) return wsSend(ws, { type: 'world_error', message: 'Сейчас позвать в сюжет нельзя' });
+      for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place, duo: d.id });
+      notify(target.id, 'friend', { title: '🎬 Зовут в сюжет', body: `${user.handle} зовёт вас пройти сюжет вдвоём`, url: '/#world', tag: 'duo-invite-' + user.handle });
+      return wsSend(ws, { type: 'world_invited', to: target.handle, online: socketsOf(target.id).length > 0 });
+    }
     const race = raceOf(user.id), raceName = race && race.state === 'lobby' && !!race.pts === (place === 'big') ? (race.pts ? race.title || 'по улицам' : String(msg.race || race.track).slice(0, 60)) : null;
     for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place, race: raceName ? race.id : null, raceName });
     notify(target.id, 'friend', { title: raceName ? '🏁 Зовут на гонку' : '🇺🇿 Зовут покататься', body: raceName ? `${user.handle} зовёт вас на гонку: ${raceName}` : `${user.handle} зовёт вас ${place === 'big' ? 'на «Большую карту»' : 'в «Страну»'}`, url: '/#world', tag: place + '-invite-' + user.handle });
@@ -1252,6 +1262,11 @@ function onUzWorld(ws, msg, st) {
   }
   if (msg.type === 'world_emote' && ['wave', 'jump', 'sit', 'horn'].includes(msg.k)) return uzBroadcast(ws, { type: 'world_emote', id: user.id, k: msg.k }, 300);
   if (msg.type === 'world_race') return onUzRace(ws, msg, st);
+  if (msg.type === 'world_duo' && st.big) {
+    if (msg.op === 'join') { const err = duos.join(user, st.owner, msg.id, (hid) => { const h = plotRooms.get(st.owner)?.get(hid)?.world; return !!h && uzSee(h, st, hid, user.id); }); if (err) wsSend(ws, { type: 'world_error', message: err }); return; }
+    if (msg.op === 'leave') return duos.leave(user.id);
+    duos.relay(user.id, msg.op, msg.d);
+  }
 }
 
 // ---------- «Страна»: общие заезды на трассах «Формулы UZ» ----------

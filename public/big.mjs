@@ -568,7 +568,7 @@ export async function createBig(container, opts = {}) {
   }
 
   // ---- сюжет (big-story.mjs) ----
-  const story = createStory({ scene, O, car, player, focus, surface, solidAt, nearEdge: (x, z, r) => nearestEdge(x, z, r), lang, say, beep, mark: setMark, greet, stopNav, night: setNight, route: setRoute, box: $('.bigtalk'), navRaw: (p, t) => rawNav(p, t), earn: (n) => rules.earn(n), changed: () => opts.onRules?.(), busy() { if (work.kind) work.stop(); if (rules.exam) rules.stopExam(); crew.unfollow(); }, teleport: (x, z, yaw = null) => teleport(x, z, 30000, yaw, true),
+  const story = createStory({ mate: (id) => crew.mate(id), solid: (x, z) => solidAt(x, z), scene, O, car, player, focus, surface, solidAt, nearEdge: (x, z, r) => nearestEdge(x, z, r), lang, say, beep, mark: setMark, greet, stopNav, night: setNight, route: setRoute, box: $('.bigtalk'), navRaw: (p, t) => rawNav(p, t), earn: (n) => rules.earn(n), changed: () => opts.onRules?.(), busy() { if (work.kind) work.stop(); if (rules.exam) rules.stopExam(); crew.unfollow(); }, teleport: (x, z, yaw = null) => teleport(x, z, 30000, yaw, true),
     spot(area, name) { const q = D.areas.find((a) => a.id === area).spots.find((s) => s[0] === name); return { x: q[2], z: q[3], title: nm(q) }; }, plan: async (x, z) => (await ask({ type: 'route', x: car.x, z: car.z, yaw: car.yaw, tx: x, tz: z })).route });
 
   // ---- телефон (big-phone.mjs) ----
