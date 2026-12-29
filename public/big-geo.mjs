@@ -164,22 +164,22 @@ function quad(B, ps, n, col, uv, L, w) { // четыре точки по кру�
   ps.forEach((p, i) => { B.v(...p, ...n); B.c.push(...col); B.a.push(uv[i][0], uv[i][1], L, w); }); if (nx * n[0] + ny * n[1] + nz * n[2] > 0) B.i.push(k, k + 1, k + 2, k, k + 2, k + 3); else B.i.push(k, k + 2, k + 1, k, k + 3, k + 2);
 }
 // выступ на стене: x, z — точка стены, t — вдоль, n — наружу; лицо и бока — вида kind, верх и низ — гладкие
-function bump(B, x, z, nx, nz, w, out, y0, y1, base, col, w4, cap = col) {
+function bump(B, x, z, nx, nz, w, out, y0, y1, base, col, w4, cap = col, thin = 0) { // thin: 1 — отвес без верха и низа, 2 — горизонтальная труба без торцов
   const tx = -nz, tz = nx, P = (t, o, y) => [x + tx * t + nx * o, y, z + tz * t + nz * o], h = w / 2, a = y0 - base, b = y1 - base;
   quad(B, [P(-h, out, y0), P(h, out, y0), P(h, out, y1), P(-h, out, y1)], [nx, 0, nz], col, [[0, a], [w, a], [w, b], [0, b]], w, w4);
-  for (const s of [-1, 1]) quad(B, [P(h * s, 0, y0), P(h * s, out, y0), P(h * s, out, y1), P(h * s, 0, y1)], [tx * s, 0, tz * s], col, [[0, a], [out, a], [out, b], [0, b]], out, w4);
-  for (const [y, n] of [[y0, -1], [y1, 1]]) quad(B, [P(-h, 0, y), P(h, 0, y), P(h, out, y), P(-h, out, y)], [0, n, 0], cap, [[0, 0], [0, 0], [0, 0], [0, 0]], 0, 15);
+  if (thin < 2) for (const s of [-1, 1]) quad(B, [P(h * s, 0, y0), P(h * s, out, y0), P(h * s, out, y1), P(h * s, 0, y1)], [tx * s, 0, tz * s], col, [[0, a], [out, a], [out, b], [0, b]], out, w4);
+  if (thin !== 1) for (const [y, n] of [[y0, -1], [y1, 1]]) quad(B, [P(-h, 0, y), P(h, 0, y), P(h, out, y), P(-h, out, y)], [0, n, 0], cap, [[0, 0], [0, 0], [0, 0], [0, 0]], 0, 15);
 }
 const GATE = [[44, 92, 84], [38, 72, 112], [96, 60, 40], [70, 78, 84], [30, 104, 70], [112, 84, 52], [130, 132, 134]], CANOPY = [150, 146, 140];
-function buildingsGeo(list, H, ox, oz, filter, T = {}) {
-  const B = new Buf(), D = new Buf(), X = T.x || {};
+function buildingsGeo(list, H, ox, oz, filter, T = {}, fine = false) { // fine — подробный кусок: парапеты, трубы, кондиционеры, свесы крыш
+  const B = new Buf(), D = new Buf(), M = new Buf(), X = T.x || {}; // M — мелочи: трубы, кондиционеры, свесы; рисуются только рядом
   for (let bi = 0; bi < list.length; bi++) {
     const b = list[bi]; if (!filter(b)) continue; const real = X[bi];
     const [h10, mh10, typ, rs, rh10] = b, rings = buildingRings(b), P = rings[0]; if (P.length < 3) continue;
     let y0 = 1e9, cx = 0, cz = 0; for (const [x, z] of P) { y0 = Math.min(y0, H.at(ox + x, oz + z)); cx += x; cz += z; } cx /= P.length; cz /= P.length;
     const s = hash(Math.round(ox + cx), Math.round(oz + cz)), s2 = hash(Math.round(oz + cz), Math.round(ox + cx)), pal = WALL[typ] || WALL[0], wc = pal[Math.floor(s * pal.length)], f = 0.92 + s2 * 0.14, mat = real?.[2] || 0, col = real?.[0] || (mat === 1 && typ < 5 ? [172, 118, 86] : wc).map((c) => Math.min(255, c * f)), rc = real?.[1] || (typ > 8 ? [176, 150, 116] : typ === 0 ? ROOF[Math.floor(s2 * ROOF.length)] : ROOF[s2 > 0.5 ? 0 : 5]).map((c) => c * (0.92 + s * 0.14));
     const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = mat === 4 || (typ === 2 && !real?.[0] && (s > 0.45 || h10 > 450) && h10 > 75) ? 1 : 0, kind = glass ? 7 : typ === 12 ? 0 : typ, seed = Math.floor(s2 * 97), w4 = code(kind, seed, h10 / 10, mat);
-    rings.forEach((R, ri) => {
+    let acs = 0; rings.forEach((R, ri) => {
       let area = 0; for (let i = 0; i < R.length; i++) { const a = R[i], q = R[(i + 1) % R.length]; area += a[0] * q[1] - q[0] * a[1]; }
       const sg = (area > 0 ? 1 : -1) * (ri ? -1 : 1); let u = 0;
       for (let i = 0; i < R.length; i++) {
@@ -187,15 +187,28 @@ function buildingsGeo(list, H, ox, oz, filter, T = {}) {
         const nx = (dz / L) * sg, nz = (-dx / L) * sg, k = B.count;
         for (const [p, y, t] of [[a, bot, 0], [q, bot, L], [a, top, 0], [q, top, L]]) { B.v(p[0], y, p[1], nx, 0, nz); B.c.push(...col); B.a.push(t, y - y0, L, w4); }
         if (sg > 0) B.i.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); else B.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); u += L;
+        if (fine && !mh10 && !ri && typ < 6) {
+          const tx = dx / L, tz = dz / L, sd = hash(Math.round(ox + a[0]), Math.round(oz + a[1])), at2 = (t) => [a[0] + tx * t, a[1] + tz * t];
+          if (rs !== 3 && rs !== 1 && rs !== 2 && h10 > 55 && L > 1.5 && !glass) { // парапет плоской крыши
+            const ph = 0.6, w = 0.24, c1 = col.map((c) => c * 0.96), c2 = [150, 148, 142], O2 = (p, o, y) => [p[0] - nx * o, y, p[1] - nz * o], z0 = [[0, 0], [0, 0], [0, 0], [0, 0]];
+            quad(B, [O2(a, 0, top), O2(q, 0, top), O2(q, 0, top + ph), O2(a, 0, top + ph)], [nx, 0, nz], c1, z0, 0, 15); quad(B, [O2(a, w, top), O2(q, w, top), O2(q, w, top + ph), O2(a, w, top + ph)], [-nx, 0, -nz], c1, z0, 0, 15); quad(B, [O2(a, -0.05, top + ph), O2(q, -0.05, top + ph), O2(q, w, top + ph), O2(a, w, top + ph)], [0, 1, 0], c2, z0, 0, 15);
+          }
+          if (L > (typ ? 7 : 9) && h10 > 26 && !glass && kind !== 5) { const [px, pz] = at2(0.3); bump(M, px, pz, nx, nz, 0.11, 0.13, y0 + 0.25, top - 0.05, y0, typ ? [150, 152, 150] : [120, 96, 74], 15, undefined, 1); } // водосток
+          if ((kind === 1 || kind === 0) && L > 6 && sd > 0.62) { const [px, pz] = at2(L / 2), gy = y0 + (kind === 1 ? 2.92 : Math.min(2.75, h10 / 10 - 0.35)); bump(M, px, pz, nx, nz, L - 0.5, 0.1, gy, gy + 0.055, y0, [214, 170, 44], 15, undefined, 2); const [vx, vz] = at2(0.6 + sd); bump(M, vx, vz, nx, nz, 0.055, 0.1, y0 + 0.1, gy, y0, [214, 170, 44], 15, undefined, 1); } // газовая труба
+          if (kind < 4 && L > 2.2 && acs < 16) { const bw = kind === 3 ? 3.3 : kind === 0 ? 3.4 : 3, fh = kind === 3 ? 3.5 : 3.1, n = Math.max(1, Math.floor(L / bw)), cw = L / n, nf = Math.floor((h10 / 10 - 0.4) / fh); // кондиционеры под окнами
+            for (let f = kind ? 1 : 0; f < nf; f++) for (let j = 0; j < n && acs < 16; j++) { const r = hash(j * 3.7 + sd * 91, f * 5.3 + i); if (r > (kind === 1 ? 0.13 : 0.1)) continue; const [px, pz] = at2((j + 0.5) * cw + (r > 0.05 ? 0.25 : -0.3)), yy = y0 + f * fh + (kind ? 0.12 : 1.95); bump(M, px, pz, nx, nz, 0.82, 0.34, yy, yy + 0.56, yy, [206, 205, 198], code(14, 4, 1), [190, 190, 184]); acs++; } }
+        }
         if (kind === 1 && !mh10 && h10 >= 80 && L >= 11 && !ri) { // лоджии столбцами: своя у каждого этажа, застеклены кто как
           const n = Math.max(1, Math.floor(L / 3)), cw = L / n, m = seed % 3, on = (j) => (m === 0 ? j % 4 === 1 || j % 4 === 2 : m === 1 ? j % 3 === 1 : j % 5 === 1 || j % 5 === 3), nf = Math.floor((h10 / 10 - 0.3) / 3.1);
-          if (L > 14.5 || seed % 2) for (let j = 0; j < n; j++) if (on(j) && (j > 0 || n < 4)) { const t = ((j + 0.5) * cw) / L; bump(B, a[0] + dx * t, a[1] + dz * t, nx, nz, cw * 0.94, 1.05, y0 + 3.1, y0 + nf * 3.1 + 0.25, y0, col, code(13, seed, nf * 3.1), rc); }
+          if (L > 14.5 || seed % 2) for (let j = 0; j < n; j++) if (on(j) && (j > 0 || n < 4)) { const t = ((j + 0.5) * cw) / L; bump(B, a[0] + dx * t, a[1] + dz * t, nx, nz, cw * 0.94, 1.05, y0 + 3.1, y0 + nf * 3.1 + 0.25, y0, col, code(13, (seed * 7 + j * 13 + i * 5) % 97, nf * 3.1), rc); }
         } else if ((kind === 2 || kind === 3) && !mh10 && L > 7 && !ri && h10 < 320 && h10 > 45) bump(B, (a[0] + q[0]) / 2, (a[1] + q[1]) / 2, nx, nz, L + 0.5, 0.38, top - 0.32, top + 0.1, y0, col.map((c) => c * 0.94), 15); // карниз
       }
     });
-    let rd = null; const vr = (x, y, z, n, c) => { const i = B.v(x, y, z, ...n); B.c.push(...c); if (rd) B.a.push((x - P[0][0]) * rd[0] + (z - P[0][1]) * rd[1], y - top, 1, 12); else B.a.push(0, 0, 0, 15); return i; };
+    let rd = null; const vr = (x, y, z, n, c) => { const i = B.v(x, y, z, ...n); B.c.push(...c); if (rd) B.a.push((x - P[0][0]) * rd[0] + (z - P[0][1]) * rd[1], y - top, 1, 12); else B.a.push(x, z, 2, 31); return i; };
     if (rs === 3 && P.length === 4 && h10 < 160) { // двускатная с вальмами: конёк вдоль длинной стороны
-      const e = (i) => Math.hypot(P[(i + 1) % 4][0] - P[i][0], P[(i + 1) % 4][1] - P[i][1]), o = e(0) + e(2) > e(1) + e(3) ? 0 : 1, q = [0, 1, 2, 3].map((k) => P[(k + o) % 4]);
+      const e = (i) => Math.hypot(P[(i + 1) % 4][0] - P[i][0], P[(i + 1) % 4][1] - P[i][1]), o = e(0) + e(2) > e(1) + e(3) ? 0 : 1, eave = fine ? 0.45 : 0, q = [0, 1, 2, 3].map((k) => { const [x, z] = P[(k + o) % 4]; if (!eave) return [x, z]; const p1 = P[(k + o + 1) % 4], p0 = P[(k + o + 3) % 4], a1 = Math.hypot(x - p1[0], z - p1[1]) || 1, a0 = Math.hypot(x - p0[0], z - p0[1]) || 1; return [x + ((x - p1[0]) / a1 + (x - p0[0]) / a0) * eave, z + ((z - p1[1]) / a1 + (z - p0[1]) / a0) * eave]; }); // свес крыши
+      if (eave) { const z0 = [[0, 0], [0, 0], [0, 0], [0, 0]], b1 = [118, 88, 62], cxx = (q[0][0] + q[2][0]) / 2, czz = (q[0][1] + q[2][1]) / 2; quad(M, q.map(([x, z]) => [x, top - 0.2, z]), [0, -1, 0], b1, z0, 0, 15); for (let i = 0; i < 4; i++) { const a = q[i], c = q[(i + 1) % 4], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; let nx = (c[1] - a[1]) / l, nz = (a[0] - c[0]) / l; if ((a[0] - cxx) * nx + (a[1] - czz) * nz < 0) { nx = -nx; nz = -nz; } quad(M, [[a[0], top - 0.2, a[1]], [c[0], top - 0.2, c[1]], [c[0], top - 0.03, c[1]], [a[0], top - 0.03, a[1]]], [nx, 0, nz], b1, z0, 0, 15); }
+        if (s2 > 0.45) bump(M, cx + (P[0][0] - cx) * 0.35, cz + (P[0][1] - cz) * 0.35, 1, 0, 0.5, 0.5, top + 0.2, top + 2.1 + s * 0.6, top, [150, 96, 72], 15, [90, 80, 74]); } // дымоход
       const m1 = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2], m0 = [(q[3][0] + q[0][0]) / 2, (q[3][1] + q[0][1]) / 2], wd = Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1]), ln = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) || 1, ins = Math.min(0.45, (wd * 0.35) / ln), rh = rh10 / 10 || Math.min(3.2, wd * 0.28);
       rd = [(m1[0] - m0[0]) / ln, (m1[1] - m0[1]) / ln];
       const r0 = [m0[0] + (m1[0] - m0[0]) * ins, m0[1] + (m1[1] - m0[1]) * ins], r1 = [m1[0] + (m0[0] - m1[0]) * ins, m1[1] + (m0[1] - m1[1]) * ins];
@@ -209,6 +222,7 @@ function buildingsGeo(list, H, ox, oz, filter, T = {}) {
     const c2 = P.map(([x, z]) => new Vector2(x, z)), hs = rings.slice(1).map((r) => r.map(([x, z]) => new Vector2(x, z))); let tris = []; try { tris = ShapeUtils.triangulateShape(c2, hs); } catch { tris = []; }
     const all = [].concat(...rings), base = B.count; for (const [x, z] of all) vr(x, top, z, [0, 1, 0], rc);
     for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(base + t[0], base + t[1], base + t[2]); else B.i.push(base + t[0], base + t[2], base + t[1]); }
+    if (mh10) { const lo = B.count; for (const [x, z] of all) { B.v(x, bot, z, 0, -1, 0); B.c.push(...col.map((c) => c * 0.8)); B.a.push(0, 0, 0, 15); } for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(lo + t[0], lo + t[2], lo + t[1]); else B.i.push(lo + t[0], lo + t[1], lo + t[2]); } } // низ нависающей части
     if (!mh10 && rs !== 1 && rs !== 2 && h10 >= 80 && h10 < 400 && typ < 4 && inRing(cx, cz, P)) for (let k = 0; k < (typ === 1 ? 1 : 3); k++) { // выходы на крышу и вентиляция
       const e = P[(k * 2) % P.length], t = typ === 1 ? 0 : 0.45, x = cx + (e[0] - cx) * t, z = cz + (e[1] - cz) * t, w = typ === 1 ? 2.6 : 1.7, l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) || 1; bump(B, x, z, (P[1][1] - P[0][1]) / l, (P[0][0] - P[1][0]) / l, w, w, top - 0.1, top + (typ === 1 ? 2.1 : 1.1), top, typ === 1 ? col : [176, 180, 182], 15, rc);
     }
@@ -226,14 +240,14 @@ function buildingsGeo(list, H, ox, oz, filter, T = {}) {
     piece(x, z, nx, nz, k === 1 ? 1.35 : 1.9, k === 1 ? 2.15 : 2.4, k, 0.05, k === 1 ? GATE[Math.floor(r * GATE.length)] : [60, 52, 44]);
     bump(B, x, z, nx, nz, k === 1 ? 2.2 : 2.7, k === 1 ? 1.4 : 1.7, y + 2.6, y + 2.76, y, CANOPY, 15); bump(B, x, z, nx, nz, k === 1 ? 1.9 : 2.6, 1.2, y - 0.3, y + 0.14, y, CANOPY, 15);
   }
-  return { walls: B.out(4), domes: D.out() };
+  return { walls: B.out(4), domes: D.out(), small: M.out(4) };
 }
 
 // ---------- подробный кусок 512 м ----------
 const GREEN = { 1: [80, 104, 52], 2: [76, 102, 50], 3: [138, 104, 76] };
-export function detailGeo(T, i, j, H) {
+export function detailGeo(T, i, j, H, fine = true) {
   const ox = i * DT, oz = j * DT, gr = new Buf(), wt = new Buf(), fn = new Buf(), y = (x, z) => H.at(ox + x, oz + z);
-  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => !b.hid && b[0] <= TALL * 10, T);
+  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => !b.hid && b[0] <= TALL * 10, T, fine);
   for (const [k, d] of T.g || []) flat(gr, undelta(d), [], (x, z) => y(x, z) + (k === 3 ? 0.03 : k === 2 ? 0.015 : 0.01), 48, GREEN[k]);
   for (const d of T.w || []) { const r = undelta(d), lv = Math.min(...r.map(([x, z]) => y(x, z))); flat(wt, r, [], (x, z) => Math.max(lv, y(x, z)) + 0.035, 48); }
   for (const [w10, d] of T.l || []) { const [P] = densify(undelta(d), null, 24); ribbon(wt, P, (q) => y(P[q][0], P[q][1]), w10 / 20, 0.03); }
