@@ -103,7 +103,7 @@ function roadsGeo(list, H, ox, oz, step, city) {
     if (cls <= 5) {
       const order = 0.05 + (5 - cls) * 0.006;
       ribbon(road, P, Y(hw), hw, order, roadCode(r));
-      if (city && cls <= 4 && !(fl & 8)) { const extra = cls <= 3 ? 2.6 : 1.3; if (!up) ribbon(side, P, Y(hw + extra), hw + extra, 0.02); }
+      if (city && cls <= 4 && !(fl & 8)) { const extra = cls <= 3 ? 2.6 : 1.3; if (!up) { ribbon(side, P, Y(hw + extra), hw + extra, 0.02, 0); ribbon(side, P, Y(hw + 0.2), hw + 0.2, 0.038, 1); } }
       if (up) {
         const br = !!(fl & 4);
         for (let i = 0; i < P.length; i++) {
@@ -127,7 +127,7 @@ function roadsGeo(list, H, ox, oz, step, city) {
     } else if (cls === 7) ribbon(zebra, P, (i, s) => Y(hw)(i, s), hw, 0.1, 0);
     else ribbon(path, P, Y(hw), hw, 0.03);
   }
-  return { road: road.out(4), side: side.out(), path: path.out(), zebra: zebra.out(4), conc: conc.out(), lamps: new Float32Array(lamps.flat()), elev };
+  return { road: road.out(4), side: side.out(4), path: path.out(), zebra: zebra.out(4), conc: conc.out(), lamps: new Float32Array(lamps.flat()), elev };
 }
 function box(B, x, y, z, hx, h, hz, col) {
   const F = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
@@ -157,28 +157,47 @@ const WALL = { // цвета стен по виду дома: светлая ш�
 const ROOF = [[122, 116, 110], [146, 92, 70], [104, 112, 118], [150, 140, 126], [98, 118, 104], [168, 164, 158]];
 export function buildingRings(b) { return b.slice(6).map((d) => undelta(d)); }
 const round = (P, cx, cz) => { let a = 1e9, b = 0; for (const [x, z] of P) { const r = Math.hypot(x - cx, z - cz); a = Math.min(a, r); b = Math.max(b, r); } return b < a * 1.22 && b < 16; }; // круглое: барабан купола или минарет
-function buildingsGeo(list, H, ox, oz, filter) {
-  const B = new Buf(), D = new Buf();
-  for (const b of list) {
-    if (!filter(b)) continue;
+// код стены: вид + 16·зерно + 2048·высота в полуметрах + 2²¹·материал (1 кирпич, 2 панель, 3 штукатурка, 4 стекло)
+const code = (kind, seed, h, mat = 0) => kind + seed * 16 + Math.min(1023, Math.max(1, Math.round(h * 2))) * 2048 + mat * 2097152;
+function quad(B, ps, n, col, uv, L, w) { // четыре точки по кругу; лицом — куда смотрит n
+  const k = B.count, [a, b, c] = ps, nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  ps.forEach((p, i) => { B.v(...p, ...n); B.c.push(...col); B.a.push(uv[i][0], uv[i][1], L, w); }); if (nx * n[0] + ny * n[1] + nz * n[2] > 0) B.i.push(k, k + 1, k + 2, k, k + 2, k + 3); else B.i.push(k, k + 2, k + 1, k, k + 3, k + 2);
+}
+// выступ на стене: x, z — точка стены, t — вдоль, n — наружу; лицо и бока — вида kind, верх и низ — гладкие
+function bump(B, x, z, nx, nz, w, out, y0, y1, base, col, w4, cap = col) {
+  const tx = -nz, tz = nx, P = (t, o, y) => [x + tx * t + nx * o, y, z + tz * t + nz * o], h = w / 2, a = y0 - base, b = y1 - base;
+  quad(B, [P(-h, out, y0), P(h, out, y0), P(h, out, y1), P(-h, out, y1)], [nx, 0, nz], col, [[0, a], [w, a], [w, b], [0, b]], w, w4);
+  for (const s of [-1, 1]) quad(B, [P(h * s, 0, y0), P(h * s, out, y0), P(h * s, out, y1), P(h * s, 0, y1)], [tx * s, 0, tz * s], col, [[0, a], [out, a], [out, b], [0, b]], out, w4);
+  for (const [y, n] of [[y0, -1], [y1, 1]]) quad(B, [P(-h, 0, y), P(h, 0, y), P(h, out, y), P(-h, out, y)], [0, n, 0], cap, [[0, 0], [0, 0], [0, 0], [0, 0]], 0, 15);
+}
+const GATE = [[44, 92, 84], [38, 72, 112], [96, 60, 40], [70, 78, 84], [30, 104, 70], [112, 84, 52], [130, 132, 134]], CANOPY = [150, 146, 140];
+function buildingsGeo(list, H, ox, oz, filter, T = {}) {
+  const B = new Buf(), D = new Buf(), X = T.x || {};
+  for (let bi = 0; bi < list.length; bi++) {
+    const b = list[bi]; if (!filter(b)) continue; const real = X[bi];
     const [h10, mh10, typ, rs, rh10] = b, rings = buildingRings(b), P = rings[0]; if (P.length < 3) continue;
     let y0 = 1e9, cx = 0, cz = 0; for (const [x, z] of P) { y0 = Math.min(y0, H.at(ox + x, oz + z)); cx += x; cz += z; } cx /= P.length; cz /= P.length;
-    const s = hash(Math.round(ox + cx), Math.round(oz + cz)), s2 = hash(Math.round(oz + cz), Math.round(ox + cx)), pal = WALL[typ] || WALL[0], wc = pal[Math.floor(s * pal.length)], f = 0.92 + s2 * 0.14, col = wc.map((c) => Math.min(255, c * f)), rc = (typ > 8 ? [176, 150, 116] : typ === 0 ? ROOF[Math.floor(s2 * ROOF.length)] : ROOF[s2 > 0.5 ? 0 : 5]).map((c) => c * (0.92 + s * 0.14));
-    const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = typ === 2 && (s > 0.45 || h10 > 450) ? 1 : 0, kind = glass ? 7 : typ === 12 ? 0 : typ, seed = Math.floor(s2 * 97);
+    const s = hash(Math.round(ox + cx), Math.round(oz + cz)), s2 = hash(Math.round(oz + cz), Math.round(ox + cx)), pal = WALL[typ] || WALL[0], wc = pal[Math.floor(s * pal.length)], f = 0.92 + s2 * 0.14, mat = real?.[2] || 0, col = real?.[0] || (mat === 1 && typ < 5 ? [172, 118, 86] : wc).map((c) => Math.min(255, c * f)), rc = real?.[1] || (typ > 8 ? [176, 150, 116] : typ === 0 ? ROOF[Math.floor(s2 * ROOF.length)] : ROOF[s2 > 0.5 ? 0 : 5]).map((c) => c * (0.92 + s * 0.14));
+    const bot = mh10 ? y0 + mh10 / 10 : y0 - 1.6, top = y0 + h10 / 10, glass = mat === 4 || (typ === 2 && !real?.[0] && (s > 0.45 || h10 > 450) && h10 > 75) ? 1 : 0, kind = glass ? 7 : typ === 12 ? 0 : typ, seed = Math.floor(s2 * 97), w4 = code(kind, seed, h10 / 10, mat);
     rings.forEach((R, ri) => {
       let area = 0; for (let i = 0; i < R.length; i++) { const a = R[i], q = R[(i + 1) % R.length]; area += a[0] * q[1] - q[0] * a[1]; }
       const sg = (area > 0 ? 1 : -1) * (ri ? -1 : 1); let u = 0;
       for (let i = 0; i < R.length; i++) {
         const a = R[i], q = R[(i + 1) % R.length], dx = q[0] - a[0], dz = q[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
         const nx = (dz / L) * sg, nz = (-dx / L) * sg, k = B.count;
-        for (const [p, y, t] of [[a, bot, 0], [q, bot, L], [a, top, 0], [q, top, L]]) { B.v(p[0], y, p[1], nx, 0, nz); B.c.push(...col); B.a.push(t, y - y0, L, kind + seed * 16); }
+        for (const [p, y, t] of [[a, bot, 0], [q, bot, L], [a, top, 0], [q, top, L]]) { B.v(p[0], y, p[1], nx, 0, nz); B.c.push(...col); B.a.push(t, y - y0, L, w4); }
         if (sg > 0) B.i.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); else B.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); u += L;
+        if (kind === 1 && !mh10 && h10 >= 80 && L >= 11 && !ri) { // лоджии столбцами: своя у каждого этажа, застеклены кто как
+          const n = Math.max(1, Math.floor(L / 3)), cw = L / n, m = seed % 3, on = (j) => (m === 0 ? j % 4 === 1 || j % 4 === 2 : m === 1 ? j % 3 === 1 : j % 5 === 1 || j % 5 === 3), nf = Math.floor((h10 / 10 - 0.3) / 3.1);
+          if (L > 14.5 || seed % 2) for (let j = 0; j < n; j++) if (on(j) && (j > 0 || n < 4)) { const t = ((j + 0.5) * cw) / L; bump(B, a[0] + dx * t, a[1] + dz * t, nx, nz, cw * 0.94, 1.05, y0 + 3.1, y0 + nf * 3.1 + 0.25, y0, col, code(13, seed, nf * 3.1), rc); }
+        } else if ((kind === 2 || kind === 3) && !mh10 && L > 7 && !ri && h10 < 320 && h10 > 45) bump(B, (a[0] + q[0]) / 2, (a[1] + q[1]) / 2, nx, nz, L + 0.5, 0.38, top - 0.32, top + 0.1, y0, col.map((c) => c * 0.94), 15); // карниз
       }
     });
-    const vr = (x, y, z, n, c) => { const i = B.v(x, y, z, ...n); B.c.push(...c); B.a.push(0, 0, 0, 15); return i; };
+    let rd = null; const vr = (x, y, z, n, c) => { const i = B.v(x, y, z, ...n); B.c.push(...c); if (rd) B.a.push((x - P[0][0]) * rd[0] + (z - P[0][1]) * rd[1], y - top, 1, 12); else B.a.push(0, 0, 0, 15); return i; };
     if (rs === 3 && P.length === 4 && h10 < 160) { // двускатная с вальмами: конёк вдоль длинной стороны
       const e = (i) => Math.hypot(P[(i + 1) % 4][0] - P[i][0], P[(i + 1) % 4][1] - P[i][1]), o = e(0) + e(2) > e(1) + e(3) ? 0 : 1, q = [0, 1, 2, 3].map((k) => P[(k + o) % 4]);
       const m1 = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2], m0 = [(q[3][0] + q[0][0]) / 2, (q[3][1] + q[0][1]) / 2], wd = Math.hypot(q[1][0] - q[2][0], q[1][1] - q[2][1]), ln = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) || 1, ins = Math.min(0.45, (wd * 0.35) / ln), rh = rh10 / 10 || Math.min(3.2, wd * 0.28);
+      rd = [(m1[0] - m0[0]) / ln, (m1[1] - m0[1]) / ln];
       const r0 = [m0[0] + (m1[0] - m0[0]) * ins, m0[1] + (m1[1] - m0[1]) * ins], r1 = [m1[0] + (m0[0] - m1[0]) * ins, m1[1] + (m0[1] - m1[1]) * ins];
       for (const t of [[q[0], q[1], r1, 0], [q[0], r1, r0, 0], [q[2], q[3], r0, 1], [q[2], r0, r1, 1], [q[1], q[2], r1, 2], [q[3], q[0], r0, 2]]) {
         const y = (p) => (p === r0 || p === r1 ? top + rh : top - 0.05), A = [t[0][0], y(t[0]), t[0][1]], C = [t[1][0], y(t[1]), t[1][1]], G = [t[2][0], y(t[2]), t[2][1]];
@@ -190,11 +209,22 @@ function buildingsGeo(list, H, ox, oz, filter) {
     const c2 = P.map(([x, z]) => new Vector2(x, z)), hs = rings.slice(1).map((r) => r.map(([x, z]) => new Vector2(x, z))); let tris = []; try { tris = ShapeUtils.triangulateShape(c2, hs); } catch { tris = []; }
     const all = [].concat(...rings), base = B.count; for (const [x, z] of all) vr(x, top, z, [0, 1, 0], rc);
     for (const t of tris) { const [a, q, c] = t.map((k) => all[k]), cr = (q[1] - a[1]) * (c[0] - a[0]) - (q[0] - a[0]) * (c[1] - a[1]); if (cr > 0) B.i.push(base + t[0], base + t[1], base + t[2]); else B.i.push(base + t[0], base + t[2], base + t[1]); }
+    if (!mh10 && rs !== 1 && rs !== 2 && h10 >= 80 && h10 < 400 && typ < 4 && inRing(cx, cz, P)) for (let k = 0; k < (typ === 1 ? 1 : 3); k++) { // выходы на крышу и вентиляция
+      const e = P[(k * 2) % P.length], t = typ === 1 ? 0 : 0.45, x = cx + (e[0] - cx) * t, z = cz + (e[1] - cz) * t, w = typ === 1 ? 2.6 : 1.7, l = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) || 1; bump(B, x, z, (P[1][1] - P[0][1]) / l, (P[0][0] - P[1][0]) / l, w, w, top - 0.1, top + (typ === 1 ? 2.1 : 1.1), top, typ === 1 ? col : [176, 180, 182], 15, rc);
+    }
     if (rs === 1 || rs === 2 || (typ === 5 && P.length >= 7 && h10 > 40) || (rs !== 4 && (typ === 8 || typ === 10) && P.length >= 7 && round(P, cx, cz))) { // купол или шатёр
       let R = 1e9; for (const [x, z] of P) R = Math.min(R, Math.hypot(x - cx, z - cz)); R = Math.max(1, R); const rh = rh10 / 10 || R * (rs === 2 ? 0.7 : 0.95), n = 16, m = rs === 2 ? 1 : 6, k = D.count;
       for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, f2 = (j / m) * Math.PI / 2, r = rs === 2 ? R * (1 - j) : R * Math.cos(f2), y = rs === 2 ? rh * j : rh * Math.sin(f2), up = rs === 2 ? 0.6 : Math.sin(f2), sd = rs === 2 ? 0.8 : Math.cos(f2); D.v(cx + Math.cos(a) * r, top + y, cz + Math.sin(a) * r, Math.cos(a) * sd, up, Math.sin(a) * sd); }
       for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = k + j * (n + 1) + i, c = a + n + 1; D.i.push(a, c, a + 1, a + 1, c, c + 1); }
     }
+  }
+  const at = (x, z) => H.at(ox + x, oz + z), piece = (x, z, nx, nz, w, h, sub, out, col) => { const y = at(x, z) - 0.03, tx = -nz * w / 2, tz = nx * w / 2, px = x + nx * out, pz = z + nz * out; quad(B, [[px - tx, y, pz - tz], [px + tx, y, pz + tz], [px + tx, y + h, pz + tz], [px - tx, y + h, pz - tz]], [nx, 0, nz], col, [[0, 0], [w, 0], [w, h], [0, h]], w, code(14, sub, h)); };
+  for (const [x10, z10, nx1, nz1, w10, , , shop] of T.sg || []) if (shop) piece(x10 / 10, z10 / 10, nx1 / 100, nz1 / 100, w10 / 10, 2.6, 0, 0.09, [70, 74, 78]);
+  for (const [x10, z10, nx1, nz1, k] of T.e || []) {
+    const x = x10 / 10, z = z10 / 10, nx = nx1 / 100, nz = nz1 / 100, r = hash(Math.round(ox + x), Math.round(oz + z)), y = at(x, z);
+    if (k === 3) { const c = GATE[Math.floor(r * GATE.length)]; for (const s of [1, -1]) piece(x, z, nx * s, nz * s, 3.3, 2.45, 3, 0.16, c); continue; }
+    piece(x, z, nx, nz, k === 1 ? 1.35 : 1.9, k === 1 ? 2.15 : 2.4, k, 0.05, k === 1 ? GATE[Math.floor(r * GATE.length)] : [60, 52, 44]);
+    bump(B, x, z, nx, nz, k === 1 ? 2.2 : 2.7, k === 1 ? 1.4 : 1.7, y + 2.6, y + 2.76, y, CANOPY, 15); bump(B, x, z, nx, nz, k === 1 ? 1.9 : 2.6, 1.2, y - 0.3, y + 0.14, y, CANOPY, 15);
   }
   return { walls: B.out(4), domes: D.out() };
 }
@@ -203,14 +233,19 @@ function buildingsGeo(list, H, ox, oz, filter) {
 const GREEN = { 1: [80, 104, 52], 2: [76, 102, 50], 3: [138, 104, 76] };
 export function detailGeo(T, i, j, H) {
   const ox = i * DT, oz = j * DT, gr = new Buf(), wt = new Buf(), fn = new Buf(), y = (x, z) => H.at(ox + x, oz + z);
-  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => b[0] <= TALL * 10);
+  const R = roadsGeo(T.r || [], H, ox, oz, 24, true), B = buildingsGeo(T.b || [], H, ox, oz, (b) => b[0] <= TALL * 10, T);
   for (const [k, d] of T.g || []) flat(gr, undelta(d), [], (x, z) => y(x, z) + (k === 3 ? 0.03 : k === 2 ? 0.015 : 0.01), 48, GREEN[k]);
   for (const d of T.w || []) { const r = undelta(d), lv = Math.min(...r.map(([x, z]) => y(x, z))); flat(wt, r, [], (x, z) => Math.max(lv, y(x, z)) + 0.035, 48); }
   for (const [w10, d] of T.l || []) { const [P] = densify(undelta(d), null, 24); ribbon(wt, P, (q) => y(P[q][0], P[q][1]), w10 / 20, 0.03); }
-  for (const [k, d] of T.f || []) { const [P] = densify(undelta(d), null, 40), h = k ? 1.5 : 2.1, c = k ? [92, 98, 96] : [206, 192, 164], N = polyNormals(P); for (let q = 0; q < P.length; q++) { const g = y(P[q][0], P[q][1]); fn.v(P[q][0], g + h, P[q][1], N[q][0], 0, N[q][1]); fn.v(P[q][0], g - 0.3, P[q][1], N[q][0], 0, N[q][1]); fn.c.push(...c, ...c); if (q) { const e = fn.count - 2, a = e - 2; fn.i.push(a, a + 1, e, a + 1, e + 1, e); } } }
+  for (const [k, d] of T.f || []) { // заборы: 0 — стена, 1 — решётка, 2 — дувал махалли
+    const [P] = densify(undelta(d), null, 24), r = hash(d[0], d[1] + ox), h = k === 1 ? 1.6 : k ? 2 + r * 0.5 : 2.2, c = k === 1 ? [[52, 74, 66], [60, 64, 68], [120, 124, 126]][Math.floor(r * 3)] : [[206, 192, 164], [196, 176, 142], [214, 206, 190], [184, 160, 128], [176, 130, 100]][Math.floor(r * (k ? 5 : 3))], N = polyNormals(P), hw = k === 1 ? 0 : 0.11;
+    const row = (off0, y0, off1, y1, nn, sg) => { let u = 0; for (let q = 0; q < P.length; q++) { if (q) u += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]); const g = y(P[q][0], P[q][1]), n = nn ? [0, 1, 0] : [N[q][0] * sg, 0, N[q][1] * sg]; fn.v(P[q][0] + N[q][0] * off0, g + y0, P[q][1] + N[q][1] * off0, ...n); fn.v(P[q][0] + N[q][0] * off1, g + y1, P[q][1] + N[q][1] * off1, ...n); fn.c.push(...c, ...c); fn.a.push(u, y0, h, k, u, y1, h, k); if (q) { const e = fn.count - 2, a = e - 2; fn.i.push(a, a + 1, e, a + 1, e + 1, e); } } };
+    row(hw, h, hw, -0.4, 0, 1); if (hw) { row(-hw, h, -hw, -0.4, 0, -1); row(-hw - 0.04, h, hw + 0.04, h, 1, 1); }
+  }
   const t = T.t || [], trees = new Float32Array((t.length / 3) * 4); for (let k = 0, q = 0; k < t.length; k += 3, q += 4) { const x = t[k] / 2, z = t[k + 1] / 2; trees[q] = x; trees[q + 1] = y(x, z); trees[q + 2] = z; trees[q + 3] = t[k + 2] / 10; }
-  const sig = (T.s || []).map(([k, a, b]) => [k, a / 10, y(a / 10, b / 10), b / 10]);
-  return { ...R, ...B, green: gr.out(), water: wt.out(), fence: fn.out(), trees, sig };
+  const props = (T.s || []).filter((q) => q[0]).map(([k, a, b, yaw, name]) => [k, a / 10, y(a / 10, b / 10), b / 10, yaw != null ? yaw / 100 : hash(a, b) * 6.28, name || '']); // остановки, скамейки, урны
+  const signs = (T.sg || []).map(([a, b, nx, nz, w, cat, top, shop, name]) => [a / 10, y(a / 10, b / 10) + top / 10, b / 10, nx / 100, nz / 100, w / 10, cat, name]);
+  return { ...R, ...B, green: gr.out(), water: wt.out(), fence: fn.out(4), trees, props, signs };
 }
 export function skyGeo(list, area, H) { return buildingsGeo(list, H, area.x0, area.z0, () => true); }
 

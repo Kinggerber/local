@@ -26,6 +26,9 @@ const sfx = Date.now().toString(36), sleep = (ms) => new Promise((r) => setTimeo
   const sees = (p, h) => p.waitForFunction((h) => pbGame.peers().some((q) => q.handle === h), h, { timeout: 30000 }); await Promise.all([sees(pa1, B.handle), sees(pb1, A.handle)]); assert(true, 'два браузера видят друг друга');
   // прохожие
   await pa1.waitForFunction(() => { pbGame.simulate(0.2); return pbGame.debug.people.list.length > 0; }, null, { timeout: 30000, polling: 200 }); assert(true, 'на улице есть прохожие');
+  { await pa1.waitForFunction(() => { pbGame.simulate(0.2); return pbGame.debug.people.list.length > 5; }, null, { timeout: 40000, polling: 200 });
+    const q = await pa1.evaluate(() => { const D = pbGame.debug, L = D.people.list, w = L.filter((p) => !p.stay), at = w.map((p) => [p, p.x, p.z]), hip = L[0].c.bones[0].position.y; for (let i = 0; i < 20; i++) pbGame.simulate(0.1); return { n: L.length, moved: at.filter(([p, x, z]) => Math.hypot(p.x - x, p.z - z) > 0.4).length, walk: at.length, inWall: L.filter((p) => D.solidAt(p.x, p.z)).length, bones: L[0].c.bones.length, hip, ground: Math.max(...L.map((p) => Math.abs(p.c.group.position.y - (p.lift || 0) - D.surface(p.x, p.z, 1e4)))), kinds: new Set(L.map((p) => p.c.id)).size }; });
+    assert(q.moved >= q.walk * 0.7 && q.inWall === 0 && q.bones === 22 && q.hip > 0.4 && q.ground < 0.4 && q.kinds > 3, 'жители идут, стоят на земле, не в стенах и разные: ' + JSON.stringify(q)); }
   await pb1.click('[data-bt="meet"]'); await pb1.waitForFunction(() => pbGame.state().loaded && pbGame.peers()[0]?.dist < 300, null, { timeout: 40000 }); assert(true, 'перенёсся к другу');
   await pa1.click('[data-bt="say"]'); await pb1.waitForFunction((h) => document.querySelector('#bigLog')?.textContent.includes(h), A.handle, { timeout: 10000 }).catch(() => {}); assert((await pb1.locator('#bigLog').textContent()).includes(A.handle), 'реплика дошла');
   // пассажиром

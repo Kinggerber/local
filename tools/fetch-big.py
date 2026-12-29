@@ -79,10 +79,15 @@ def detail(name):
     for i in range(k):
         for j in range(k): cell(f'{i}-{j}', s + (n - s) * i / k, w + (e - w) * j / k, s + (n - s) * (i + 1) / k, w + (e - w) * (j + 1) / k, 5)
 
+def poi(name): # заведения, остановки, входы и ворота — точками: по ним вывески, навесы и двери
+    a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]; bb = ','.join(f'{v:.5f}' for v in a['box']); name = a.get('src', name)
+    overpass(f'[out:json][timeout:250][bbox:{bb}];(node[shop];node[amenity];node[office];node[tourism];node[craft];node[leisure][name];node[entrance];node["addr:housenumber"];node[barrier~"^(gate|lift_gate|bollard)$"];node[highway~"^(bus_stop|street_lamp)$"];node[advertising];node[man_made];node[historic];way[barrier=hedge];);out body geom qt;', f'{SRC}/poi-{name}.json')
+
 os.makedirs(SRC, exist_ok=True)
 cmd = sys.argv[1] if len(sys.argv) > 1 else ''
 if cmd == 'roads': roads()
 elif cmd == 'places': places()
 elif cmd == 'terrain': terrain()
+elif cmd == 'poi': [poi(n) for n in sys.argv[2:] or json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))]
 elif cmd == 'detail': [detail(n) for n in sys.argv[2:]]
 else: sys.exit(__doc__)

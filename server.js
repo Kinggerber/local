@@ -3382,7 +3382,7 @@ async function handleHttp(req, res) {
       'x-frame-options': 'SAMEORIGIN', // чужой сайт не может встроить страницу; свои плавающие окна — могут
       'referrer-policy': 'same-origin',
       // библиотеки меняются только с версией сайта; страницу и свои скрипты браузер перепроверяет
-      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') || file.startsWith('autos/') ? 'public, max-age=604800' : (file.startsWith('formula/') && !html) || (file.startsWith('big/') && file !== path.join('big', 'index.json')) ? 'public, max-age=86400' : 'no-cache',
+      'cache-control': file.startsWith('vendor/') || file.startsWith('models/') || file.startsWith('autos/') || file.startsWith('folk/') ? 'public, max-age=604800' : (file.startsWith('formula/') && !html) || (file.startsWith('big/') && file !== path.join('big', 'index.json')) ? 'public, max-age=86400' : 'no-cache',
       ...(html ? { 'content-security-policy': CSP, 'permissions-policy': 'geolocation=(self), microphone=(self "https://meet.jit.si"), camera=(self "https://meet.jit.si"), display-capture=(self "https://meet.jit.si"), payment=(), usb=()' } : {}),
     });
     res.end(data);

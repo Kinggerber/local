@@ -31,7 +31,7 @@ const JOBS = {
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
   async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
-  async detail(m) { const T = await json(`/big/d/${m.i}_${m.j}.json`); return { geo: detailGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: T.b || [], n: T.n || [] } }; },
+  async detail(m) { const T = await json(`/big/d/${m.i}_${m.j}.json`); return { geo: detailGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: T.b || [], n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
   async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
   async sky(m) { return { geo: skyGeo(await json(`/big/sky-${m.area.id}.json`), m.area, H) }; },
 };

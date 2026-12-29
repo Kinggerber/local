@@ -66,6 +66,7 @@ const sfx = Date.now().toString(36);
   await page.click('[data-biggo="Самарканд"]'); await page.waitForFunction(() => pbGame.state().loaded && pbGame.state().lon < 68, null, { timeout: 60000 }); s = await state();
   assert(Math.abs(s.lat - 39.65) < 0.2 && Math.abs(s.lon - 66.96) < 0.25 && s.off !== null && s.off < 15, 'Самарканд: на настоящей дороге, ' + s.place);
   s = await state(); assert(s.buildings > 100, 'Самарканд с домами: ' + s.buildings);
+  { const q = await page.evaluate(() => { const T = [...pbGame.debug.detail.values()].filter((t) => t.state === 2); return { signs: T.reduce((n, t) => n + t.signs.length, 0), spots: T.reduce((n, t) => n + t.spots.length, 0) }; }); assert(q.signs > 3 && q.spots > 3, 'вывески, остановки и скамейки на месте: ' + JSON.stringify(q)); }
   await page.evaluate(() => pbGame.travel('Муйнак')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.tiles === 0 && q.lat > 43; }, null, { timeout: 60000 }); assert(true, 'подробные улицы выгружены из памяти');
   await page.evaluate(() => pbGame.travel('Самарканд')); await page.waitForFunction(() => { const q = pbGame.state(); return q.loaded && q.lat < 40; }, null, { timeout: 60000 });
 

@@ -9,18 +9,20 @@ import { makeAuto, setAutoLights, autoEnv, savedCar, saveCar, isOwnCar, TRAFFIC 
 import { createRules } from './big-rules.mjs';
 import { createWork } from './big-work.mjs';
 import { createPeers } from './big-peers.mjs';
-import { createPeople } from './big-people.mjs';
+import { createPeople, heroPerson } from './big-people.mjs';
+import { disposeFolk } from './folk.mjs';
 import { createStory } from './big-story.mjs';
 import { createVoices } from './big-voice.mjs';
 import { createPhone } from './big-phone.mjs';
 import { createCabin } from './big-cabin.mjs';
 import { signal } from './big-nav.mjs';
+import { wallMat, fenceMat, sideMat, createTrees, pickSpecies, signMesh, propGeos, SPECIES } from './big-look.mjs';
 import { Heights, projection, undelta, buildingRings, inRing, hash, polyNormals, DT, RT, HT } from './big-geo.mjs';
 
 const QUAL = { // det — радиус подробных кусков, near — рельеф вблизи (кусков 512 м), far — дальность ближней сцены
-  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, people: 4, near: 2, far: 5200, wild: 1, leaf: 55 },
-  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, people: 12, near: 3, far: 6500, wild: 2, leaf: 85 },
-  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, people: 20, near: 4, far: 7500, wild: 3, leaf: 130 },
+  low: { det: 620, ratio: 1, shadow: 1024, traffic: 10, people: 9, near: 2, far: 5200, wild: 1, leaf: 50, sign: 110 },
+  mid: { det: 1050, ratio: 1.25, shadow: 2048, traffic: 20, people: 26, near: 3, far: 6500, wild: 2, leaf: 75, sign: 200 },
+  high: { det: 1600, ratio: 2, shadow: 2048, traffic: 32, people: 46, near: 4, far: 7500, wild: 3, leaf: 115, sign: 300 },
 };
 const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const tl = (s) => globalThis.I18N?.t?.(s) ?? s;
@@ -31,7 +33,7 @@ export async function loadBig(base = '/big/') { const r = await fetch(base + 'in
 
 // ---------- материалы ----------
 function makeMats() {
-  const U = { uNight: { value: 0 } }, off = (k) => ({ polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 4 });
+  const U = { uNight: { value: 0 }, uTime: { value: 0 } }, off = (k) => ({ polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 4 });
   const noise = (() => { const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n); for (let i = 0; i < n * n; i++) { const v = 205 + (hash(i % n, (i / n) | 0) - 0.5) * 60; im.data.set([v, v, v, 255], i * 4); } g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
   const grain = (mat, scale, key, extra = {}) => { // зерно по плоскости x–z, без отдельных координат текстуры
     mat.onBeforeCompile = (s) => {
@@ -48,6 +50,7 @@ function makeMats() {
   const road = grain(S({ color: '#47494d', roughness: 0.9, envMapIntensity: 0.6, ...off(3) }), 0.21, 'road', {
     vhead: 'attribute vec4 aX; varying vec4 vX;\n', vert: 'vX = aX;', fhead: 'varying vec4 vX;\n',
     frag: `{ float code = floor(vX.w + 0.5), lanes = mod(code, 16.0), one = mod(floor(code / 16.0), 2.0), cls = mod(floor(code / 32.0), 8.0), link = mod(floor(code / 256.0), 2.0), ja = mod(floor(code / 512.0), 2.0), jb = mod(floor(code / 1024.0), 2.0);
+      { float p1 = texture2D(uNoise, vXZ * 0.004).r * texture2D(uNoise, vXZ * 0.021).r, q = abs(fract((vX.x + max(lanes, 1.0) * 1.75) / 3.5) - 0.5); diffuseColor.rgb *= 0.8 + 0.42 * p1; diffuseColor.rgb *= 1.0 - 0.09 * smoothstep(0.16, 0.24, q) * smoothstep(0.42, 0.32, q); vec2 pc = floor(vec2(vX.x / 2.3, vX.y / 7.0)); float r = fract(sin(dot(pc + code, vec2(12.98, 78.23))) * 43758.5); diffuseColor.rgb *= r > 0.955 ? 0.74 : 1.0; float cr = abs(texture2D(uNoise, vXZ * 0.013).r - texture2D(uNoise, vXZ.yx * 0.019 + 0.4).r); diffuseColor.rgb *= 1.0 - 0.3 * step(p1, 0.56) * (1.0 - smoothstep(0.0, 0.006, cr)) * (1.0 - smoothstep(20.0, 60.0, length(vViewPosition))); }
       float a = vX.x, v = vX.y, L = vX.z, aw = fwidth(a) + 0.001, hw = max(lanes, 1.0) * 1.75, ink = 0.0;
       float gap = min(ja > 0.5 ? v : 99.0, jb > 0.5 ? L - v : 99.0), on = smoothstep(9.0, 10.0, gap);
       if (cls < 3.5) {
@@ -62,69 +65,25 @@ function makeMats() {
         ink *= on * (1.0 - smoothstep(0.4, 1.4, aw));
       }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78), ink * 0.8); }` });
+  // земля вблизи: пятна травы по грунту, камешки; газон — неровный, с проплешинами
+  const GRASS = `{ float d = length(vViewPosition), a = texture2D(uNoise, vXZ * 0.0031).r + texture2D(uNoise, vXZ * 0.017 + 0.3).r * 0.8 + texture2D(uNoise, vXZ * 0.11).r * 0.4, g = smoothstep(1.7, 1.86, a), f = texture2D(uNoise, vXZ * 0.9).r, nearK = 1.0 - smoothstep(25.0, 90.0, d); vec3 c = diffuseColor.rgb; float warm = step(c.b, c.r); diffuseColor.rgb = mix(c, c * vec3(0.76, 0.9, 0.62), g * 0.7 * warm); diffuseColor.rgb *= mix(1.0, 0.72 + 0.36 * f * f * 1.4, nearK); }`;
+  const LAWN = `{ float d = length(vViewPosition), a = texture2D(uNoise, vXZ * 0.006).r * texture2D(uNoise, vXZ * 0.037).r, f = texture2D(uNoise, vXZ * vec2(1.7, 1.3)).r, nearK = 1.0 - smoothstep(20.0, 80.0, d); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.18, 1.05, 0.8), diffuseColor.rgb * vec3(0.72, 0.86, 0.66), smoothstep(0.52, 0.78, a)); diffuseColor.rgb *= mix(1.0, 0.6 + 0.52 * f, nearK); }`;
   const zebra = S({ color: '#e9e9e6', roughness: 0.8, ...off(5), alphaTest: 0.5 });
   zebra.onBeforeCompile = (s) => { s.vertexShader = 'attribute vec4 aX; varying vec4 vX;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vX = aX;'); s.fragmentShader = 'varying vec4 vX;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a = step(fract(vX.y / 1.1), 0.5);'); };
   zebra.customProgramCacheKey = () => 'big-zebra';
-  // окна: u — вдоль стены, y — от земли, L — длина стены, вид дома + 16·зерно
-  const walls = S({ vertexColors: true, roughness: 0.86 });
-  walls.onBeforeCompile = (s) => {
-    s.uniforms.uNight = U.uNight;
-    s.vertexShader = 'attribute vec4 aX; varying vec4 vX;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vX = aX;');
-    s.fragmentShader = 'uniform float uNight; varying vec4 vX; float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' + s.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float code = floor(vX.w + 0.5), kind = mod(code, 16.0), seed = floor(code / 16.0), win = 0.0, lit = 0.0, gl = 0.0;
-        if (kind > 8.5 && kind < 9.5) { // крепость: оплывшая глина, ряды кладки, редкие торцы балок
-          float u = vX.x, y = vX.y, fw = max(fwidth(u), fwidth(y)), nr = 1.0 - smoothstep(0.03, 0.12, fw), md = 1.0 - smoothstep(0.3, 1.2, fw);
-          diffuseColor.rgb *= 0.93 + 0.07 * sin(u * 0.55 + sin(y * 0.4) * 1.3); diffuseColor.rgb *= mix(1.0, 0.88 + 0.12 * step(0.16, fract(y * 5.0)), nr);
-          vec2 b = abs(fract(vec2(u / 3.2 + 0.5 * mod(floor(y / 2.6), 2.0), y / 2.6)) - 0.5) * vec2(3.2, 2.6); diffuseColor.rgb *= 1.0 - 0.6 * step(max(b.x, b.y), 0.13) * step(2.0, y) * md; diffuseColor.rgb *= 0.74 + 0.26 * smoothstep(0.0, 3.0, y);
-        } else if (kind > 7.5 && kind < 11.5 && vX.y > 0.0) { // старина: жжёный кирпич, стрельчатые ниши, изразцовые пояса; узкие грани (минареты) — ромбы
-          float u = vX.x, y = vX.y, L = vX.z, fw = max(fwidth(u), fwidth(y)), far = smoothstep(0.35, 1.4, fw); vec3 turq = vec3(0.03, 0.34, 0.40), blue = vec3(0.03, 0.08, 0.32), white = vec3(0.72, 0.70, 0.60);
-          if (kind > 9.5) { turq = vec3(0.42, 0.31, 0.19); blue = vec3(0.30, 0.21, 0.12); white = vec3(0.60, 0.47, 0.31); }
-          float br = step(0.12, fract(y * 7.0)) * step(0.06, fract(u * 3.0 + 0.5 * mod(floor(y * 7.0), 2.0))); diffuseColor.rgb *= mix(1.0, 0.86 + 0.14 * br, 1.0 - smoothstep(0.02, 0.08, fw));
-          if (L < 3.2) { vec2 q = vec2(fract((u + y) * 0.7), fract((u - y) * 0.7)); float r = step(q.x, 0.24) + step(q.y, 0.24); vec3 tl = r > 1.5 ? white : turq; float bnd = step(0.86, fract(y / 5.0)); diffuseColor.rgb = mix(diffuseColor.rgb, tl, mix(min(1.0, r), 0.45, far) * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, blue, bnd * 0.9); }
-          else { float n = max(1.0, floor(L / 4.6)), cw = L / n, x = (fract(u / cw) - 0.5) * cw, fh = 5.4, v = mod(y, fh), hw = cw * 0.33, k = clamp((v - 2.7) / 1.7, 0.0, 1.0), ed = hw * sqrt(max(0.0, 1.0 - k * k * 0.98)) * (1.0 - 0.25 * k); float ins = step(0.25, v) * step(v, 4.4) * step(abs(x), ed), rim = step(0.05, v) * step(v, 4.75) * step(abs(x), ed + 0.28) * (1.0 - ins), box = step(abs(x), hw + 0.55) * step(v, 4.95);
-            vec2 g = fract(vec2(x, v) * 1.6) - 0.5; float star = step(abs(g.x) + abs(g.y), 0.3) + step(max(abs(g.x), abs(g.y)), 0.2); vec3 tile = mix(blue, star > 1.5 ? white : turq, min(1.0, star)); tile = mix(tile, mix(blue, turq, 0.6), far);
-            float spandrel = box * (1.0 - ins) * (1.0 - rim) * step(2.7, v); diffuseColor.rgb = mix(diffuseColor.rgb, tile, spandrel * 0.92); diffuseColor.rgb = mix(diffuseColor.rgb, turq, rim * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.34, ins); float band = step(4.98, v); diffuseColor.rgb = mix(diffuseColor.rgb, mix(tile, turq, 0.3), band * 0.85); }
-          diffuseColor.rgb *= 0.8 + 0.2 * smoothstep(0.0, 1.4, y);
-        } else if (kind < 14.5 && vX.y > 0.0) {
-          float u = vX.x, y = vX.y, L = vX.z, fw = max(fwidth(u), fwidth(y));
-          float bw = kind > 6.5 ? 1.6 : kind > 0.5 && kind < 1.5 ? 3.0 : kind > 2.5 && kind < 3.5 ? 3.4 : kind > 3.5 && kind < 5.5 ? 6.0 : 3.6, fh = kind > 6.5 ? 3.4 : 3.1;
-          float n = max(1.0, floor(L / bw)), cw = L / n, cx = fract(u / cw), cy = fract(y / fh), id = h1(vec2(floor(u / cw) + seed * 3.1, floor(y / fh) + seed));
-          float far = smoothstep(0.5, 1.8, fw);
-          if (kind > 6.5) { win = step(0.05, cx) * step(cx, 0.95) * step(0.1, cy); gl = 1.0; win = mix(win, 0.85, far); }
-          else { float x0 = kind > 0.5 && kind < 1.5 && id > 0.62 ? 0.14 : 0.29; win = step(x0, cx) * step(cx, 1.0 - x0) * step(0.32, cy) * step(cy, 0.8); if (L < 2.4) win = 0.0; win = mix(win, 0.2, far); }
-          lit = step(0.6, h1(vec2(id, seed))) * uNight;
-          vec3 pane = kind > 6.5 ? mix(vec3(0.16, 0.24, 0.31), vec3(0.3, 0.42, 0.5), id * 0.5) : mix(vec3(0.13, 0.16, 0.19), vec3(0.26, 0.3, 0.33), id);
-          if (kind > 0.5 && kind < 1.5) { diffuseColor.rgb *= 1.0 - 0.14 * (1.0 - far) * (step(cy, 0.03) + step(cx, 0.015)); if (id > 0.62) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.84, 0.88), (1.0 - far) * step(0.08, cx) * step(cx, 0.92) * step(cy, 0.32)); }
-          diffuseColor.rgb = mix(diffuseColor.rgb, pane, win * 0.93);
-          diffuseColor.rgb *= 0.78 + 0.22 * smoothstep(0.0, 1.2, y);
-        }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, gl > 0.5 ? 0.12 : 0.22, win);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, 0.35, win * gl);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vec3(1.0, 0.72, 0.4), vec3(0.8, 0.88, 1.0), step(0.75, h1(vec2(seed, lit + floor(vX.y / 3.1))))) * lit * win * 1.6;');
-  };
-  walls.customProgramCacheKey = () => 'big-walls';
-  const leafMat = (m) => { m.onBeforeCompile = (s) => { s.vertexShader = 'varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vO = position + vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);'); s.uniforms.uNoise = { value: noise };
-    s.fragmentShader = 'uniform sampler2D uNoise; varying vec3 vO;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float k = texture2D(uNoise, vO.xy * 0.045).r * texture2D(uNoise, vO.zy * 0.05 + 0.3).r * texture2D(uNoise, vO.xz * 0.012).r; diffuseColor.rgb *= smoothstep(0.32, 0.75, k) * 0.95 + 0.42; }'); }; m.customProgramCacheKey = () => 'big-leaf'; return m; };
+  const walls = wallMat(S({ vertexColors: true, roughness: 0.86 }), U, noise);
   return { U,
-    ground: grain(S({ vertexColors: true, roughness: 0.97, envMapIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }), 0.13, 'ground'),
+    ground: grain(S({ vertexColors: true, roughness: 0.97, envMapIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }), 0.13, 'ground', { frag: GRASS }),
     farGround: S({ vertexColors: true, roughness: 1, envMapIntensity: 0.3 }), road, zebra, walls,
-    side: grain(S({ color: '#9d968a', ...off(1) }), 0.4, 'side'), path: grain(S({ color: '#b0a48e', ...off(2) }), 0.4, 'path'),
-    green: grain(S({ vertexColors: true, roughness: 0.98, ...off(0.6) }), 0.3, 'green'),
+    side: sideMat(S({ color: '#9d968a', ...off(1) }), noise), path: grain(S({ color: '#8f8674', ...off(2) }), 0.4, 'path'),
+    green: grain(S({ vertexColors: true, roughness: 0.98, ...off(0.6) }), 0.3, 'green', { frag: LAWN }),
     water: S({ color: '#3d7288', roughness: 0.07, metalness: 0.2, envMapIntensity: 1.2, side: THREE.DoubleSide, ...off(4) }),
-    conc: S({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), fence: S({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
+    conc: S({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), fence: fenceMat(S({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), noise), prop: S({ vertexColors: true, roughness: 0.6, metalness: 0.15 }), pane: new THREE.MeshStandardMaterial({ color: '#9fc0cc', transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
     bulb: new THREE.MeshBasicMaterial({ toneMapped: false }), sigbox: S({ color: '#1b1f24', roughness: 0.6 }), route: new THREE.MeshBasicMaterial({ color: '#2f7bff', transparent: true, opacity: 0.72, depthWrite: false, ...off(9) }),
-    dome: S({ color: '#2d9db0', roughness: 0.3, metalness: 0.15 }), leaf: leafMat(S({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.35 })),
+    dome: S({ color: '#2d9db0', roughness: 0.3, metalness: 0.15 }),
     pole: S({ color: '#5d666e', roughness: 0.5, metalness: 0.6 }), lamp: new THREE.MeshStandardMaterial({ color: '#f4f5f6', emissive: '#ffd59a', emissiveIntensity: 0, roughness: 0.4 }),
     pool: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, visible: false, ...off(7), map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,200,130,.8)'); r.addColorStop(0.5, 'rgba(255,175,95,.32)'); r.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() }),
   };
-}
-function treeGeos() {
-  const paint = (g, lo, hi, y0, y1) => { const p = g.attributes.position, c = new Float32Array(p.count * 3), a = new THREE.Color(lo), b = new THREE.Color(hi), t = new THREE.Color(); for (let i = 0; i < p.count; i++) { t.copy(a).lerp(b, Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0)))); const k = 0.9 + hash(i, y1) * 0.2; c.set([t.r * k, t.g * k, t.b * k], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; };
-  const blob = (r, x, y, z, d, sy = 1) => { const g = new THREE.IcosahedronGeometry(r, d).scale(1, sy, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.86 + hash(Math.round(p.getX(i) * 90), Math.round(p.getY(i) * 90 + p.getZ(i) * 40)) * 0.28; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).normalize().lerp(new THREE.Vector3(n.getX(i), n.getY(i), n.getZ(i)), 0.08).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return g.translate(x, y, z); };
-  const trunk = (n) => paint(new THREE.CylinderGeometry(0.12, 0.2, 3, n, 1, true).toNonIndexed().translate(0, 1.4, 0), '#5a4735', '#6d5945', 0, 3);
-  const leaf = (g) => paint(g, '#3c5a26', '#7f9a48', 2, 8);
-  return { near: mergeGeometries([trunk(6), leaf(blob(1.9, 0, 4.6, 0, 1, 0.95)), leaf(blob(1.35, 0.8, 5.9, 0.4, 1)), leaf(blob(1.25, -0.8, 5.4, -0.6, 0))]), far: mergeGeometries([trunk(3), leaf(blob(2.35, 0, 5, 0, 0, 1.1))]) };
 }
 const toGeo = (o) => { if (!o) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.n, 3, true)); if (o.c) g.setAttribute('color', new THREE.BufferAttribute(o.c, 3, true)); if (o.a) g.setAttribute('aX', new THREE.BufferAttribute(o.a, o.as)); g.setIndex(new THREE.BufferAttribute(o.i, 1)); g.computeBoundingSphere(); return g; };
 // цвета в кусках — обычные sRGB, видеокарта ждёт линейные
@@ -144,7 +103,7 @@ export async function createBig(container, opts = {}) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
   renderer.domElement.tabIndex = 0; renderer.domElement.setAttribute('aria-label', 'Большая карта: WASD или стрелки — ехать или идти, F — сесть в машину или выйти, M — карта, C — вид');
   container.appendChild(renderer.domElement);
-  const M = makeMats(), TG = treeGeos(), scene = new THREE.Scene(), farScene = new THREE.Scene();
+  const M = makeMats(), TG = createTrees(renderer, M.U), PG = propGeos(), scene = new THREE.Scene(), farScene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer), envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; scene.environment = envTex; pm.dispose(); const carEnv = autoEnv(renderer);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.5, Q.far), farCam = new THREE.PerspectiveCamera(60, 1, 300, 110000);
   const SKY = new THREE.Color('#5d93c9'), HAZE = new THREE.Color('#cfd8dc'), HAZE_N = new THREE.Color('#1c2638');
@@ -186,7 +145,7 @@ export async function createBig(container, opts = {}) {
   const place = (o) => o.g.position.set(o.x - O.x, 0, o.z - O.z);
   function rebase(x, z) { const nx = Math.round(x / 2048) * 2048, nz = Math.round(z / 2048) * 2048; if (nx === O.x && nz === O.z) return; camState.target.x += O.x - nx; camState.target.z += O.z - nz; O.x = nx; O.z = nz; for (const o of objs) place(o); }
   const put = (g, x, z, sc = scene) => { const o = { g, x, z, sc }; objs.add(o); place(o); sc.add(g); return o; };
-  const drop = (o) => { if (!o) return; o.sc.remove(o.g); objs.delete(o); o.g.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.isMesh) m.geometry.dispose(); }); };
+  const drop = (o) => { if (!o) return; o.sc.remove(o.g); o.g.traverse((m) => m.userData.free?.()); objs.delete(o); o.g.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.isMesh) m.geometry.dispose(); }); };
   const mesh = (o, mat, cast = false) => { if (!o) return null; const m = new THREE.Mesh(toGeo(linear(o)), mat); m.receiveShadow = true; m.castShadow = cast; return m; };
 
   // ---- куски мира ----
@@ -212,10 +171,17 @@ export async function createBig(container, opts = {}) {
       for (let i = Math.floor(x0 / 32); i <= Math.floor(x1 / 32); i++) for (let j = Math.floor(z0 / 32); j <= Math.floor(z1 / 32); j++) { const k = i + ',' + j; if (!grid.has(k)) grid.set(k, new Set()); grid.get(k).add(s); T.cells.add(k); }
     }
   }
+  function addWalls(raw, ox, oz, T) { // глухие заборы и дувалы — тоже преграда
+    for (const [, d] of raw.f || []) { const P = undelta(d, ox, oz); for (let i = 1; i < P.length; i++) {
+      const [ax, az] = P[i - 1], [bx, bz] = P[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.4) continue; const nx = (-(bz - az) / L) * 0.17, nz = ((bx - ax) / L) * 0.17, Q = [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]], X = Q.map((p) => p[0]), Z = Q.map((p) => p[1]);
+      const s = { P: Q, h: 2.2, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z), holes: [], y: H.at((ax + bx) / 2, (az + bz) / 2), name: null }; T.solids.push(s);
+      for (let u = 0; u <= L + 8; u += 8) { const t = Math.min(1, u / L), k = cell(ax + (bx - ax) * t, az + (bz - az) * t); if (!grid.has(k)) grid.set(k, new Set()); grid.get(k).add(s); T.cells.add(k); }
+    } }
+  }
   function dropSolids(T) { for (const k of T.cells || []) { const s = grid.get(k); if (!s) continue; for (const q of T.solids) s.delete(q); if (!s.size) grid.delete(k); } }
-  function trees(arr, geo) {
-    if (!arr.length) return null; const n = arr.length / 4, m = new THREE.InstancedMesh(geo, M.leaf, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
-    for (let i = 0; i < n; i++) { const x = arr[i * 4], y = arr[i * 4 + 1], z = arr[i * 4 + 2], k = arr[i * 4 + 3], h = hash(x, z); m.setMatrixAt(i, m4.compose(p.set(x, y - 0.1, z), q.setFromAxisAngle(up, h * 6.28), s.set(k * (0.9 + h * 0.25), k * (0.85 + hash(z, x) * 0.4), k * (0.9 + h * 0.25)))); m.setColorAt(i, c.setRGB(0.85 + h * 0.3, 0.88 + hash(z, x) * 0.24, 0.8 + h * 0.2)); }
+  function trees(arr, ox, oz) {
+    if (!arr.length) return null; const n = arr.length / 4, m = new THREE.InstancedMesh(TG.far, TG.farM, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { const x = arr[i * 4], y = arr[i * 4 + 1], z = arr[i * 4 + 2], k = arr[i * 4 + 3], h = hash(x, z), h2 = hash(z, x); m.setMatrixAt(i, m4.compose(p.set(x, y - 0.1, z), q.setFromAxisAngle(up, h * 6.28), s.set(k * (0.86 + h * 0.25), k * (0.85 + h2 * 0.35), k * (0.86 + h * 0.25)))); m.setColorAt(i, c.setRGB(0.85 + h * 0.3 + 4 * pickSpecies(x + ox, z + oz, k), 0.86 + h2 * 0.26, 0.8 + h * 0.2)); }
     m.computeBoundingSphere(); return m;
   }
   const poleG = new THREE.CylinderGeometry(0.07, 0.11, 8, 5).translate(0, 4, 0), armG = mergeGeometries([poleG.toNonIndexed(), new THREE.BoxGeometry(0.08, 0.08, 1.8).toNonIndexed().translate(0, 7.9, 0.85)]), lampG = new THREE.BoxGeometry(0.28, 0.1, 0.7).translate(0, 7.86, 1.7), poolG = new THREE.PlaneGeometry(27, 27).rotateX(-Math.PI / 2).translate(0, 0.12, 2.5);
@@ -225,11 +191,17 @@ export async function createBig(container, opts = {}) {
   async function buildDetail(k, i, j) {
     const T = { state: 1, i, j, trees: null }; detail.set(k, T);
     const r = await ask({ type: 'detail', i, j }); if (!running || detail.get(k) !== T) return;
-    const g = new THREE.Group(), q = r.geo, lamps = []; for (let n = 0; n < q.lamps.length; n += 4) lamps.push([...q.lamps.slice(n, n + 4)]);
+    const g = new THREE.Group(), q = r.geo, lamps = []; for (let n = 0; n < q.lamps.length; n += 4) if (!q.props.some((s) => s[0] === 1 && Math.hypot(s[1] - q.lamps[n], s[3] - q.lamps[n + 2]) < 4)) lamps.push([...q.lamps.slice(n, n + 4)]);
     T.cast = [mesh(q.walls, M.walls), mesh(q.domes, M.dome), mesh(q.conc, M.conc)].filter(Boolean);
-    add(g, mesh(q.green, M.green), mesh(q.side, M.side), mesh(q.path, M.path), mesh(q.road, M.road), mesh(q.zebra, M.zebra), mesh(q.water, M.water), mesh(q.fence, M.fence), ...T.cast, inst(armG, M.pole, lamps), inst(lampG, M.lamp, lamps), inst(poolG, M.pool, lamps));
-    T.treeData = q.trees; T.g = g; T.elev = q.elev; T.nTrees = q.trees.length / 4; T.nB = r.raw.b.length;
-    addEdges(r.raw, i * DT, j * DT, T); addSolids(r.raw, i * DT, j * DT, T); buildSignals(T); T.obj = put(g, i * DT, j * DT); T.state = 2; lodTrees(T, focus());
+    add(g, mesh(q.green, M.green), mesh(q.side, M.side), mesh(q.path, M.path), mesh(q.road, M.road), mesh(q.zebra, M.zebra), mesh(q.water, M.water), mesh(q.fence, M.fence), ...T.cast, inst(armG, M.pole, lamps), inst(lampG, M.lamp, lamps), inst(poolG, M.pool, lamps), ...props(q.props, T));
+    T.treeData = q.trees; T.g = g; T.elev = q.elev; T.nTrees = q.trees.length / 4; T.nB = r.raw.b.length; T.signs = q.signs; T.spots = [...q.props.filter((s) => s[0] < 3).map((s) => [s[0] === 1 ? 'stop' : 'bench', s[1] + i * DT, s[3] + j * DT, s[4]]), ...q.signs.filter((s) => s[6] < 9).map((s) => ['shop', s[0] + i * DT, s[2] + j * DT, Math.atan2(s[3], s[4])])];
+    addEdges(r.raw, i * DT, j * DT, T); addSolids(r.raw, i * DT, j * DT, T); addWalls(r.raw, i * DT, j * DT, T); buildSignals(T); T.obj = put(g, i * DT, j * DT); T.state = 2; lodTrees(T, focus());
+  }
+  // остановки, скамейки, урны; вывески рисуются, только пока кусок рядом
+  function props(list, T) { const of = (k) => list.filter((q) => q[0] === k).map((q) => [q[1], q[2], q[3], q[4]]), st = of(1); T.stops = list.filter((q) => q[0] === 1).map(([, x, y, z, a, name]) => [x + Math.sin(a) * 1.03, y + 2.62, z + Math.cos(a) * 1.03, Math.sin(a), Math.cos(a), 3.6, 99, name || 'Bekat']); T.nStops = st.length; const s = inst(PG.stop, M.prop, st, true); if (s) s.receiveShadow = true; return [s, inst(PG.glass, M.pane, st), inst(PG.bench, M.prop, of(2)), inst(PG.bin, M.prop, of(3))]; }
+  function lodSigns(T, d) {
+    if (!T.signs) return; const has = !!T.board; if (!has && d < Q.sign && T.signs.length + T.stops.length) { T.board = signMesh(T.signs, T.stops); if (T.board) { T.board.material.emissiveIntensity = night ? 0.85 : 0; T.g.add(T.board); } else T.signs = null; }
+    else if (has && d > Q.sign + 120) { T.g.remove(T.board); T.board.userData.free(); T.board = null; }
   }
   // светофоры: стойка с консолью справа у стоп-линии, по три огня; цвет — от общих часов
   const clock = () => Date.now() / 1000 + clockShift; let clockShift = 0;
@@ -242,17 +214,17 @@ export async function createBig(container, opts = {}) {
   }
   function tickSignals() { const t = clock(); for (const T of detail.values()) { if (T.state !== 2 || !T.bulbs) continue; const cs = T.sig.map((q) => signal(q.st.id, q.st.ph, t).c), key = cs.join(); if (key === T.sigKey) continue; T.sigKey = key; let n = 0; for (const c of cs) for (let h = 0; h < HEADS.length; h++) { const on = { r: c[0] === 'r', y: c === 'y' || c === 'ry', g: c === 'g' }; for (const k of ['r', 'y', 'g']) T.bulbs.setColorAt(n++, on[k] ? LC[k] : OFF[k]); } T.bulbs.instanceColor.needsUpdate = true; } }
   const tileDist = (i, j, S, p) => Math.hypot(Math.max(i * S - p.x, 0, p.x - (i + 1) * S), Math.max(j * S - p.z, 0, p.z - (j + 1) * S));
-  function lodTrees(T, p) { const d = tileDist(T.i, T.j, DT, p); for (const m of T.cast) m.castShadow = d < 120; if (T.trees === null || T.trees === undefined) { T.trees = trees(T.treeData, TG.far) || false; if (T.trees) T.g.add(T.trees); T.hid = []; leafAt = null; } }
+  function lodTrees(T, p) { const d = tileDist(T.i, T.j, DT, p); lodSigns(T, d); for (const m of T.cast) m.castShadow = d < 120; if (T.trees === null || T.trees === undefined) { T.trees = trees(T.treeData, T.i * DT, T.j * DT) || false; if (T.trees) T.g.add(T.trees); T.hid = []; leafAt = null; } }
   // подробные деревья — только рядом с игроком: в дальних рядах их место пустует
-  let leafAt = null; const LEAF = 700, leafM = new THREE.InstancedMesh(TG.near, M.leaf, LEAF), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), lm = new THREE.Matrix4(), lc = new THREE.Color(); leafM.setColorAt(0, lc); leafM.count = 0; leafM.castShadow = leafM.receiveShadow = true; leafM.frustumCulled = false; put(leafM, 0, 0);
+  let leafAt = null; const LEAF = 360, leafs = TG.near.map((g) => { const m = new THREE.InstancedMesh(g, TG.nearM, LEAF); m.setColorAt(0, new THREE.Color()); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }), leafG = new THREE.Group(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), lm = new THREE.Matrix4(), lc = new THREE.Color(), leafN = new Array(SPECIES).fill(0); leafG.add(...leafs); put(leafG, 0, 0);
   function nearTrees(p) {
-    if (leafAt && Math.hypot(leafAt[0] - p.x, leafAt[1] - p.z) < 14) return; leafAt = [p.x, p.z]; let n = 0; const ob = [...objs].find((o) => o.g === leafM); ob.x = O.x; ob.z = O.z; place(ob);
+    if (leafAt && Math.hypot(leafAt[0] - p.x, leafAt[1] - p.z) < 14) return; leafAt = [p.x, p.z]; leafN.fill(0); const ob = [...objs].find((o) => o.g === leafG); ob.x = O.x; ob.z = O.z; place(ob);
     for (const map of [detail, wild]) for (const T of map.values()) {
       if (T.state !== 2 || !T.trees) continue; const was = T.hid.length, d = tileDist(T.i, T.j, DT, p); for (const [i, m] of T.hid) T.trees.setMatrixAt(i, m); T.hid = [];
-      if (d < Q.leaf) { const a = T.treeData, lx = p.x - T.i * DT, lz = p.z - T.j * DT; for (let i = 0; i < a.length && n < LEAF; i += 4) { const dx = a[i] - lx, dz = a[i + 2] - lz; if (dx * dx + dz * dz > Q.leaf * Q.leaf) continue; const k = i / 4, m = new THREE.Matrix4(); T.trees.getMatrixAt(k, m); T.trees.getColorAt(k, lc); T.hid.push([k, m]); T.trees.setMatrixAt(k, ZERO); lm.copy(m); lm.elements[12] += T.i * DT - O.x; lm.elements[14] += T.j * DT - O.z; leafM.setMatrixAt(n, lm); leafM.setColorAt(n, lc); n++; } }
+      if (d < Q.leaf) { const a = T.treeData, lx = p.x - T.i * DT, lz = p.z - T.j * DT; for (let i = 0; i < a.length; i += 4) { const dx = a[i] - lx, dz = a[i + 2] - lz; if (dx * dx + dz * dz > Q.leaf * Q.leaf) continue; const k = i / 4, m = new THREE.Matrix4(); T.trees.getColorAt(k, lc); const sp = Math.floor(lc.r / 4), n = leafN[sp], leafM = leafs[sp]; if (n >= LEAF) continue; lc.r -= sp * 4; T.trees.getMatrixAt(k, m); T.hid.push([k, m]); T.trees.setMatrixAt(k, ZERO); lm.copy(m); lm.elements[12] += T.i * DT - O.x; lm.elements[14] += T.j * DT - O.z; leafM.setMatrixAt(n, lm); leafM.setColorAt(n, lc); leafN[sp]++; } }
       if (was || T.hid.length) T.trees.instanceMatrix.needsUpdate = true;
     }
-    leafM.count = n; leafM.instanceMatrix.needsUpdate = true; leafM.instanceColor.needsUpdate = true;
+    leafs.forEach((m, i) => { m.count = leafN[i]; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
   }
   async function buildRegion(k, i, j) {
     const T = { state: 1, i, j }; region.set(k, T); const r = await ask({ type: 'region', i, j }); if (!running || region.get(k) !== T) return;
@@ -543,10 +515,10 @@ export async function createBig(container, opts = {}) {
 
   // ---- работа: такси и доставка (big-work.mjs); место заказа — столб света, у дороги ждёт пассажир ----
   const beamG = new THREE.CylinderGeometry(1.5, 1.5, 26, 20, 1, true).translate(0, 13, 0), ringG = new THREE.RingGeometry(3.1, 3.7, 40).rotateX(-Math.PI / 2), beamM = new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, fog: false }), ringM = new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.8, depthWrite: false });
-  const GUESTS = ['w_casual', 'm_casual', 'w_formal', 'm_hoodie', 'w_suit', 'm_adventurer'], beam = new THREE.Group(); beam.add(new THREE.Mesh(beamG, beamM), new THREE.Mesh(ringG, ringM)); beam.visible = false; scene.add(beam); let mark = null, guest = null, markN = 0, liftT = 0;
+  const beam = new THREE.Group(); beam.add(new THREE.Mesh(beamG, beamM), new THREE.Mesh(ringG, ringM)); beam.visible = false; scene.add(beam); let mark = null, guest = null, markN = 0, liftT = 0;
   function setMark(m) {
-    mark = m; markN++; beam.visible = !!m; if (guest) { scene.remove(guest.group); guest = null; } if (!m) return; const my = markN, n = nearestEdge(m.x, m.z, 40); if (n) { pointOn(n.e, n.s, tp); const o = n.e.hw + 1.5; m.gx = tp.x - tp.dz * o; m.gz = tp.z + tp.dx * o; } else { m.gx = m.x + 5; m.gz = m.z; }
-    if (m.person) createCharacter(m.body || GUESTS[Math.floor(Math.random() * GUESTS.length)], m.cfg || {}).then((c) => { if (!running || my !== markN) return; guest = c; c.group.traverse((q) => { if (q.isMesh) q.castShadow = true; }); c.play('idle'); scene.add(c.group); }).catch(() => {});
+    mark = m; markN++; beam.visible = !!m; if (guest) { scene.remove(guest.group); guest.dispose?.(); guest = null; } if (!m) return; const my = markN, n = nearestEdge(m.x, m.z, 40); if (n) { pointOn(n.e, n.s, tp); const o = n.e.hw + 1.5; m.gx = tp.x - tp.dz * o; m.gz = tp.z + tp.dx * o; } else { m.gx = m.x + 5; m.gz = m.z; }
+    if (m.person) heroPerson(m.body, m.cfg || {}).catch(() => createCharacter(m.body || 'w_casual', m.cfg || {})).then((c) => { if (!running || my !== markN) return; guest = c; c.group.traverse((q) => { if (q.isMesh) q.castShadow = true; }); c.play('idle'); scene.add(c.group); }).catch(() => {});
   }
   let greet0 = null; // разговор: собеседник встаёт рядом, камера показывает обоих
   function greet(on) {
@@ -555,7 +527,7 @@ export async function createBig(container, opts = {}) {
     if (player.inCar && camState.mode === 3) { camState.yaw = Math.atan2(mark.gx - p.x, mark.gz - p.z) + Math.PI; camState.pitch = 0.24; camState.free = 1; return; } // из салона поворачиваемся к собеседнику
     greet0 ??= camState.dist; camState.dist = player.inCar ? 6.5 : 4.5; camState.pitch = 0.2; camState.yaw = p.yaw + Math.PI; camState.free = 1;
   }
-  function drawMark(dt) { if (!mark) return; beam.position.set(mark.x - O.x, surface(mark.x, mark.z, 1e4) + 0.12, mark.z - O.z); if (guest) { const p = focus(); guest.group.position.set(mark.gx - O.x, H.at(mark.gx, mark.gz) + 0.12, mark.gz - O.z); guest.group.rotation.y = Math.atan2(p.x - mark.gx, p.z - mark.gz); if ((liftT -= dt) < 0) { liftT = 3.4; guest.play('wave'); setTimeout(() => guest?.play('idle'), 1700); } guest.mixer.update(dt); } }
+  function drawMark(dt) { if (!mark) return; beam.position.set(mark.x - O.x, surface(mark.x, mark.z, 1e4) + 0.12, mark.z - O.z); if (guest) { const p = focus(); guest.group.position.set(mark.gx - O.x, H.at(mark.gx, mark.gz) + 0.03, mark.gz - O.z); guest.group.rotation.y = Math.atan2(p.x - mark.gx, p.z - mark.gz); if ((liftT -= dt) < 0) { liftT = 3.4; guest.play('wave'); setTimeout(() => guest?.play('idle'), 1700); } guest.mixer.update(dt); } }
   const work = createWork({ racing: () => !!crew.race, begin: () => { crew.unfollow(); story.stop(); }, car, inCar: () => player.inCar, rules, say, t: tl, route: setRoute, stopNav, mark: setMark, changed: () => opts.onRules?.(), livery(on) { livery = on ? 'taxi' : ''; const u = carG.userData; setCar(u.auto, u.paint); }, places: async () => (await ask({ type: 'places', x: car.x, z: car.z })).list.filter((p) => !/президент|резиденц|воинск|военн|тюрьм|колони|посольств|president|prison|embassy/i.test(p.n.join(' '))).map((p) => ({ title: nm(p.n), x: p.x, z: p.z, d: p.d })) });
 
   // ---- вместе: другие игроки, пассажиром у друга, уличные гонки (big-peers.mjs); прохожие (big-people.mjs) ----
@@ -563,7 +535,7 @@ export async function createBig(container, opts = {}) {
   let audio = null; const beep = (vol, hz) => { try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime; o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(vol * 0.12, n); g.gain.exponentialRampToValueAtTime(0.0005, n + 0.45); o.connect(g).connect(audio.destination); o.start(n); o.stop(n + 0.46); } catch {} };
   const crew = createPeers({ scene, O, player, car, me, carG: () => carG, surface, collide, rules, t: tl, say, teleport, route: setRoute, stopNav, beep, camDist: (d) => { camState.dist = d; }, far: () => Q.det * 0.95, changed: () => opts.onCrew?.(), navRaw: rawNav });
   function rawNav(pts, title) { const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const e = pts[pts.length - 1], dist = S[S.length - 1]; navAsk++; navOn(true); $('.bignav').hidden = false; $('.bignav').classList.remove('wait'); nav = { raw: true, pts, S, segs: [], steps: [{ s: dist, type: 'arrive', lanes: [], ok: [] }], dist, time: dist / 20, to: e, title, x: e[0], z: e[1], i: 0, s: 0, off: 0, said: -1, bad: 0 }; lineAt = null; navTick(0); }
-  const people = createPeople({ scene, O, surface, pointOn, nodes, solidAt, focus, edges: allEdges, running: () => running, count: () => (crew.race || story.racing || (player.inCar && Math.abs(car.v) > 24) ? 0 : Math.ceil(Q.people * (night ? 0.4 : 1))), cars: () => [...traffic, car, ...(story.rival ? [story.rival] : []), ...[...crew.peers.values()].filter((s) => s.inCar)] });
+  const spots = () => { const out = []; for (const T of detail.values()) if (T.state === 2 && T.spots.length) out.push(...T.spots); return out; }, people = createPeople({ scene, O, spots, surface, pointOn, nodes, solidAt, focus, edges: allEdges, running: () => running, count: () => (crew.race || story.racing || (player.inCar && Math.abs(car.v) > 24) ? 0 : Math.ceil(Q.people * (night ? 0.4 : 1))), cars: () => [...traffic, car, ...(story.rival ? [story.rival] : []), ...[...crew.peers.values()].filter((s) => s.inCar)] });
   async function planRace(x, z) { // путь гонки от машины до места
     if (story.on) story.stop();    if (!player.inCar) return { error: 'Сначала сядьте в машину' }; if (work.kind) work.stop(); const r = (await ask({ type: 'route', x: car.x, z: car.z, yaw: car.yaw, tx: x, tz: z })).route; if (!r) return { error: 'Дорога туда не нашлась' }; return r.dist < 500 || r.dist > 15000 ? { error: 'Гонка — от 500 метров до 15 километров' } : { pts: r.pts };
   }
@@ -623,7 +595,7 @@ export async function createBig(container, opts = {}) {
     drawMark(dt); story.frame();
     const p = focus(); carG.position.set(car.x - O.x, car.y, car.z - O.z); carG.rotation.set(0, 0, 0); carG.rotateY(car.yaw); carG.rotateX(car.pitch); carG.rotateZ(car.roll); me.group.position.set(player.x - O.x, player.y, player.z - O.z);
     if (camState.free > 0) camState.free -= dt; else if (player.inCar && Math.abs(car.v) > 1.5) camState.yaw += angDiff(car.yaw + (car.v < -1 ? 0 : Math.PI), camState.yaw) * Math.min(1, dt * 2.6);
-    camState.target.lerp(v3.set(p.x - O.x, p.y + (player.inCar ? 1.5 : 1.55), p.z - O.z), 1 - Math.exp(-dt * 16));
+    { const q = camState.at; if (q) camState.target.set(q.x - O.x, surface(q.x, q.z, p.y + 3) + 1.2, q.z - O.z); else camState.target.lerp(v3.set(p.x - O.x, p.y + (player.inCar ? 1.5 : 1.55), p.z - O.z), 1 - Math.exp(-dt * 16)); }
     const mode = player.inCar ? camState.mode : camState.mode === 2 ? 2 : 0;
     const inside = mode === 3; if (hud.classList.contains('incab') !== inside) hud.classList.toggle('incab', inside); if (inside) { cabin ??= createCabin({ renderer, envTex, mirror: quality !== 'low' }); cabin.set(carG.userData.auto, carG.userData.paint); cabin.pose(carG, camera, { dt, v: car.v, steer: car.steer, rel: angDiff(camState.yaw - Math.PI, car.yaw), pitch: -(camState.pitch - 0.24) * 1.2 - 0.09, fov: camera.aspect < 1 ? 74 : 62, night, sun: SUN, info: cabinInfo }); }
     else if (mode === 1) { const a = camState.free > 0 ? camState.yaw + Math.PI : car.yaw; camera.position.set(p.x - O.x + Math.sin(car.yaw) * 0.5, p.y + 1.42, p.z - O.z + Math.cos(car.yaw) * 0.5); camera.lookAt(camera.position.x + Math.sin(a) * 10, camera.position.y - 0.25 - car.pitch * 10, camera.position.z + Math.cos(a) * 10); }
@@ -652,17 +624,17 @@ export async function createBig(container, opts = {}) {
   let last = performance.now(), slow = 0, frames = 0, fps = 0, fpsT = 0, shown = false;
   function loop(now) {
     if (!running) return; requestAnimationFrame(loop); if (!visible()) { last = now; return; }
-    const real = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, real); last = now; step(dt); streamT -= dt; if (streamT <= 0) { streamT = 0.25; if (!loading) streaming(focus()); } hudT -= dt; if (hudT <= 0 && !loading) { hudT = 0.2; hudTick(); tickSignals(); }
+    const real = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, real); last = now; M.U.uTime.value = (now / 1000) % 1000; step(dt); streamT -= dt; if (streamT <= 0) { streamT = 0.25; if (!loading) streaming(focus()); } hudT -= dt; if (hudT <= 0 && !loading) { hudT = 0.2; hudTick(); tickSignals(); }
     if (wrap.hidden) drawScene(dt); shown = true; frames++; fpsT += real;
     if (fpsT >= 2) { fps = frames / fpsT; frames = fpsT = 0; if (!loading && wrap.hidden && !opts.fixed) { slow = fps < 26 ? slow + 1 : 0; if (slow >= 2 && ratio > 0.7) { slow = 0; ratio = Math.max(0.7, ratio * 0.82); renderer.setPixelRatio(ratio); resize(); } else if (slow >= 3 && Q.det > 520) { slow = 0; Q.det -= 180; Q.traffic = Math.max(6, Q.traffic - 4); } } } // медленно — проще картинка
   }
 
   function dispose() {
     running = false; heroes.stop(); globalThis.speechSynthesis?.cancel(); container.parentElement?.classList.remove('bigmapon', 'bignavon'); trip++; worker.terminate(); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); window.removeEventListener('blur', clearKeys); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('pointermove', onDrag); clearTimeout(msgT);
-    for (const o of [...objs]) drop(o); traffic.length = 0; [TG.near, TG.far, armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); cabin?.dispose(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
+    for (const o of [...objs]) drop(o); traffic.length = 0; TG.dispose(); Object.values(PG).forEach((g) => g.dispose()); [armG, poleG, lampG, poolG, sigG, boxG, bulbG, starG, sky.geometry].forEach((g) => g.dispose()); envTex.dispose(); carEnv.dispose(); people.clear(); disposeFolk(); cabin?.dispose(); phone.dispose(); story.dispose(); crew.dispose(); audio?.close(); [camG, beamG, ringG].forEach((q) => q.dispose()); renderer.dispose(); renderer.domElement.remove(); hud.remove();
   }
   function setNight(on) {
-    night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
+    night = on; M.U.uNight.value = on ? 1 : 0; M.lamp.emissiveIntensity = on ? 2.4 : 0; M.pool.visible = on; for (const T of detail.values()) if (T.board) T.board.material.emissiveIntensity = on ? 0.85 : 0; stars.visible = on; head.visible = on; head.intensity = on ? 420 : 0; setAutoLights(on); const hz = on ? HAZE_N : HAZE; scene.fog.color.copy(hz); farScene.fog.color.copy(hz); skyU.bot.value.copy(hz); skyU.top.value.set(on ? '#070b16' : SKY); scene.environment = on ? null : envTex; renderer.toneMappingExposure = on ? 1.05 : 0.92;
     for (const l of lights) { l.d.intensity = on ? 0.45 : 2.8; l.d.color.set(on ? '#9db4ff' : '#fff0d4'); l.h.intensity = on ? 0.95 : 0.8; l.h.color.set(on ? '#7f93c8' : '#d6e6ff'); }
   }
   const api = {
@@ -675,7 +647,7 @@ export async function createBig(container, opts = {}) {
     simulate(t, input) { for (let k = 0; k < t; k += 1 / 60) step(1 / 60, input); if (!loading) streaming(focus()); hudTick(); tickSignals(); return api.state(); }, route: setRoute, stopNav, rules, work, story, phone, voices: heroes, setVoices, voiceLang: lang, planRace, race: () => crew.race, raceSet(v, slot, send) { if (!crew.race && v.pts) { if (work.kind) work.stop(); story.stop(); if (rules.exam) rules.stopExam(); crew.unfollow(); } crew.raceSet(v, slot, send); }, raceEnd: crew.raceEnd, peers: crew.list, peerJoin: crew.join, peerLeave: crew.leave, peerMove: crew.moved, peerSay: crew.say, peerEmote: crew.emote, clearPeers: crew.clear, onMove: crew.onMove, onEmote: crew.onEmote, setMe: crew.setMe, meet: crew.meet, follow: crew.follow, unfollow: crew.unfollow, following: () => crew.following, sit: crew.sit, sitOut: crew.out,
     raceSpots() { const p = focus(); return D.areas.flatMap((a) => a.spots || []).map((q) => ({ title: nm(q), x: q[2], z: q[3], d: Math.hypot(q[2] - p.x, q[3] - p.z) })).filter((q) => q.d > 700 && q.d < 9000).sort((a, b) => a.d - b.d).slice(0, 8); }, setCar, myCar: () => ({ id: carG.userData.auto, color: carG.userData.paint }), search: async (q) => { await search(q); return found; }, setClock(t) { clockShift = t - Date.now() / 1000; },
     state() { const p = focus(), T = [...detail.values()].filter((t) => t.state === 2), [lat, lon] = PR.inv(p.x, p.z); return { loaded: shown && !loading, x: p.x, y: p.y, z: p.z, lat, lon, ground: H.at(p.x, p.z), yaw: p.yaw, inCar: player.inCar, speed: Math.abs(car.v) * 3.6, bumps: car.bumps, street: edge?.name || null, limit: edge?.sp || 0, off: nearestEdge(p.x, p.z, 80)?.d ?? null, tiles: T.length, buildings: T.reduce((s, t) => s + t.nB, 0), trees: T.reduce((s, t) => s + t.nTrees, 0), traffic: traffic.map((t) => ({ x: t.x, z: t.z, v: t.v })), waiting: inFlight(), quality, ratio, fps, night, map: !wrap.hidden, view: camState.mode, signal: api.sig ? { ...api.sig } : null, nav: nav ? { s: nav.s, dist: nav.dist, time: nav.time, off: nav.off, title: nav.title, steps: nav.steps, next: nav.steps.find((q) => q.s > nav.s + 4) } : null, origin: { ...O }, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, place: $('.uzplace b').textContent, town: $('.uzplace small').textContent }; },
-    debug: { get cabin() { return cabin; }, get guest() { return guest && { x: mark.gx, z: mark.gz }; }, crew, people, traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt },
+    debug: { get cabin() { return cabin; }, get guest() { return guest && { x: mark.gx, z: mark.gz }; }, crew, people, traffic, signal, navPoint: (s) => { let i = 1; while (i < nav.S.length - 1 && nav.S[i] < s) i++; const a = nav.pts[i - 1], b = nav.pts[i], t = (s - nav.S[i - 1]) / (nav.S[i] - nav.S[i - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }, navJump: (s) => { nav.s = s; nav.i = Math.max(1, nav.S.findIndex((q) => q >= s)); }, car, player, camState, detail, region, surface, nearestEdge, allEdges, solidAt, scene, camera, O },
   };
   try {
     const at = opts.at; await (at && Number.isFinite(at.x) && Number.isFinite(at.z) && inUz(at.x, at.z) ? teleport(at.x, at.z, 30000, at.yaw) : teleport(...PR.fwd(41.3137, 69.2487)));

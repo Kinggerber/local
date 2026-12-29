@@ -8,9 +8,10 @@
 Координаты: метры, x — на восток, z — на юг от точки (64.6° в. д., 41.4° с. ш.), равноугольная коническая проекция.
 Куски: d/ — подробные 512 м (улицы, дома, деревья), r/ — 16 384 м (дороги и вода страны), h/ — 65 536 м (высоты через 512 м).
 """
-import collections, glob, gzip, hashlib, heapq, json, math, os, random, re, sys
+import collections, concurrent.futures, gc, glob, gzip, hashlib, heapq, json, math, multiprocessing, os, random, re, sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageColor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from big_street import Street
 
 SRC = os.environ.get('BIG_SRC') or sys.exit('задайте BIG_SRC')
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = os.environ.get('BIG_OUT') or f'{ROOT}/public/big'
@@ -298,7 +299,7 @@ def main():
     for w in ways.values():
         if w['c'] <= 4:
             for a, b in zip(w['nd'], w['nd'][1:]): deg[a] += 1; deg[b] += 1
-    D = collections.defaultdict(lambda: dict(r=[], b=[], g=[], w=[], t=[], l=[], s=[], f=[], n=[])); R = collections.defaultdict(lambda: dict(r=[], w=[], l=[], n=[]))
+    D = collections.defaultdict(lambda: dict(r=[], b=[], g=[], w=[], t=[], l=[], s=[], f=[], n=[], sg=[], e=[], x={})); R = collections.defaultdict(lambda: dict(r=[], w=[], l=[], n=[]))
     def name_idx(T, nm):
         if not nm: return -1
         if nm not in T['n']: T['n'].append(nm)
@@ -369,14 +370,20 @@ def main():
         if len(cur) > 1 and (math.floor(cur[0][0] / DT), math.floor(cur[0][1] / DT)) not in dt: R[kc]['l'].append([round(W * 10), delta(cur, kc[0] * RT, kc[1] * RT, 1)])
         if big and re.search('Амударья|Сырдарья|Зарафшан|Кашкадарья|Сурхандарья|Чирчик|Amudaryo|Sirdaryo|Zarafshon|Qashqadaryo|Surxondaryo|Chirchiq', ' '.join(names(t) or [])): ovr.append(delta(simplify(g, 150), 0, 0, .05))
     # --- подробные участки
-    for A in areas: detail(A, dt, D, edges_d, name_idx)
+    # города друг друга не касаются — каждый в своём процессе; Ташкенту нужно много памяти, он собирается один
+    global _one
+    def _one(n): A = areas[n]; detail(A, dt, D, edges_d, name_idx); sys.stdout.flush(); return A, {k: D[k] for k in list(D) if A['x0'] <= k[0] * DT < A['x1'] and A['z0'] <= k[1] * DT < A['z1']}, POI[A['id']]
+    size = lambda n: (areas[n]['x1'] - areas[n]['x0']) * (areas[n]['z1'] - areas[n]['z0']); order = sorted(range(len(areas)), key=lambda n: -size(n)); gc.collect(); gc.freeze()
+    for some, workers in ((order[:1], 1), (order[1:], 2)):
+        with concurrent.futures.ProcessPoolExecutor(workers, multiprocessing.get_context('fork')) as pool: # упавший процесс — ошибка, а не вечное ожидание
+            for n, (A, part, poi) in zip(some, pool.map(_run, some)): areas[n] = A; D.update(part); POI[A['id']] = poi
     for X, V in NAV.items(): # граф дорог для навигатора: узлы те же, что у отрезков в кусках
         V['n'] = [list(q) for q in NI[X]]; V['p'] = POI.get(X, []); write_json(f'{OUT}/nav-{X}.json', V); print('навигатор', X, len(V['e']), 'отрезков', len(V['p']), 'мест', os.path.getsize(f'{OUT}/nav-{X}.json.gz') // 1024, 'КБ')
     for sub, X in (('d', D), ('r', R)):
         clean(sub, '.json.gz'); tot = 0
         for (i, j), T in X.items():
             if sub == 'd' and (i, j) not in dt: continue
-            for k in ('w', 'l', 'g', 'b', 't', 's', 'f'):
+            for k in ('w', 'l', 'g', 'b', 't', 's', 'f', 'sg', 'e', 'x'):
                 if k in T and not T[k]: del T[k]
             write_json(f'{OUT}/{sub}/{i}_{j}.json', T); tot += os.path.getsize(f'{OUT}/{sub}/{i}_{j}.json.gz')
         print(sub, len(X), 'кусков', tot // 1024, 'КБ')
@@ -450,11 +457,15 @@ def infill(A, els):
                     else: s += 4
     return out
 
+def _run(n): return _one(n)
+def paint(c):
+    try: return list(ImageColor.getrgb(c.split(';')[0].strip().replace('grey', 'gray').replace('_', '')))[:3] if c else 0
+    except ValueError: return 0
 def detail(A, dt, D, edges, name_idx):
     x0, z0, x1, z1 = A['x0'], A['z0'], A['x1'], A['z1']; W, Hh = x1 - x0, z1 - z0; rnd = random.Random(7)
     occ = Image.new('L', (W, Hh)); od = ImageDraw.Draw(occ); px = lambda p: [(x - x0, z - z0) for x, z in p]
     key = lambda x, z: (math.floor(x / DT), math.floor(z / DT)); ok = lambda k: k in dt
-    els = list(load(f'd-{A.pop("src")}-*.json'))
+    A['psrc'] = A['src']; els = list(load(f'd-{A.pop("src")}-*.json'))
     if A['id'] in FILL: made = infill(A, els); els += made; A['made'] = len(made); print(A['title'], 'примерных домов', len(made))
     cen = lambda p: (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
     parts, outl = [], []
@@ -465,7 +476,7 @@ def detail(A, dt, D, edges, name_idx):
             o, inn = rings(e); outl += [(t, p, [q for q in inn if in_ring(*q[0], p)]) for p in o]
     ph = collections.defaultdict(list)
     for i, (t, p, _) in enumerate(parts): c = cen(p); ph[int(c[0] // 100), int(c[1] // 100)].append((c, i))
-    B = []; swap = 0; owner = {}
+    ST = Street(A, ok, D, occ, od, edges); ST.fwd = fwd; B = []; swap = 0; owner = {}
     for t, p, inn in outl:
         xs, zs = [q[0] for q in p], [q[1] for q in p]; got = 0; mine = []
         for i in range(int(min(xs) // 100), int(max(xs) // 100) + 1):
@@ -504,6 +515,9 @@ def detail(A, dt, D, edges, name_idx):
         rh = numf(t.get('roof:height')) or 0; T = D[k]; ox, oz = k[0] * DT, k[1] * DT
         T['b'].append([round(h * 10), round(mh * 10), typ, rs, round(rh * 10), name_idx(T, names(t)) if t.get('name') else -1, delta(p, ox, oz)] + [delta(simplify(q + q[:1], .25)[:-1], ox, oz) for q in inn if len(q) > 3])
         cnt[typ] += 1
+        X = [paint(t.get('building:colour') or src.get('building:colour')), paint(t.get('roof:colour') or src.get('roof:colour')), {'brick': 1, 'panel': 2, 'concrete': 2, 'plaster': 3, 'glass': 4, 'mirror': 4}.get(t.get('building:material') or src.get('building:material'), 0)] # настоящие цвет стен, крыши и материал
+        if any(X): T['x'][len(T['b']) - 1] = X; cnt['с настоящим цветом'] += 1
+        if mh < 3 and typ != 6: ST.building(p, typ, h, src)
         if t.get('name') and names(t) not in [q[:2] for q in POI[A['id']][-40:]]: POI[A['id']].append(names(t) + [round(c[0]), round(c[1])])
         if h > 32: SKY.append([round(h * 10), round(mh * 10), typ, rs, round(rh * 10), -1, delta(p, x0, z0)])
         if mh < 3: od.polygon(px(p), fill=1); od.line(px(p + p[:1]), fill=1, width=3)
@@ -557,9 +571,10 @@ def detail(A, dt, D, edges, name_idx):
         elif t.get('barrier') in ('wall', 'fence') and e['type'] == 'way':
             g = simplify(geom(e), .4); k = key(*g[len(g) // 2])
             if ok(k): D[k]['f'].append([0 if t['barrier'] == 'wall' else 1, delta(g, k[0] * DT, k[1] * DT)])
-        elif t.get('highway') in ('traffic_signals', 'bus_stop') and e['type'] == 'node':
+        elif t.get('highway') == 'traffic_signals' and e['type'] == 'node':
             x, z = fwd(e['lat'], e['lon']); k = key(x, z)
-            if ok(k): D[k]['s'].append([0 if t['highway'] == 'traffic_signals' else 1, round((x - k[0] * DT) * 10), round((z - k[1] * DT) * 10)])
+            if ok(k): D[k]['s'].append([0, round((x - k[0] * DT) * 10), round((z - k[1] * DT) * 10)])
+    PF = f'{SRC}/poi-{A["psrc"]}.json'; ST.run([{'g': simplify(geom(e), .4)} for e in els if e.get('tags', {}).get('barrier') in ('wall', 'fence') and e['type'] == 'way'], json.load(open(PF, encoding='utf8'))['elements'] if os.path.exists(PF) else [])
     O = np.array(occ); taken = np.zeros((Hh // 3 + 1, W // 3 + 1), bool); nt = 0
     def tree(x, z, s, force=False):
         nonlocal nt
@@ -593,7 +608,7 @@ def detail(A, dt, D, edges, name_idx):
     for i, j in dt: # дворы
         if not (x0 <= i * DT < x1 and z0 <= j * DT < z1): continue
         for _ in range(min(420, 60 + 3 * len(D[i, j]['b']))): tree((i + rnd.random()) * DT, (j + rnd.random()) * DT, rnd.uniform(.6, 1.1))
-    write_json(f'{OUT}/sky-{A["id"]}.json', SKY); A['buildings'] = sum(cnt.values()); A['tall'] = len(SKY); print(A['title'], 'домов', sum(cnt.values()), dict(cnt), 'с высотой/этажностью', lev, 'заменено частями', swap, 'деревьев', nt)
+    A.pop('psrc'); write_json(f'{OUT}/sky-{A["id"]}.json', SKY); A['buildings'] = sum(cnt.values()); A['tall'] = len(SKY); print(A['title'], 'домов', sum(cnt.values()), dict(cnt), 'с высотой/этажностью', lev, 'заменено частями', swap, 'деревьев', nt)
 
 LAKES = lakes(); print('озёр и рек-полигонов:', len(LAKES))
 if sys.argv[1:] == ['terrain'] or not os.path.exists(f'{SRC}/terrain.json') or not sys.argv[1:]: terrain()
