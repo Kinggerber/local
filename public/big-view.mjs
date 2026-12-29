@@ -59,9 +59,14 @@ vec3 posAt(vec2 uv) { vec4 p = iP * vec4(uv * 2.0 - 1.0, texture2D(tD, uv).r * 2
 // мокрая дорога: луч от лужи вверх по кадру; что нашёл — то и отражается
 vec3 wetRefl(vec3 c, float m) {
   vec3 p = posAt(vUv); float dist = -p.z; if (dist > 220.0) return c; vec3 v = normalize(p); float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), rough = 1.0 - smoothstep(0.45, 0.95, m);
-  vec3 wp = (wV * vec4(p, 1.0)).xyz; vec2 rip = vec2(sin(wp.x * 3.1 + wp.z * 1.7 + uTime * 2.0), cos(wp.z * 3.7 - wp.x * 1.3 + uTime * 1.7)) * 0.004; vec3 n = normalize(uUp + (transpose(mat3(wV)) * vec3(rip.x, 0.0, rip.y)) + v * (ign - 0.5) * 0.16 * rough), r = reflect(v, n); float fr = 0.03 + 0.97 * pow(1.0 - max(0.0, dot(-v, uUp)), 5.0);
-  float st = max(0.25, dist * 0.035), t = st * (0.4 + ign); vec3 hit = vec3(0.0); float ok = 0.0;
-  for (int i = 0; i < 26; i++) { vec3 q = p + r * t; if (q.z > -0.3) break; vec4 s = mP * vec4(q, 1.0); vec2 uv = s.xy / s.w * 0.5 + 0.5; if (uv.x < 0.0 || uv.x > 1.0 || uv.y > 1.0 || uv.y < 0.0) break; float dz = posAt(uv).z - q.z; if (dz > 0.0 && dz < st * 2.4 + t * 0.12) { vec2 e = smoothstep(vec2(0.0), vec2(0.1), min(uv, 1.0 - uv)); hit = min(texture2D(tC, uv).rgb, vec3(2.6)); ok = e.x * e.y; break; } t += st; st *= 1.17; }
+  vec3 wp = (wV * vec4(p, 1.0)).xyz; vec2 rip = vec2(sin(wp.x * 3.1 + wp.z * 1.7 + uTime * 2.0), cos(wp.z * 3.7 - wp.x * 1.3 + uTime * 1.7)) * 0.004; vec3 n0 = uUp + (transpose(mat3(wV)) * vec3(rip.x, 0.0, rip.y)); float fr = 0.03 + 0.97 * pow(1.0 - max(0.0, dot(-v, uUp)), 5.0);
+  vec4 sum = vec4(0.0); // три луча с разным наклоном — пятно вытягивается, а не рассыпается на точки
+  for (int k = 0; k < 3; k++) { vec3 r = reflect(v, normalize(n0 + v * ((float(k) + ign) / 3.0 - 0.5) * 0.16 * rough)); float st = max(0.3, dist * 0.04), t = st * (0.5 + 0.5 * ign), t0 = 0.0;
+    for (int i = 0; i < 18; i++) { vec3 q = p + r * t; if (q.z > -0.3) break; vec4 s = mP * vec4(q, 1.0); vec2 uv = s.xy / s.w * 0.5 + 0.5; if (uv.x < 0.0 || uv.x > 1.0 || uv.y > 1.0 || uv.y < 0.0) break; float dz = posAt(uv).z - q.z;
+      if (dz > 0.0 && dz < st * 2.4 + t * 0.12) { float a = t0, b = t; for (int z = 0; z < 3; z++) { float h = (a + b) * 0.5; vec4 e = mP * vec4(p + r * h, 1.0); vec2 u = e.xy / e.w * 0.5 + 0.5; if (posAt(u).z > (p + r * h).z) { b = h; uv = u; } else a = h; }
+        vec2 e = smoothstep(vec2(0.0), vec2(0.1), min(uv, 1.0 - uv)), o = vec2(0.0012, 0.0035) * (0.4 + rough); vec3 l = vec3(0.0); for (int z = -1; z <= 1; z++) l += min(texture2D(tC, uv + o * vec2(float(z) * 0.5, float(z))).rgb + texture2D(tC, uv + o * vec2(-float(z), float(z) * 0.5)).rgb, vec3(5.2)) / 6.0; sum += vec4(l, 1.0) * e.x * e.y; break; }
+      t0 = t; t += st; st *= 1.27; } }
+  float ok = sum.a / 3.0; vec3 hit = sum.rgb / max(sum.a, 0.001);
   return mix(c, hit, ok * clamp(fr * 1.5 + 0.05, 0.0, 0.85) * m * (1.0 - smoothstep(120.0, 220.0, dist))); }
 vec3 fit(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537, b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
 vec3 aces(vec3 c) { const mat3 I = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777)), O = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602)); return clamp(O * fit(I * (c * exposure / 0.6)), 0.0, 1.0); }
