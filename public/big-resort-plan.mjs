@@ -16,7 +16,8 @@ export function decodeResorts(J) {
   return J.map((r) => ({ ...r,
     lifts: r.lifts.map(([kind, name, d], i) => measure({ key: `${r.id}:${i}`, kind, name, P: line(d) })).filter((l) => l.len > 40),
     pistes: r.pistes.map(([level, area, name, d], i) => measure({ key: `${r.id}:p${i}`, level, area: !!area, name, P: line(d) })),
-    peaks: r.peaks.map(([name, h, x, z]) => ({ key: name[0], name, h, x, z })), sights: r.sights.map(([kind, name, x, z]) => ({ kind, name, x, z })) }));
+    peaks: r.peaks.map(([name, h, x, z]) => ({ key: name[0], name, h, x, z })), sights: r.sights.map(([kind, name, x, z]) => ({ kind, name, x, z })),
+    dams: (r.dams || []).map(([name, h, top, crest, poly], i) => ({ key: `${r.id}:d${i}`, name, h, top, crest: line(crest), poly: line(poly) })) }));
 }
 /** точка на ломаной: x, z и направление */
 export function on(o, s, out = {}) {

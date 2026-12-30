@@ -47,12 +47,13 @@ def heights(x0, z0, nx, nz):
     u -= a * 256; v -= b * 256; ui, vi = u.astype(int), v.astype(int); fu, fv = u - ui, v - vi; H = (big[vi, ui] * (1 - fu) + big[vi, ui + 1] * fu) * (1 - fv) + (big[vi + 1, ui] * (1 - fu) + big[vi + 1, ui + 1] * fu) * fv
     print('  плиток', have, 'высоты', round(float(H.min())), '…', round(float(H.max()))); return H
 HW = {'motorway': 8, 'trunk': 7, 'primary': 5, 'secondary': 4.5, 'tertiary': 4, 'unclassified': 3, 'residential': 3, 'living_street': 3, 'service': 2.4, 'road': 3}
-def bench(H, x0, z0, src): # полка под дорогой: узлы рядом получают высоту дороги
+def bench(H, x0, z0, src, box=None): # полка под дорогой: узлы рядом получают высоту дороги
     nz, nx = H.shape; best = {}; at = lambda x, z: bil(H, (x - x0) / ST, (z - z0) / ST)
     for e in load(f'd-{src}-*.json'):
         t = e.get('tags', {}); hw = HW.get(t.get('highway', '').replace('_link', ''))
         if e['type'] != 'way' or not hw or t.get('tunnel') or t.get('bridge') in ('yes', 'viaduct') or t.get('area') == 'yes': continue
         g = geom(e); P = []
+        if box and not any(box[0] < q[0] < box[2] and box[1] < q[1] < box[3] for q in g): continue
         for a, b in zip(g, g[1:]):
             L = math.dist(a, b); k = max(1, int(L // 8))
             for q in range(k): P.append((a[0] + (b[0] - a[0]) * q / k, a[1] + (b[1] - a[1]) * q / k))
@@ -66,7 +67,8 @@ def bench(H, x0, z0, src): # полка под дорогой: узлы рядо
                     if 0 <= i < nx and 0 <= j < nz:
                         d = math.hypot(x0 + i * ST - x, z0 + j * ST - z) - hw
                         if (o := best.get((i, j))) is None or d < o[0]: best[i, j] = (d, h)
-    for (i, j), (d, h) in best.items(): H[j, i] += (h - H[j, i]) * (1 - smooth(20, 42, d))
+    for (i, j), (d, h) in best.items():
+        if not box or (box[0] < x0 + i * ST < box[2] and box[1] < z0 + j * ST < box[3]): H[j, i] += (h - H[j, i]) * (1 - smooth(20, 42, d))
     print('  полок под дорогами', len(best))
 def bil(H, u, v): i, j = max(0, min(H.shape[1] - 2, int(u))), max(0, min(H.shape[0] - 2, int(v))); a, b = u - i, v - j; return float((H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b)
 def shores(H, x0, z0):
@@ -89,6 +91,24 @@ def shores(H, x0, z0):
         ring = near & ~m; print('  озеро: уровень', lv, 'дно', round(float(np.median(H[m]))), 'берег', round(float(np.percentile(H[ring], 10))), '…', round(float(np.median(H[ring]))), 'узлов', int(m.sum()))
         core = m.copy(); core[1:] &= m[:-1]; core[:-1] &= m[1:]; core[:, 1:] &= m[:, :-1]; core[:, :-1] &= m[:, 1:]; H[m] = np.minimum(H[m], lv - 1.2); H[core] = np.minimum(H[core], lv - 4); H[ring] = np.maximum(H[ring], lv + 0.8)
     return sorted(found, reverse=True)
+DAMS = {'chimgan': [dict(way=869138389, crest=(0, 1), lift=4.0, h=168)]} # насыпные плотины: контур OSM, номера точек гребня у воды, гребень выше воды, высота по карте
+def dams(H, x0, z0, k): # насыпь: ровный гребень, откос до подошвы; сетка высот её «съела» — под водой рельеф снят при низкой воде
+    nz, nx = H.shape; out = []
+    for D in DAMS.get(k, []):
+        e = next(q for q in load(f'resort-{k}.json') if q['id'] == D['way']); P = geom(e)[:-1]; a, b = P[D['crest'][0]], P[D['crest'][1]]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); c = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)); n = (-u[1], u[0]); sg = 1 if (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] > 0 else -1; n = (n[0] * sg, n[1] * sg) # n — вниз по течению
+        loc = lambda x, z: ((x - a[0]) * u[0] + (z - a[1]) * u[1], (x - a[0]) * n[0] + (z - a[1]) * n[1]); Q = [loc(*p) for p in P]; toe = lambda t: max([q[1] + (r[1] - q[1]) * (t - q[0]) / (r[0] - q[0]) for q, r in zip(Q, Q[1:] + Q[:1]) if q[0] != r[0] and min(q[0], r[0]) <= t <= max(q[0], r[0])] or [0])
+        lv = min(LK[k], key=lambda v: abs(v - bil(H, (a[0] - n[0] * 60 - x0) / ST, (a[1] - n[1] * 60 - z0) / ST))); top = lv + D['lift']; W = 58; O = H.copy(); at = lambda x, z: bil(O, (x - x0) / ST, (z - z0) / ST)
+        for j in range(nz):
+            for i in range(max(0, int((c[0] - 600 - x0) / ST)), min(nx, int((c[0] + 600 - x0) / ST))):
+                x, z = x0 + i * ST, z0 + j * ST; t, d = loc(x, z)
+                if not (-90 < t < L + 90 and -6 < d < 420): continue
+                T = min(L - 1, max(1, t)); F = max(toe(T), 120); y1 = at(a[0] + u[0] * T + n[0] * F, a[1] + u[1] * T + n[1] * F); y = top if d < W else top + (y1 - top) * (d - W) / (F - W) if d < F else None
+                if y is None: continue
+                k2 = smooth(90, 0, -t if t < 0 else t - L if t > L else 0); H[j, i] = H[j, i] * (1 - k2) + y * k2
+        out.append([names(e['tags']), D['h'], round(top, 1), delta([a, b]), delta(P)]); bench(H, x0, z0, 'chimgan', (min(p[0] for p in P) - 20, min(p[1] for p in P) - 20, max(p[0] for p in P) + 20, max(p[1] for p in P) + 20))
+    return out
+LK = {}
+REST = {'camp_site': ['camp', ['Палаточный лагерь', 'Chodirli lager', 'Tent camp']], 'camp_pitch': ['camp', ['Палаточный лагерь', 'Chodirli lager', 'Tent camp']], 'picnic_site': ['picnic', ['Место для пикника', 'Piknik joyi', 'Picnic site']], 'viewpoint': ['view', ['Смотровая площадка', 'Tomosha maydonchasi', 'Viewpoint']]}
 def features(k):
     R = dict(lifts=[], pistes=[], peaks=[], sights=[]); seen = set()
     for e in load(f'resort-{k}.json'):
@@ -98,8 +118,10 @@ def features(k):
         if e['type'] == 'way' and a in ('gondola', 'cable_car', 'chair_lift', 'mixed_lift', 'drag_lift', 't-bar', 'platter', 'magic_carpet', 'zip_line') and len(g) > 1: R['lifts'].append([{'gondola': 0, 'cable_car': 0, 'mixed_lift': 0, 'chair_lift': 1, 'magic_carpet': 3, 'zip_line': 4}.get(a, 2), nm, delta(g)])
         elif e['type'] == 'way' and t.get('piste:type') in ('downhill', 'yes', 'sled', 'playground') and len(g) > 1: R['pistes'].append([{'novice': 0, 'easy': 0, 'intermediate': 1, 'advanced': 2, 'expert': 2}.get(t.get('piste:difficulty'), 1), int(len(g) > 3 and math.dist(g[0], g[-1]) < 1), nm, delta(g)])
         elif t.get('natural') == 'peak' and nm: R['peaks'].append([nm, round(float((re.findall(r'\d+', t.get('ele', '')) or [0])[0])), round(c[0]), round(c[1])])
+        elif t.get('tourism') in REST and not nm: # без названия: стоянки с палатками, столы, смотровые
+            if all(math.dist(c, q[2:]) > 60 for q in R['sights']): R['sights'].append([REST[t['tourism']][0], REST[t['tourism']][1], round(c[0]), round(c[1])])
         elif nm and nm[0] not in seen:
-            kind = 'waterfall' if t.get('waterway') == 'waterfall' else 'beach' if t.get('natural') == 'beach' else 'cave' if t.get('natural') == 'cave_entrance' else 'spring' if t.get('natural') == 'spring' else 'pass' if t.get('natural') == 'saddle' else 'dam' if t.get('waterway') == 'dam' else {'viewpoint': 'view', 'attraction': 'sight', 'hotel': 'hotel', 'motel': 'hotel', 'guest_house': 'hotel', 'chalet': 'hotel', 'camp_site': 'camp', 'alpine_hut': 'hotel'}.get(t.get('tourism')) or ('resort' if t.get('leisure') == 'resort' else None)
+            kind = 'waterfall' if t.get('waterway') == 'waterfall' else 'beach' if t.get('natural') == 'beach' else 'cave' if t.get('natural') == 'cave_entrance' else 'spring' if t.get('natural') == 'spring' else 'pass' if t.get('natural') == 'saddle' else 'dam' if t.get('waterway') == 'dam' else {'viewpoint': 'view', 'attraction': 'sight', 'hotel': 'hotel', 'motel': 'hotel', 'guest_house': 'hotel', 'chalet': 'hotel', 'camp_site': 'camp', 'picnic_site': 'picnic', 'alpine_hut': 'hotel'}.get(t.get('tourism')) or ('resort' if t.get('leisure') == 'resort' else None)
             if kind: seen.add(nm[0]); R['sights'].append([kind, nm, round(c[0]), round(c[1])])
     return R
 if __name__ == '__main__':
@@ -107,6 +129,6 @@ if __name__ == '__main__':
     for k, a in A.items():
         if not a.get('resort') or not os.path.exists(f'{SRC}/resort-{k}.json'): continue
         s, w, n, e = a['box']; c = [fwd(s, w), fwd(s, e), fwd(n, w), fwd(n, e)]; x0, x1 = math.ceil(max(c[0][0], c[2][0]) / DT) * DT, math.floor(min(c[1][0], c[3][0]) / DT) * DT; z0, z1 = math.ceil(max(c[2][1], c[3][1]) / DT) * DT, math.floor(min(c[0][1], c[1][1]) / DT) * DT; print(a['title'], x0, z0, x1, z1)
-        nx, nz = (x1 - x0) // ST + 1, (z1 - z0) // ST + 1; H = heights(x0, z0, nx, nz); bench(H, x0, z0, a.get('src', k)); lk = shores(H, x0, z0); q = np.round(H * 10).astype(int)
-        write(f'{OUT}/relief-{k}.json.gz', dict(x0=x0, z0=z0, nx=nx, nz=nz, st=ST, lakes=lk, h=[[int(r[0])] + [int(v) for v in np.diff(r)] for r in q])); R = features(k); out.append(dict(id=k, title=a['title'], x0=x0, z0=z0, x1=x1, z1=z1, **R)); print('  канаток', len(R['lifts']), 'склонов', len(R['pistes']), 'вершин', len(R['peaks']), 'мест', len(R['sights']), os.path.getsize(f'{OUT}/relief-{k}.json.gz') // 1024, 'КБ')
+        nx, nz = (x1 - x0) // ST + 1, (z1 - z0) // ST + 1; H = heights(x0, z0, nx, nz); bench(H, x0, z0, a.get('src', k)); lk = LK[k] = shores(H, x0, z0); dm = dams(H, x0, z0, k); q = np.round(H * 10).astype(int)
+        write(f'{OUT}/relief-{k}.json.gz', dict(x0=x0, z0=z0, nx=nx, nz=nz, st=ST, lakes=lk, h=[[int(r[0])] + [int(v) for v in np.diff(r)] for r in q])); R = features(k); R['dams'] = dm; out.append(dict(id=k, title=a['title'], x0=x0, z0=z0, x1=x1, z1=z1, **R)); print('  канаток', len(R['lifts']), 'склонов', len(R['pistes']), 'вершин', len(R['peaks']), 'мест', len(R['sights']), os.path.getsize(f'{OUT}/relief-{k}.json.gz') // 1024, 'КБ')
     write(f'{OUT}/resorts.json.gz', out); print(os.path.getsize(f'{OUT}/resorts.json.gz') // 1024, 'КБ')

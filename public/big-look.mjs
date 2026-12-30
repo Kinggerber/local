@@ -71,6 +71,8 @@ const WALL = `
     float apt = step(0.5, kind) * step(kind, 1.5), com = step(1.5, kind) * step(kind, 2.5), pub = step(2.5, kind) * step(kind, 3.5), ind = step(3.5, kind) * step(kind, 4.5), wor = step(4.5, kind) * step(kind, 5.5), glass = step(6.5, kind), low = step(kind, 0.5), top = HT - y;
     float bw = glass > 0.5 ? 1.5 : apt > 0.5 ? 3.0 : pub > 0.5 ? 3.3 : com > 0.5 ? 3.0 : ind > 0.5 ? 6.0 : wor > 0.5 ? 4.0 : 3.4, fh = glass > 0.5 ? 3.5 : pub > 0.5 ? 3.5 : 3.1; if (low > 0.5 && HT < 5.5) fh = max(HT, 2.6);
     float n = max(1.0, floor(L / bw)), cw = L / n, i = floor(u / cw), f = floor(y / fh), X = (fract(u / cw) - 0.5) * cw, Y = y - f * fh, id = h1(vec2(i + seed * 3.1, f + seed)), id2 = h1(vec2(f * 1.7 + seed, i + 5.0)), st = h1(vec2(seed, 4.0));
+    float logw = step(5.5, mat), rock = max(step(6.5, mat), logw * step(y, HT < 7.0 ? 0.75 : 3.0)); // горы: каменный низ и бревно
+    if (logw > 0.5) { fh = HT < 5.4 ? max(2.9, HT) : 3.1; bw = 2.9; }
     float brick = mat > 0.5 && mat < 1.5 ? 1.0 : (apt > 0.5 && mat < 0.5 ? step(0.74, st) : 0.0), dirt = texture2D(uNoise, vec2(u * 0.011 + seed * 0.13, y * 0.006)).r * texture2D(uNoise, vec2(u * 0.09, y * 0.02 + seed * 0.07)).r;
     if (brick > 0.5 && mat < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, seed > 50.0 ? vec3(0.44, 0.23, 0.15) : vec3(0.60, 0.44, 0.27), 0.75);
     vec3 base = diffuseColor.rgb; float room = step(HT - fh * 0.92, f * fh); // последний неполный этаж — глухой
@@ -81,6 +83,8 @@ const WALL = `
       // стена: швы панелей, кирпич, штукатурка с потёками
       diffuseColor.rgb *= 0.7 + 0.46 * dirt;
       if (brick > 0.5) { diffuseColor.rgb *= phB.r * 2.0; phN = phB.gb * 2.0 - 1.0; } else { diffuseColor.rgb *= mix(1.0, phC.r * 2.0, 0.75); phN = (phC.gb * 2.0 - 1.0) * 0.55; }
+      if (logw > 0.5) { float lg = fract(y / 0.34), rn = sin(lg * 3.1416); vec3 wc = base * (0.42 + 0.7 * rn) * (0.82 + 0.36 * h1(vec2(floor(y / 0.34), seed))) * (0.86 + 0.28 * texture2D(uNoise, vec2(u * 0.05, y * 1.7)).r); wc = mix(wc, base * 1.02, smoothstep(0.08, 0.3, fw)); if (HT > 7.0 && st < 0.5) { wc = vec3(0.74, 0.69, 0.60) * (0.86 + 0.2 * phC.r) * (0.9 + 0.2 * dirt); wc = mix(wc, base * 0.7, max(step(cw * 0.5 - 0.11, abs(X)), step(Y, 0.24)) * (1.0 - far)); lg = 0.5; } // фахверк: светлая штукатурка и брус
+      vec2 sq = vec2(u, y) / vec2(0.62, 0.36); sq.x += 0.5 * mod(floor(sq.y), 2.0) + 0.25 * h1(vec2(floor(sq.y), 3.0)); vec2 sf = fract(sq); float jt = smoothstep(0.0, 0.1, min(sf.x, 1.0 - sf.x)) * smoothstep(0.0, 0.14, min(sf.y, 1.0 - sf.y)); vec3 rcx = mix(vec3(0.30, 0.31, 0.32), vec3(0.50, 0.50, 0.49), h1(floor(sq))) * (0.5 + 0.5 * mix(jt, 0.8, smoothstep(0.05, 0.2, fw))) * (0.8 + 0.4 * phC.r); diffuseColor.rgb = mix(wc, rcx, rock); phN = mix(vec2(0.0, cos(lg * 3.1416) * 0.7) * nr, (phC.gb * 2.0 - 1.0) * 0.8, rock); }
       if (brick > 0.5) {}
       else if (apt > 0.5) { float s = max(ln(Y, 0.02, fw), max(ln(X - cw * 0.5, 0.02, fw), ln(X + cw * 0.5, 0.02, fw))); diffuseColor.rgb *= 1.0 - 0.4 * s; if (st < 0.4) diffuseColor.rgb = mix(diffuseColor.rgb, base * vec3(0.72, 0.8, 0.86), 0.7 * step(mod(i + floor(seed / 7.0), 4.0), 0.5)); }
       if (pub > 0.5 || (com > 0.5 && st > 0.5)) { float pil = smoothstep(cw * 0.5 - 0.34, cw * 0.5 - 0.28, abs(X)); diffuseColor.rgb = mix(diffuseColor.rgb, min(vec3(1.0), base * 1.12), pil * 0.8 * md); diffuseColor.rgb *= 1.0 - 0.22 * md * ln(abs(X) - cw * 0.5 + 0.34, 0.03, fw); }
@@ -89,7 +93,7 @@ const WALL = `
       // окно
       float ww = apt > 0.5 ? (id2 > 0.6 ? 0.62 : 0.88) : com > 0.5 ? cw * 0.5 - 0.22 : pub > 0.5 ? cw * 0.5 - 0.62 : ind > 0.5 ? cw * 0.5 - 0.7 : wor > 0.5 ? 0.75 : 0.72, s0 = ind > 0.5 ? max(1.6, fh - 1.4) : com > 0.5 ? 0.75 : pub > 0.5 ? 0.85 : 0.92, s1 = ind > 0.5 ? fh - 0.45 : wor > 0.5 ? 2.75 : com > 0.5 ? 2.65 : pub > 0.5 ? 2.85 : 2.38; s1 = min(s1, fh - 0.35);
       if (apt > 0.5) ww = h1(vec2(i, seed)) > 0.6 ? 0.62 : 0.88;
-      float has = step(2.2, L) * (1.0 - room * step(0.5, f)); if (apt > 0.5 && L < 14.6 && mod(seed, 2.0) < 0.5) has *= step(abs(i - floor(n * 0.5)), 0.1) * step(0.4, st); if (low > 0.5 && HT < 5.5) has *= step(0.34, h1(vec2(i, seed + 2.0))); if (ind > 0.5) has *= step(0.3, st); if (ww + 0.12 > cw * 0.5) ww = cw * 0.5 - 0.12;
+      float has = step(2.2, L) * (1.0 - room * step(0.5, f)); if (apt > 0.5 && L < 14.6 && mod(seed, 2.0) < 0.5) has *= step(abs(i - floor(n * 0.5)), 0.1) * step(0.4, st); if (low > 0.5 && HT < 5.5) has *= step(0.34, h1(vec2(i, seed + 2.0))); if (ind > 0.5) has *= step(0.3, st); if (logw > 0.5) { has = step(2.4, L) * (1.0 - room * step(0.5, f)) * (1.0 - step(6.5, mat)) * step(HT < 5.4 ? 0.3 : 0.12, h1(vec2(i, seed + f))); ww = HT > 5.4 && h1(vec2(i, seed)) > 0.4 ? 0.95 : 0.6; s0 = HT > 5.4 && f > 0.5 ? 0.25 : 1.0; s1 = min(2.4, fh - 0.4); } if (ww + 0.12 > cw * 0.5) ww = cw * 0.5 - 0.12;
       float ed = 0.0; if (wor > 0.5) { float k = clamp((Y - s1 + 0.8) / 0.8, 0.0, 1.0); ed = ww * (1.0 - sqrt(max(0.0, 1.0 - k * k))); }
       // проём утоплен в стену: смотрим сквозь него под углом — видны откосы, а само окно сдвигается
       float dp = (low > 0.5 || wor > 0.5 ? 0.24 : com > 0.5 ? 0.12 : 0.17) * md, X0 = X, Y0 = Y; vec2 sh = E.xy / E.z * dp;
