@@ -19,24 +19,28 @@ export function lookAt(alt, az, moon, wx) {
 
 // w: { place(): [lat, lon] героя, apply(look), weather(kind), say, t, running() }
 export function createNow(w) {
-  const Sky = () => globalThis.Sky; let on = false, hold = false, shift = 0, last = '', tick = 0, askAt = -1e9, askPos = null, asking = 0, now = null, force = 0;
+  const Sky = () => globalThis.Sky; let on = false, hold = false, given = '', shift = 0, last = '', tick = 0, askAt = -1e9, askPos = null, asking = 0, now = null, force = 0;
   const time = () => (force || Date.now() + shift), local = (t = time()) => new Date(t + 5 * 3600e3); // Узбекистан живёт по UTC+5 круглый год
   function sun() { const [lat, lon] = w.place(), d = new Date(time()); return { lat, lon, s: Sky().sunPosition(d, lat, lon), m: Sky().moonPosition(d, lat, lon) }; }
   function draw(must) { if (!on || hold || !Sky()) return; const { s, m } = sun(), key = [w.kind(), Math.round(s.altitude * (Math.abs(s.altitude) < 14 ? 1.4 : 0.5)), Math.round(s.azimuth / 4), s.altitude < -6 ? Math.round(m.altitude / 4) : 0].join(); if (!must && key === last) return; last = key; w.apply(lookAt(s.altitude, s.azimuth, m, w.kind())); }
+  // в горах холоднее: 6,5° на километр выше точки прогноза; ниже нуля вместо дождя идёт снег
+  function here(q) { const y = w.height?.(), up = Number.isFinite(q?.elev) && Number.isFinite(y) ? y - q.elev : 0; if (!q || Math.abs(up) < 150) return q; const temp = q.temp - up * 0.0065, wet = q.kind === 'rain' || q.kind === 'drizzle';
+    return wet && temp < 0.5 ? { ...q, temp, kind: 'snow', text: 'Снег', icon: '🌨️' } : q.kind === 'snow' && temp > 3 ? { ...q, temp, kind: 'rain', text: 'Дождь', icon: '🌧️' } : { ...q, temp }; }
+  const give = () => { given = here(now).kind; w.weather(fromReal(given)); };
   async function weather(loud) { // раз в 10 минут и после переезда дальше 25 км
     const id = ++asking, [lat, lon] = w.place(); askAt = Date.now(); askPos = [lat, lon]; const r = await fetch(`/api/weather?lat=${lat.toFixed(1)}&lon=${lon.toFixed(1)}`).catch(() => null); if (!w.running() || id !== asking) return null;
     const at = Date.parse(r?.headers.get('date') || ''); if (at) { const s = at + 500 - Date.now(); shift = Math.abs(s) > 60000 ? s : 0; } if (!r?.ok) { now = null; if (loud) w.say(w.t('Погода сейчас недоступна')); w.changed(); return null; }
-    const q = (await r.json().catch(() => ({}))).now; if (!q || !w.running() || id !== asking) return null; now = q; if (on && !hold) { w.weather(fromReal(q.kind)); draw(true); } if (loud) w.say(line(q)); w.changed(); return q;
+    const q = (await r.json().catch(() => ({}))).now; if (!q || !w.running() || id !== asking) return null; now = q; if (on && !hold) { give(); draw(true); } if (loud) w.say(line(here(q))); w.changed(); return here(q);
   }
   const line = (q) => `${q.icon} ${w.t(q.text)}, ${q.temp > 0 ? '+' : ''}${Math.round(q.temp)}°`;
   const api = {
     get on() { return on; }, get winter() { if (!on) return false; const d = local(), m = d.getUTCMonth(); return m === 11 || m < 2 || (m === 2 && d.getUTCDate() < 12); }, // зимой листвы нет
-    get weatherNow() { return on ? now : null; }, time, local, sun, refresh: weather, draw,
+    get weatherNow() { return on ? here(now) : null; }, time, local, sun, refresh: weather, draw,
     start(loud) { on = true; hold = false; last = ''; draw(true); return weather(loud); }, stop() { on = false; asking++; w.changed(); },
-    hold(v) { hold = v; last = ''; if (!v && on) { if (now) w.weather(fromReal(now.kind)); draw(true); } }, // сюжет временно ставит своё время
+    hold(v) { hold = v; last = ''; if (!v && on) { if (now) give(); draw(true); } }, // сюжет временно ставит своё время
     force(t) { force = t || 0; last = ''; draw(true); }, // для проверок и снимков
-    clock() { const d = local(); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, short: () => (on && now ? `${now.icon} ${now.temp > 0 ? '+' : ''}${Math.round(now.temp)}°` : ''),
-    tick(dt) { if (!on || (tick -= dt) > 0) return; tick = 2; draw(); const [lat, lon] = w.place(); if (Date.now() - askAt > 600e3 || !askPos || Math.hypot((lat - askPos[0]) * 111, (lon - askPos[1]) * 84) > 25) weather(); },
+    clock() { const d = local(); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, short() { const q = on && here(now); return q ? `${q.icon} ${Math.round(q.temp) > 0 ? '+' : ''}${Math.round(q.temp)}°` : ''; },
+    tick(dt) { if (!on || (tick -= dt) > 0) return; tick = 2; if (now && !hold && here(now).kind !== given) { give(); draw(true); } draw(); const [lat, lon] = w.place(); if (Date.now() - askAt > 600e3 || !askPos || Math.hypot((lat - askPos[0]) * 111, (lon - askPos[1]) * 84) > 25) weather(); },
     // сколько людей и машин на улицах в этот час: 0..1
     life() { if (!on) return null; const d = local(), h = d.getUTCHours() + d.getUTCMinutes() / 60, L = [[0, 0.16], [2, 0.07], [5, 0.08], [6.5, 0.35], [8, 0.95], [10, 0.75], [15, 0.75], [17.5, 1], [20, 1], [22, 0.6], [24, 0.16]]; let i = 0; while (h > L[i + 1][0]) i++; const k = lerp(L[i][1], L[i + 1][1], (h - L[i][0]) / (L[i + 1][0] - L[i][0])); return { people: k * ({ rain: 0.4, snow: 0.55 }[w.kind()] || 1), cars: Math.min(1, 0.12 + k) }; },
   }; return api;

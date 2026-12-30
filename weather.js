@@ -72,7 +72,7 @@ function fromOpenMeteo(j) {
   });
   const days = (d.time || []).map((_, i) => day(i));
   const now = {
-    ...wmo(cur.weather_code), temp: cur.temperature_2m, feels: cur.apparent_temperature, wind: cur.wind_speed_10m ?? 0, gusts: cur.wind_gusts_10m ?? 0,
+    ...wmo(cur.weather_code), elev: Number.isFinite(j.elevation) ? j.elevation : null, temp: cur.temperature_2m, feels: cur.apparent_temperature, wind: cur.wind_speed_10m ?? 0, gusts: cur.wind_gusts_10m ?? 0,
     isDay: cur.is_day !== 0, precipProb: days[0]?.precipProb ?? 0, uv: days[0]?.uv ?? 0, tmin: days[0]?.tmin, tmax: days[0]?.tmax,
   };
   return { timezone: j.timezone, now, days, advice: advise(now), tomorrow: days[1] ? { ...days[1], advice: advise({ ...days[1], temp: (days[1].tmin + days[1].tmax) / 2, isDay: true, gusts: 0 }) } : null };

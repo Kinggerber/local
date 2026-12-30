@@ -73,7 +73,8 @@ def inside(x, z):
 
 def load(pattern):
     seen = {}
-    for f in sorted(glob.glob(f'{SRC}/{pattern}')):
+    late = tuple(k for k, a in json.load(open(f'{HERE}/big-areas.json', encoding='utf8')).items() if a.get('resort')) # новые участки — в конце: номера перекрёстков в старых кусках не меняются
+    for f in sorted(glob.glob(f'{SRC}/{pattern}'), key=lambda f: (os.path.basename(f).split('-')[1] in late if '-' in os.path.basename(f) else False, f)):
         for e in json.load(open(f, encoding='utf8'))['elements']: seen.setdefault((e['type'], e['id']), e)
     return seen.values()
 def geom(e): return [fwd(g['lat'], g['lon']) for g in e['geometry'] if g]
@@ -288,7 +289,7 @@ def main():
         if not glob.glob(f'{SRC}/d-{a.get("src", k)}-*.json'): continue
         s, w, n, e = a['box']; c = [fwd(s, w), fwd(s, e), fwd(n, w), fwd(n, e)]
         x0, x1 = math.ceil(max(c[0][0], c[2][0]) / DT), math.floor(min(c[1][0], c[3][0]) / DT); z0, z1 = math.ceil(max(c[2][1], c[3][1]) / DT), math.floor(min(c[0][1], c[1][1]) / DT)
-        T = {(i, j) for i in range(x0, x1) for j in range(z0, z1) if any(inside((i + u) * DT, (j + v) * DT) for u in (0, 1) for v in (0, 1))}; dt |= T; areas.append(dict(id=k, src=a.get('src', k), spots=[[r, u] + [round(q) for q in fwd(la, lo)] for r, u, la, lo in a.get('spots', [])], title=a['title'], x0=x0 * DT, z0=z0 * DT, x1=x1 * DT, z1=z1 * DT, tiles=len(T)))
+        T = {(i, j) for i in range(x0, x1) for j in range(z0, z1) if any(inside((i + u) * DT, (j + v) * DT) for u in (0, 1) for v in (0, 1))}; dt |= T; areas.append(dict(id=k, src=a.get('src', k), spots=[[r, u] + [round(q) for q in fwd(la, lo)] for r, u, la, lo in a.get('spots', [])], title=a['title'], x0=x0 * DT, z0=z0 * DT, x1=x1 * DT, z1=z1 * DT, tiles=len(T), **({'resort': 1} if a.get('resort') else {})))
     # --- перекрёстки и рёбра
     use = collections.Counter()
     for w in ways.values():

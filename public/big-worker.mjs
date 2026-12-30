@@ -1,8 +1,9 @@
 // Большая карта: фоновый поток. Скачивает куски и строит из них геометрию, чтобы картинка не замирала при подгрузке.
 import { Graph, route, find } from './big-nav.mjs';
-import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, projection, DT, RT } from './big-geo.mjs';
+import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, mountainTrees, buffersOf, undelta, projection, DT, RT } from './big-geo.mjs';
 import { zones, hidden, cleared } from './big-places.mjs';
 import { decodeRail } from './big-rail-plan.mjs';
+import { decodeResorts, nearOn } from './big-resort-plan.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
 const raw = new Map(); // ключ → обещание с данными куска
@@ -53,6 +54,15 @@ async function segsNear(x0, z0, x1, z1) { // дороги страны у кус
 // граф дорог: страна — один файл, подробные районы — те, что рядом с началом или концом пути
 const G = new Graph(); let areas = [];
 async function graph(...pts) { await Promise.all([['country', 1], ...areas.map((a) => [a.id, pts.some(([x, z]) => x > a.x0 - 40000 && x < a.x1 + 40000 && z > a.z0 - 40000 && z < a.z1 + 40000)])].map(async ([id, need]) => { if (need && !G.loaded.has(id)) G.add(id, await json(`/big/nav-${id}.json`)); })); return G; }
+// горы: деревья не растут на дорогах, домах, склонах и под канатками
+let RS = null; async function alpine(i, j, T, old) {
+  if (!RS) try { RS = decodeResorts(await json('/big/resorts.json')); } catch { RS = []; }
+  const ox = i * DT, oz = j * DT, S = await segsNear(ox, oz, ox + DT, oz + DT), B = [], hit = (o) => o.P.some((p, k) => { const a = o.P[k - 1] || p; return Math.max(a[0], p[0]) > ox - 30 && Math.min(a[0], p[0]) < ox + DT + 30 && Math.max(a[1], p[1]) > oz - 30 && Math.min(a[1], p[1]) < oz + DT + 30; }), L = RS.flatMap((r) => [...r.pistes.filter((o) => !o.area && hit(o)).map((o) => [o, 15]), ...r.lifts.filter(hit).map((o) => [o, 7])]);
+  for (const r of T?.r || []) { const P = undelta(r[8], ox, oz); for (let q = 1; q < P.length; q++) S.push([...P[q - 1], ...P[q], r[1] / 20]); }
+  for (const b of T?.b || []) { const P = undelta(b[6], ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } x /= P.length; z /= P.length; B.push([x, z, Math.max(...P.map((p) => Math.hypot(p[0] - x, p[1] - z)))]); }
+  const f = H.fineAt(ox + DT / 2, oz + DT / 2), lv = f?.lakes || [], K = []; for (let q = 0; q < (old?.length || 0); q += 4) if (!L.some(([o, r]) => nearOn(o, ox + old[q], oz + old[q + 2]).d < r)) K.push(old[q], old[q + 1], old[q + 2], old[q + 3]);
+  const out = K.length > 1600 ? new Float32Array(0) : mountainTrees(H, i, j, (x, z, d) => { const y = H.at(x, z); if (lv.some((v) => y < v + 1.5 && y > v - 70)) return false; for (const [ax, az, bx, bz, w] of S) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < w + d) return false; } for (const [bx, bz, r] of B) if (Math.hypot(bx - x, bz - z) < r + d) return false; for (const [o, r] of L) if (nearOn(o, x, z).d < r) return false; return true; }); out.kept = new Float32Array(K); return out;
+}
 const JOBS = {
   async lines(m) { // улицы для карты: по классам — ломаные подряд, NaN между ними; названия — по одному на улицу в клетке
     const g = await graph([(m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2]), out = [[], [], [], [], [], []], names = new Map(), C = (m.x1 - m.x0) / 5;
@@ -65,10 +75,11 @@ const JOBS = {
   async find(m) { const G = await graph([m.x, m.z]); await newOn(); const poi = G.poi, own = NW.filter((q) => q.n && q.k < 2).map((q) => [q.n, q.n, q.x, q.z]); return { list: find({ names: G.names, edges: G.edges, poi: own.concat(poi) }, m.q, m.x, m.z) }; },
   async fresh() { await newOn(); const seen = new Set(); return { list: NW.filter((q) => q.n && q.k < 2 && !seen.has(q.n) && seen.add(q.n)).map((q) => ({ n: q.n, x: q.x, z: q.z, l: q.l, site: q.k === 1 })) }; },
   init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; Z = zones(projection(m.proj)); if (m.lanes) { const C = new Set(), S = new Set(); for (const [w, P] of m.lanes) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5) || 1; for (let q = 0; q < n; q++) { const x = a[0] + ((b[0] - a[0]) * q) / n, z = a[1] + ((b[1] - a[1]) * q) / n; S.add(Math.floor(x / DT) + ',' + Math.floor(z / DT)); for (let u = -w; u <= w; u += 1.5) for (let v = -w; v <= w; v += 1.5) if (u * u + v * v <= w * w) C.add(Math.floor((x + u) / 1.5) + ',' + Math.floor((z + v) / 1.5)); } } onTrack = (x, z, tile) => { if (!tile) return C.has(Math.floor(x / 1.5) + ',' + Math.floor(z / 1.5)); const i = Math.round(x / DT), j = Math.round(z / DT); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (S.has(i + u + ',' + (j + v))) return true; return false; }; } return {}; },
+  async relief(m) { H.addFine(m.area, await json(`/big/relief-${m.area}.json`)); return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
-  async wild(m) { await railOn(); return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
-  async detail(m) { await Promise.all([railOn(), newOn()]); const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT); return { geo: detailGeo(T, m.i, m.j, H, m.fine !== false), raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
+  async wild(m) { await railOn(); if (H.fineAt((m.i + 0.5) * DT, (m.j + 0.5) * DT)) return { trees: await alpine(m.i, m.j, null) }; return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
+  async detail(m) { await Promise.all([railOn(), newOn()]); const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT), geo = detailGeo(T, m.i, m.j, H, m.fine !== false); if (H.fineAt((m.i + 0.5) * DT, (m.j + 0.5) * DT)) { const b = await alpine(m.i, m.j, T, geo.trees), a = b.kept; for (let q = 0; q < a.length; q += 4) if (a[q + 1] > 1250) a[q + 3] = 10.36 + Math.abs(Math.sin(a[q] * 12.9 + a[q + 2] * 7.7)) * 0.55; /* в горах — арча */ geo.trees = new Float32Array(a.length + b.length); geo.trees.set(a); geo.trees.set(b, a.length); } return { geo, raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
   async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
   async sky(m) { const L = (await Promise.all([json(`/big/sky-${m.area.id}.json`), newOn()]))[0]; if (!L.nw) { L.nw = 1; renew(L, m.area.x0, m.area.z0); } for (const b of L) { const P = undelta(b[6], m.area.x0, m.area.z0); if (hidden(Z, P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length, b[2])) b.hid = 1; } return { geo: skyGeo(L, m.area, H) }; },
 };

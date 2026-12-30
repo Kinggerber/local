@@ -5,7 +5,7 @@ const PHRASES = ['Ассалому алайкум!', 'Поехали!', 'Дог�
 const RACE_ST = { lobby: 'ждут старта', count: 'старт!', run: 'едут', done: 'закончили' };
 // k: { game, el(), send(obj): bool, esc, t, toast(icon, title, text), store: {get,set}, me() }
 export function createTogether(k) {
-  const g = k.game, esc = k.esc, t = k.t, km = (d) => (d < 1000 ? `${d} m` : `${(d / 1000).toFixed(1)} km`);
+  const g = k.game, esc = k.esc, t = k.t, km = (d) => (d < 1000 ? `${d} ${t('м')}` : `${(d / 1000).toFixed(1)} ${t('км')}`);
   let duoId = null, friends = null, total = 0, log = [], races = [], meId = null, meet = null, joinRace = null, on = false;
   const mode = () => (MODES[k.store.get('pb_big_mp')] ? k.store.get('pb_big_mp') : 'all'), mine = () => races.find((r) => r.state !== 'done' && r.players.some((p) => p.id === meId && !p.out)), here = () => g.peers().map((p) => p.handle);
   const duo = (op, d) => k.send({ type: 'world_duo', op, ...(op === 'join' ? { id: d } : { d }) });

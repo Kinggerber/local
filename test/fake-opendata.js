@@ -21,6 +21,7 @@ function forecast(lat) {
   }[kind];
   return {
     timezone: 'Asia/Tashkent',
+    elevation: 455,
     current: { temperature_2m: W.t, apparent_temperature: W.feels, precipitation: 0, weather_code: W.code, wind_speed_10m: W.wind, wind_gusts_10m: W.gusts, is_day: 1 },
     daily: {
       time: days, weather_code: [W.code, 3, 0], temperature_2m_max: [W.tmax, W.tmax + 1, W.tmax + 2], temperature_2m_min: [W.tmin, W.tmin, W.tmin + 1],

@@ -24,16 +24,21 @@ export function inRing(x, z, r) { let c = false; for (let i = 0, j = r.length - 
 
 // ---------- высоты: куски 131×131 (по одному ряду запаса), между точками — гладкая кривая ----------
 export class Heights {
-  constructor() { this.tiles = new Map(); }
+  constructor() { this.tiles = new Map(); this.fine = []; }
+  /** точный рельеф курорта (сетка 32 м): по тем же треугольникам, что и земля рядом с героем */
+  addFine(id, q) { if (this.fine.some((f) => f.id === id)) return; const h = new Float32Array(q.nx * q.nz); q.h.forEach((r, j) => { let s = 0; for (let i = 0; i < r.length; i++) h[j * q.nx + i] = (s += r[i]) / 10; }); this.fine.push({ id, x0: q.x0, z0: q.z0, nx: q.nx, nz: q.nz, st: q.st, W: (q.nx - 1) * q.st, D: (q.nz - 1) * q.st, lakes: q.lakes || [], h }); }
+  fineAt(x, z) { for (const f of this.fine) if (x > f.x0 && z > f.z0 && x < f.x0 + f.W && z < f.z0 + f.D) return f; return null; }
   add(i, j, h, m) { this.tiles.set(i + ',' + j, { h, m }); }
   has(i, j) { return this.tiles.has(i + ',' + j); }
   at(x, z) {
+    let w = 0, f = 0; const F = this.fine.length ? this.fineAt(x, z) : null;
+    if (F) { const u = (x - F.x0) / F.st, v = (z - F.z0) / F.st, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * F.nx + i, h = F.h, n = F.nx; f = a + b <= 1 ? h[o] + (h[o + 1] - h[o]) * a + (h[o + n] - h[o]) * b : h[o + n + 1] + (h[o + n] - h[o + n + 1]) * (1 - a) + (h[o + 1] - h[o + n + 1]) * (1 - b); w = smooth(0, 700, Math.min(x - F.x0, z - F.z0, F.x0 + F.W - x, F.z0 + F.D - z)); if (w >= 1) return f; }
     const gx = x / HC, gz = z / HC, ci = Math.floor(gx), cj = Math.floor(gz), ti = Math.floor(ci / 128), tj = Math.floor(cj / 128), T = this.tiles.get(ti + ',' + tj);
-    if (!T) return 250;
+    if (!T) return F ? f : 250;
     const i = ci - ti * 128, j = cj - tj * 128, fx = gx - ci, fz = gz - cj, h = T.h, W = 131;
     const cr = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
     const o = j * W + i, r0 = cr(h[o], h[o + 1], h[o + 2], h[o + 3], fx), r1 = cr(h[o + W], h[o + W + 1], h[o + W + 2], h[o + W + 3], fx), r2 = cr(h[o + 2 * W], h[o + 2 * W + 1], h[o + 2 * W + 2], h[o + 2 * W + 3], fx), r3 = cr(h[o + 3 * W], h[o + 3 * W + 1], h[o + 3 * W + 2], h[o + 3 * W + 3], fx);
-    return cr(r0, r1, r2, r3, fz);
+    const c = cr(r0, r1, r2, r3, fz); return w ? c + (f - c) * w : c;
   }
   zone(x, z, bit) { // доля зоны 0..1
     const gx = x / HC, gz = z / HC, ci = Math.floor(gx), cj = Math.floor(gz), ti = Math.floor(ci / 128), tj = Math.floor(cj / 128), T = this.tiles.get(ti + ',' + tj); if (!T) return 0;
@@ -369,6 +374,18 @@ export function wildTrees(H, mk, ci, cj, segs, urban) {
   for (let x = ox; x < ox + DT; x += 8) for (let z = oz; z < oz + DT; z += 8) { // межа между полями
     if (H.zone(x, z, mk.green) < 0.5) continue; const [a, b] = field(x, z), [a2] = field(x + 8, z), [, b2] = field(x, z + 8);
     if ((a !== a2 && hash(a, b + 9) > 0.45) || (b !== b2 && hash(a + 5, b) > 0.55)) put(x + R() * 2, z + R() * 2, 0.9 + R() * 0.5, 5);
+  }
+  return new Float32Array(out);
+}
+
+// ---------- горный лес: арча на склонах, кусты в саях, шиповник у дорог. k ≥ 10 — арча (размер k − 10) ----------
+export function mountainTrees(H, ci, cj, clear) {
+  const ox = ci * DT, oz = cj * DT, out = []; let s = Math.floor(hash(ci + 5, cj + 11) * 2147483000) || 1; const R = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let q = 0; q < 620; q++) {
+    const x = ox + R() * DT, z = oz + R() * DT, r = R(), k = R(), y = H.at(x, z); if (y < 760 || y > 2750) continue;
+    const gx = (H.at(x + 7, z) - H.at(x - 7, z)) / 14, gz = (H.at(x, z + 7) - H.at(x, z - 7)) / 14, sl = Math.hypot(gx, gz); if (sl > 1.05) continue;
+    const wood = vnoise(x * 0.0052, z * 0.0052) + (gz > 0.08 ? 0.14 : -0.06), belt = smooth(1050, 1500, y) * (1 - smooth(2250, 2700, y)), p = belt * smooth(0.42, 0.72, wood) * 0.95 + 0.02; // северные склоны лесистее
+    if (r < p) { if (clear(x, z, 2.5)) out.push(x - ox, y, z - oz, 10.32 + k * k * 0.6); } else if (r > 0.86 && y < 2300 && clear(x, z, 1.5)) out.push(x - ox, y, z - oz, 0.2 + k * 0.2);
   }
   return new Float32Array(out);
 }
