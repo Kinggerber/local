@@ -4,6 +4,7 @@
   BIG_SRC=/путь python3 tools/fetch-big.py roads            # главные дороги и вода всей страны
   BIG_SRC=/путь python3 tools/fetch-big.py places           # города, посёлки, кишлаки с названиями
   BIG_SRC=/путь python3 tools/fetch-big.py terrain          # рельеф (Terrain Tiles, z9)
+  BIG_SRC=/путь python3 tools/fetch-big.py transit          # метро, автобусы, остановки
   BIG_SRC=/путь python3 tools/fetch-big.py detail tashkent  # улицы, дома, парки, деревья участка из tools/big-areas.json
 
 Дороги, вода, дома © участники OpenStreetMap, ODbL. Запросы идут по одному, с паузой; скачанное не запрашивается снова.
@@ -83,11 +84,20 @@ def poi(name): # заведения, остановки, входы и воро�
     a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]; bb = ','.join(f'{v:.5f}' for v in a['box']); name = a.get('src', name)
     overpass(f'[out:json][timeout:250][bbox:{bb}];(node[shop];node[amenity];node[office];node[tourism];node[craft];node[leisure][name];node[entrance];node["addr:housenumber"];node[barrier~"^(gate|lift_gate|bollard)$"];node[highway~"^(bus_stop|street_lamp)$"];node[advertising];node[man_made];node[historic];way[barrier=hedge];);out body geom qt;', f'{SRC}/poi-{name}.json')
 
+def transit(name): # метро, трамвай, автобусы: маршруты с остановками, станции и входы
+    a = json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))[name]; bb = ','.join(f'{v:.5f}' for v in a['box']); name = a.get('src', name)
+    overpass(f'[out:json][timeout:250][bbox:{bb}];(relation[route~"^(subway|light_rail|tram|bus|trolleybus|share_taxi|minibus)$"];);out body geom qt;', f'{SRC}/routes-{name}.json')
+    R = json.load(open(f'{SRC}/routes-{name}.json', encoding='utf8'))['elements']; ids = {k: sorted({m['ref'] for r in R for m in r['members'] if m['type'] == k and m['role'].startswith(('stop', 'platform'))}) for k in ('node', 'way')}
+    for k, L in ids.items(): # по номерам — запрос лёгкий, серверу не тяжело
+        for i in range(0, len(L), 900): overpass(f'[out:json][timeout:60];{k}(id:{",".join(map(str, L[i:i + 900]))});out tags center qt;', f'{SRC}/rstops-{name}-{k}-{i}.json')
+    overpass(f'[out:json][timeout:120][bbox:{bb}];(node[railway=subway_entrance];node[railway=station];way[railway=subway];);out body geom qt;', f'{SRC}/rail-{name}.json')
+
 os.makedirs(SRC, exist_ok=True)
 cmd = sys.argv[1] if len(sys.argv) > 1 else ''
 if cmd == 'roads': roads()
 elif cmd == 'places': places()
 elif cmd == 'terrain': terrain()
 elif cmd == 'poi': [poi(n) for n in sys.argv[2:] or json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))]
+elif cmd == 'transit': [transit(n) for n in sys.argv[2:] or json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))]
 elif cmd == 'detail': [detail(n) for n in sys.argv[2:]]
 else: sys.exit(__doc__)
