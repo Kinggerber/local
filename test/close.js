@@ -15,7 +15,7 @@ const d0 = new Date(), d3 = new Date(Date.now() + 3 * 86400000);
   await call(b, 'POST', '/api/me', { handle: hb });
 
   let r = await call(a, 'POST', '/api/close/person', { name: 'Мама', relation: 'mom', bday_day: d3.getDate(), bday_month: d3.getMonth() + 1, bday_year: 1971, holidays: ['newyear', 'navruz'], notes: 'любит тюльпаны' });
-  assert(r.ok && r.data.people.length === 1 && r.data.upcoming[0].kind === 'birthday' && r.data.upcoming[0].daysLeft === 3 && r.data.upcoming[0].level === 'week', 'человек добавлен, день рождения через 3 дня');
+  assert(r.ok && r.data.people.length === 1 && ((q) => q && q.daysLeft === 3 && q.level === 'week')(r.data.upcoming.find((q) => q.kind === 'birthday')) /* под Новый год первым идёт праздник */, 'человек добавлен, день рождения через 3 дня');
   r = await call(a, 'POST', '/api/close/person', { name: 'Брат', relation: 'brother', bday_day: d0.getDate(), bday_month: d0.getMonth() + 1, handle: hb });
   const brother = r.data.people.find((p) => p.name === 'Брат');
   assert(r.data.upcoming[0].daysLeft === 0 && r.data.upcoming[0].level === 'today' && brother.handle === hb, 'день рождения сегодня; связан с человеком на платформе');

@@ -686,7 +686,7 @@
   .bigups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; } .bigups button { display: grid; gap: 2px; justify-items: start; text-align: left; } .bigups small { font-weight: 500; opacity: .8; }
   .bigstat { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; } .bigfine { display: flex; align-items: center; gap: 10px; margin: 6px 0; } .bigfine > span { flex: 1; } .bigquiz { display: grid; gap: 8px; justify-items: stretch; } .bigquiz p { margin: 0; } .bigquiz button { text-align: left; } .bigquiz .ok { background: #15803d; color: #fff; opacity: 1; } .bigquiz .bad { background: #b91c1c; color: #fff; opacity: 1; }
   .bigmap .uzmapbar input { flex: 1; min-width: 150px; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 16px; } .bigfind { flex-basis: 100%; display: grid; gap: 4px; max-height: 260px; overflow: auto; } .bigfind button { text-align: left; background: #ffffff14; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; min-height: 0; }
-  .bigrace { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 7px 8px 7px 14px; border-radius: 12px; background: #0b1220e6; color: #fff; pointer-events: auto; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; } .bigrace[hidden] { display: none; } .bigrace button { padding: 2px 9px; background: #ffffff26; color: #fff; }
+  .bigrace { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 7px 8px 7px 14px; border-radius: 12px; background: #0b1220e6; color: #fff; pointer-events: auto; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; } .bigrace[hidden] { display: none; } .bigrace.low { top: 122px; } .bigrace button { padding: 2px 9px; background: #ffffff26; color: #fff; }
   .bigdoor { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); pointer-events: auto; padding: 10px 16px; border-radius: 12px; background: #0b1220e6; color: #fff; max-width: min(92%, 460px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bigdoor[hidden], .bigdoorcard[hidden] { display: none; }
   .bigdoorcard { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(94%, 440px); max-height: 76%; overflow: auto; pointer-events: auto; padding: 14px; border-radius: 16px; background: #0b1220f2; color: #fff; font-size: 14px; box-sizing: border-box; z-index: 6; } .bigdoorcard p { margin: 8px 0; } .bigdoorcard small { opacity: .75; } .bigdoorcard .yes { color: #86efac; } .bigdoorcard .no { color: #fca5a5; } .bigdoorcard .chipset { margin: 8px 0; } .bigdoorcard .chipset button { background: #ffffff1f; color: #fff; border-color: #ffffff30; } .bigdoorcard button:disabled { opacity: .4; }
   .bigdoorhead { display: flex; gap: 10px; align-items: flex-start; } .bigdoorhead > div { flex: 1; } .bigdoorhead b { display: block; font-size: 17px; } .bigdoorhead button { padding: 4px 10px; background: #ffffff1f; color: #fff; }
@@ -3151,7 +3151,9 @@ async function mgMediaLoad(id, btn) {
 }
 const mgPeriod = (a, b) => { const f = (t) => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }); return a ? (f(a) === f(b) ? f(a) : f(a) + ' — ' + f(b)) : ''; };
 const mgMb = (n) => n >= 1048576 ? (n / 1048576).toFixed(n >= 104857600 ? 0 : 1) + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ';
+let archRetry = 0, archTries = 0; // ключ от старого устройства приходит не сразу, запрос может сорваться: пробуем ещё, но не бесконечно
 async function loadArchives() {
+  clearTimeout(archRetry); let failed = false;
   if (!account || !mgE2eOk()) { MG.arch = { list: [], totals: null, limits: null, devices: [] }; return MG.arch; }
   try {
     const j = await mgJson(await fetch('/api/msg/archives', { cache: 'no-store' }));
@@ -3167,7 +3169,8 @@ async function loadArchives() {
     if (dev && act.some((d) => d.id === dev.id)) for (const a of list) {
       if (a.ak && act.some((d) => !a.akey?.keys?.[d.id])) try { await mgPost(`/api/msg/archive/${a.id}/key`, { akey: await E2E.seal({ ak: a.ak }, dev, act) }); } catch {}
     }
-  } catch { MG.arch ||= { list: [], totals: null, limits: null, devices: [] }; }
+  } catch { failed = true; MG.arch ||= { list: [], totals: null, limits: null, devices: [] }; }
+  if (!failed && MG.arch.list.every((a) => a.ak)) archTries = 0; else if (archTries < 12) archRetry = setTimeout(() => { if (account && section === 'messages') loadArchives(); }, 4000 * 1.4 ** archTries++);
   if (section === 'messages' && MG.tab !== 'channels') drawMsgChats();
   return MG.arch;
 }
