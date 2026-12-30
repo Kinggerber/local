@@ -80,7 +80,7 @@ export function createPeople(w) {
       if ((patrolT -= dt) < 0) { patrolT = 50; if (max > 5 && !list.some((q) => q.job === 'police')) addPatrol(p).catch(() => {}); }
       if ((wait -= dt) < 0) { wait = fresh ? 0.05 : 0.3; if (list.length + making < max && making < 4) (rnd() < 0.45 ? addStander(p) : addWalker(p)).catch(() => {}); else if (list.length >= max * 0.8) fresh = false; if (list.length > max + 6) { let k = -1, kd = 55; list.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (d > kd && !q.ctl) { kd = d; k = i; } }); if (k >= 0) drop(k); } } const cars = w.cars(); tick++;
       for (let i = list.length - 1; i >= 0; i--) {
-        const q = list[i], d = hyp(q.x - p.x, q.z - p.z); if (d > 160 && !q.ctl) { drop(i); continue; }
+        const q = list[i], d = hyp(q.x - p.x, q.z - p.z); if (d > (q.ctl ? 260 : 160)) { drop(i); continue; }
         let fear = null; if (d < 90 && !q.ctl) for (const c of cars) { if (Math.abs(c.v) < 2.5) continue; const dx = q.x - c.x, dz = q.z - c.z, fx = Math.sin(c.yaw) * Math.sign(c.v), fz = Math.cos(c.yaw) * Math.sign(c.v), f = dx * fx + dz * fz, s = dx * fz - dz * fx; if (f > -2 && f < 5 + Math.abs(c.v) * 0.9 && Math.abs(s) < (q.stay ? 1.6 : 2.0)) { fear = { x: fz * (Math.sign(s) || 1), z: -fx * (Math.sign(s) || 1) }; break; } }
         const ox = q.x, oz = q.z; if (fear) { q.run = 1; q.fx = fear.x; q.fz = fear.z; } else q.run = Math.max(0, q.run - dt); let y = 0; q.c.rate = 1; q.wave = (q.wave || 0) - dt; if (q.film > 0) q.film -= dt; const still = q.wave > 0 || q.film > 0;
         if (q.ctl) { if (q.ctl(q, dt) === false) q.ctl = null; }
