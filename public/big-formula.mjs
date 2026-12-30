@@ -2,6 +2,7 @@
 // У старта всегда видна арка. Во время заезда трассу «перекрывают»: асфальт, поребрики, барьеры, стартовая решётка, болид, соперники.
 // Гонка с друзьями идёт через ту же проверку сервера, что и уличные гонки (отметки, время, места).
 import * as THREE from './vendor/three/three.module.min.js';
+import { som } from './money.mjs';
 import { makeBolid, bolidReady, TEAMS } from './formula-car.mjs';
 const hyp = Math.hypot, KEY = 'pb_big_laps', angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export function unpack(L) { return L.map((q) => { const P = []; let x = 0, z = 0; for (let i = 0; i < q.p.length; i += 2) { x += q.p[i]; z += q.p[i + 1]; P.push([q.x + x / 10, q.z + z / 10]); } return { id: q.id, n: q.n, city: q.c, kind: q.k, L: q.L, P, W: Array.isArray(q.w) ? q.w.map((w) => w / 10) : P.map(() => q.w / 10) }; }); }
@@ -82,7 +83,7 @@ export function createFormula(w, raw) {
     if (r.fin) v = Math.min(v, 22); r.v += Math.max(-24 * dt, Math.min((15 * (1 - r.v / 92)) * dt, v - r.v)); r.off += Math.max(-2.6 * dt, Math.min(2.6 * dt, want - r.off)) * Math.min(1, r.v / 8); r.s += r.v * dt; const p = on(T, r.s, r.off); r.x = p.x; r.z = p.z; r.yaw += angDiff(p.yaw, r.yaw) * Math.min(1, dt * 9); if (!r.fin && r.s >= T.len * S.laps) r.fin = S.t; const ud = r.g.userData; r.g.position.set(r.x - O.x, w.H.at(r.x, r.z) + 0.12, r.z - O.z); r.g.rotation.y = r.yaw; for (const k of ud.wheels) k.rotation.x += (r.v * dt) / ud.wheelR; ud.brake.visible = r.v > v + 0.5;
   }
   const place = () => 1 + S.rivals.filter((r) => (r.fin ? !S.done || r.fin < S.doneT : r.s > S.s && !S.done)).length;
-  function finish() { S.done = true; S.doneT = S.t; const p = place(), prize = Math.round((S.T.L * S.laps) / 100) + ([0, 400, 220, 120][p] || 30); S.place = p; w.earn(prize); w.say(`🏁 ${p} ${t('место из')} ${S.rivals.length + 1} · ${lapTime(S.t)} · +${prize} 🪙`); w.beep(0.6, 1040); w.changed(); }
+  function finish() { S.done = true; S.doneT = S.t; const p = place(), prize = Math.round((S.T.L * S.laps) / 100) + ([0, 400, 220, 120][p] || 30); S.place = p; w.earn(prize); w.say(`🏁 ${p} ${t('место из')} ${S.rivals.length + 1} · ${lapTime(S.t)} · +${som(prize, t)}`); w.beep(0.6, 1040); w.changed(); }
   function hudLine() { S.off = locate(S.T, car.x, car.z, S.i, 2).off; const k = `${S.mode === 'race' ? `P${S.done ? S.place : place()}/${S.rivals.length + 1} · ${Math.min(S.laps, Math.max(1, Math.floor(S.s / S.T.len) + 1))}/${S.laps} · ` : ''}${lapTime(S.lapT)}${S.best != null ? ` · 🏆 ${lapTime(S.best)}` : ''}`; const el = w.el; el.hidden = false; el.classList.toggle('low', S.mode === 'net'); if (el.firstChild.textContent !== k) el.firstChild.textContent = k; }
   return {
     tracks: L, tick, get on() { return !!S; }, get mode() { return S?.mode || null; }, get id() { return S?.T.id || null; }, get team() { return team; }, setTeam(v) { if (!TEAMS.some((x) => x.id === v)) return false; team = v; try { localStorage.setItem('pb_big_team', v); } catch { /* нет места */ } if (S?.home) { w.setBolid(v); } w.changed(); return true; }, best: (id) => best[id] ?? null, trial: (id) => begin(id, 'trial'), race: (id, laps = 3) => begin(id, 'race', laps), net: (id) => (S?.mode === 'net' && S.T.id === id ? true : begin(id, 'net')), leave,

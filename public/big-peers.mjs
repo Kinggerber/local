@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter, tagSprite } from './world.mjs';
 import { heroPerson } from './big-people.mjs';
+import { som } from './money.mjs';
 import { makeAuto } from './autos.mjs';
 import { makeBolid } from './formula-car.mjs';
 
@@ -42,6 +43,7 @@ export function createPeers(w) {
         if (!s.car) { s.car = s.ck === 'formula' ? makeBolid(s.cc) : makeAuto(s.ck || 'lochin', s.cc || '#64748b'); s.car.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(s.car); }
         s.car.position.copy(s.g.position); s.car.position.y += 0.08; s.car.rotation.y = s.yaw; const ud = s.car.userData; for (const q of ud.wheels || []) q.rotation.x += hyp(s.x - ox, s.z - oz) / ud.wheelR;
       }
+      if (s.guardT && simT > s.guardT) { s.guardT = 0; s.char?.guard?.(false); }
       if (s.char) { s.char.group.visible = !s.inCar && !s.ride; if (s.char.group.visible) { s.char.group.rotation.y = s.yaw; s.char.play(simT < (s.until || 0) ? s.emote : s.anim, 0.2); if (d < 160) s.char.mixer.update(dt); } }
       s.tag.position.y = s.inCar ? 2.2 : s.ride ? 2.75 : 2.15; s.tag.visible = !s.bubble; const big = Math.max(1, Math.min(9, d / 45)); if (s.big !== big) { s.tag.scale.multiplyScalar(big / (s.big || 1)); s.big = big; }
       if (s.bubble && simT > s.bubbleT) { s.g.remove(s.bubble); free(s.bubble); s.bubble = null; }
@@ -64,7 +66,7 @@ export function createPeers(w) {
     if (!race || race.id !== v.id) { if (!v.pts) return; race = { id: v.id, pts: v.pts, marks: v.marks, title: v.title || '', n: 0, state: '', slot, send, go: 0, ready: false }; grid(race).catch(() => {}); w.say(`🏁 ${t('Гонка')}: ${race.title}`); }
     race.slot = slot; race.players = v.players; if (v.state === 'count' && race.state !== 'count') { race.go = simT + v.in / 1000; race.said = 9; grid(race).catch(() => {}); } if (v.state === 'run' && !race.go) race.go = simT; if (v.state === 'done' && race.state !== 'done') { const m = v.players.find((q) => q.slot === slot); finish(m, v.players.length); return; } race.state = v.state;
   }
-  function finish(m, of) { if (m?.fin && !race.paid) { race.paid = true; const km = race.len / 1000, prize = Math.round(km * 12 + (of > 1 ? [0, 150, 80, 40][m.place] || 0 : 0)); w.rules.earn(prize); w.say(`🏁 ${m.place} ${t('место из')} ${of} · ${m.fin.toFixed(1)} ${t('с')} · +${prize} 🪙`); } raceEnd(); }
+  function finish(m, of) { if (m?.fin && !race.paid) { race.paid = true; const km = race.len / 1000, prize = Math.round(km * 12 + (of > 1 ? [0, 150, 80, 40][m.place] || 0 : 0)); w.rules.earn(prize); w.say(`🏁 ${m.place} ${t('место из')} ${of} · ${m.fin.toFixed(1)} ${t('с')} · +${som(prize, t)}`); } raceEnd(); }
   function raceEnd() { if (!race) return; race = null; beams.visible = false; w.stopNav(); w.changed(); }
   function tickRace() {
     if (!race) return; const r = race; r.len ??= r.pts.reduce((l, q, i) => l + (i ? hyp(q[0] - r.pts[i - 1][0], q[1] - r.pts[i - 1][1]) : 0), 0);
@@ -78,7 +80,7 @@ export function createPeers(w) {
     hold: () => !!race && race.state === 'count' && simT < race.go, setMe(id) { meId = id; last.t = -9; },
     onMove(cb) { move = cb; last.t = -9; }, onEmote(cb) { emote = cb; }, sendEmote(k) { emote?.(k); },
     say(id, text) { if (id === 'me') { if (mine.bubble) { scene.remove(mine.bubble); free(mine.bubble); } mine.bubble = showSay(null, text); mine.until = simT + 6; scene.add(mine.bubble); return; } const s = peers.get(id); if (!s) return; if (s.bubble) { s.g.remove(s.bubble); free(s.bubble); } s.bubble = showSay(s, text); s.bubble.position.y = s.inCar ? 2.3 : 2.2; s.bubbleT = simT + 6; s.g.add(s.bubble); },
-    emote(id, k) { const s = peers.get(id); if (!s) return; if (k === 'horn') { if (s.d < 250) w.beep(0.35 * Math.max(0.1, 1 - s.d / 250), 380); return; } if (k === 'greet') k = 'wave'; s.emote = k; s.until = simT + 2.5; },
+    emote(id, k) { const s = peers.get(id); if (!s) return; if (k === 'horn') { if (s.d < 250) w.beep(0.35 * Math.max(0.1, 1 - s.d / 250), 380); return; } if (k === 'punch' || k === 'kick') { s.char?.strike?.(k === 'kick' ? 'kick' : ['jab', 'cross', 'hook'][Math.floor(Math.random() * 3)]); s.guardT = simT + 3; return; } if (k === 'greet') k = 'wave'; s.emote = k; s.until = simT + 2.5; },
     list: () => [...peers.values()].map((s) => ({ id: s.id, handle: s.handle, x: s.x, z: s.z, car: s.inCar, ride: s.ride, yaw: s.yaw, dist: Math.round(hyp(s.x - (player.inCar ? car.x : player.x), s.z - (player.inCar ? car.z : player.z))) })),
     follow(id) { const s = peers.get(id); if (!s) return false; follow = id; s.fx = s.x; s.fz = s.z; followT = 6; w.route(s.x, s.z, s.handle); return true; }, unfollow() { follow = null; }, get following() { return follow; },
     async meet(id) { const s = peers.get(id); if (!s) return false; if (ride) out(); const ok = await w.teleport(s.tx, s.tz, 30000); if (ok) w.say(`🤝 ${t('Вы рядом с')} ${s.handle}`); return ok; },

@@ -2,6 +2,7 @@
 // Деньги здесь игровые («сум» в кошельке игры), хранятся только в этом браузере и ни с чем настоящим не связаны.
 import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter } from './world.mjs';
+import { randomPerson } from './big-people.mjs';
 import { makeAuto } from './autos.mjs';
 
 const SIDE = 7.3; // от оси улицы до середины тротуара (проезжая часть 12 м, тротуар 2,6 м)
@@ -89,7 +90,7 @@ export function createLife(ctx) {
     pending++;
     try {
       const fem = Math.random() < 0.5, body = pick(BODIES.filter((b) => (b.startsWith('w_') === fem)));
-      const c = await createCharacter(body, { skin: pick(SKINS), hairColor: pick(HAIRS), top: pick(TOPS), bottom: pick(BOTTOMS), shoes: '#1c1917' });
+      const c = await randomPerson(fem ? 'f' : 'm').catch(() => createCharacter(body, { skin: pick(SKINS), hairColor: pick(HAIRS), top: pick(TOPS), bottom: pick(BOTTOMS), shoes: '#1c1917' }));
       c.group.scale.multiplyScalar(0.94 + Math.random() * 0.1);
       c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       if (disposed) return;
@@ -246,7 +247,7 @@ export function createLife(ctx) {
       setMark(markA, o.from); setMark(markB, null);
       say(`🚕 Заберите пассажира: ${o.from.label}`);
       try { // пассажир машет рукой у тротуара
-        const c = await createCharacter(pick(BODIES), { skin: pick(SKINS), hairColor: pick(HAIRS), top: pick(TOPS), bottom: pick(BOTTOMS) });
+        const c = await randomPerson().catch(() => createCharacter(pick(BODIES), { skin: pick(SKINS), hairColor: pick(HAIRS), top: pick(TOPS), bottom: pick(BOTTOMS) }));
         if (mission?.kind !== 'taxi' || disposed) return true;
         c.group.position.set(o.from.x, G.H(o.from.x, o.from.z), o.from.z); scene.add(c.group); mission.payload = c; c.play('wave', 0.1); mission.waveT = 0;
       } catch {}

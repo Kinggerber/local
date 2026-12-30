@@ -34,6 +34,7 @@ const server = http.createServer((req, res) => {
   hits[url.pathname] = (hits[url.pathname] || 0) + 1;
   const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
   if (url.pathname === '/hits') return send(200, hits);
+  if (url.pathname === '/rates') return send(200, [['USD', '1', '12300.00', '47.95'], ['EUR', '1', '13100.00', '-20.10'], ['RUB', '1', '155.50', '0.40'], ['KZT', '1', '24.10', '0'], ['GBP', '1', '15600.00', '12'], ['CNY', '1', '1720.00', '3'], ['TRY', '10', '2900.00', '-5'], ['AED', '1', '3349.00', '13']].map(([Ccy, Nominal, Rate, Diff]) => ({ Ccy, Nominal, Rate, Diff, Date: '30.12.2026' })));
   // Служба push: принимает зашифрованное уведомление, отдаёт тесту для расшифровки. /push/gone-* — подписки больше нет (410)
   const pm = url.pathname.match(/^\/push\/([\w-]+)$/);
   if (pm && req.method === 'POST') {

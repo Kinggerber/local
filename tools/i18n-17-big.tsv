@@ -80,7 +80,6 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 Неоплаченные штрафы	To'lanmagan jarimalar	Unpaid fines
 Неоплаченных штрафов нет	To'lanmagan jarima yo'q	No unpaid fines
 Оплатить	To'lash	Pay
-Монеты игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 монет. Суммы, баллы и вопросы — для игры, это не официальный экзамен	Tangalar o'yin uchun, ularni sotib olish yoki yechib olish mumkin emas. Buzilishsiz har bir kilometr 10 tanga beradi. Summalar, ballar va savollar o'yin uchun, bu rasmiy imtihon emas	Coins are for the game only and cannot be bought or withdrawn. Every kilometre without a violation earns 10 coins. Amounts, points and questions are for the game; this is not an official exam
 Камеры стоят на больших улицах и у светофоров. Впереди камера — на экране появится 📷 и расстояние до неё	Kameralar katta ko'chalarda va svetoforlarda turadi. Oldinda kamera bo'lsa, ekranda 📷 va ungacha masofa ko'rinadi	Cameras stand on main streets and at traffic lights. When one is ahead, 📷 and the distance appear on screen
 Проезд на красный	Qizil chiroqda o'tish	Running a red light
 Превышение скорости до 20 км/ч	Tezlikni 20 km/soatgacha oshirish	Speeding by up to 20 km/h
@@ -91,9 +90,7 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 балл.	ball	pts
 Ошибка на экзамене	Imtihondagi xato	Exam mistake
 Набрано 12 баллов — права забрали. Сдайте экзамен заново.	12 ball to'plandi — guvohnoma olib qo'yildi. Imtihonni qayta topshiring.	You reached 12 points and lost your licence. Take the exam again.
-Экзамен сдан! Права ваши, в подарок 500 монет.	Imtihon topshirildi! Guvohnoma sizniki, sovg'aga 500 tanga.	Exam passed! The licence is yours, plus a gift of 500 coins.
 Экзамен не сдан. Попробуйте ещё раз.	Imtihon topshirilmadi. Yana urinib ko'ring.	Exam failed. Try again.
-Не хватает монет: аккуратная езда приносит 10 монет за километр.	Tanga yetmaydi: ehtiyotkor haydash har kilometr uchun 10 tanga beradi.	Not enough coins: careful driving earns 10 coins per kilometre.
 Сначала сядьте в машину	Avval mashinaga o'tiring	Get in the car first
 Экзамен	Imtihon	Exam
 Экзамен начался: доедьте по навигатору. Красный, встречная или три ошибки — не сдан.	Imtihon boshlandi: navigator bo'yicha yetib boring. Qizil chiroq, qarama-qarshi tomon yoki uchta xato — topshirilmadi.	The exam has started: follow the navigator. A red light, the wrong side or three mistakes means a fail.
@@ -200,7 +197,6 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 Смена закончена, заказ отменён	Smena tugadi, buyurtma bekor qilindi	Shift over, order cancelled
 Смена закончена	Smena tugadi	Shift over
 Без прав работать нельзя	Guvohnomasiz ishlab bo'lmaydi	You cannot work without a licence
-Не хватает монет	Tanga yetmaydi	Not enough coins
 Готово, поставили!	Tayyor, o'rnatildi!	Done, fitted!
 Бухара	Buxoro	Bukhara
 Вместе с друзьями	Do'stlar bilan birga	With friends
@@ -348,7 +344,6 @@ G — выйти	G — tushish	G — get out
 часы примерные	soatlar taxminiy	approximate hours
 Приходите, когда откроется: здесь всё по настоящим часам	Ochilganda keling: bu yerda hammasi haqiqiy soat bo'yicha	Come back when it opens: everything here runs on real time
 приятного аппетита	yoqimli ishtaha	enjoy your meal
-Собраны сувениры всех 15 городов! +2000 монет	15 ta shaharning barcha esdaliklari yig'ildi! +2000 tanga	Souvenirs from all 15 cities collected! +2000 coins
 Отличная тренировка: бегаете быстрее	Ajoyib mashg'ulot: tezroq yugurasiz	Great workout: you run faster
 Вы отдохнули	Dam oldingiz	You are rested
 Штрафы оплачены	Jarimalar to'landi	Fines paid
@@ -381,3 +376,94 @@ G — выйти	G — tushish	G — get out
 Национальный парк им. Навои	Navoiy nomidagi milliy bog'	Navoi National Park
 Парк им. Кадыри	Qodiriy nomidagi bog'	Qodiriy Park
 Парк им. Навои	Navoiy nomidagi bog'	Navoi Park
+Курс сейчас не пришёл. Откройте банк ещё раз чуть позже	Kurs hozir kelmadi. Birozdan keyin bankni qayta oching	The rate did not arrive. Open the bank again a little later
+Обмен валюты	Valyuta ayirboshlash	Currency exchange
+Узнаю курс Центробанка	Markaziy bank kursi olinmoqda	Getting the Central Bank rate
+Курс ЦБ	MB kursi	CB rate
+У вас	Sizda	You have
+Сколько	Qancha	Amount
+Купить валюту	Valyuta sotib olish	Buy currency
+Продать валюту	Valyuta sotish	Sell currency
+Курс Центробанка Узбекистана на	O'zbekiston Markaziy banki kursi:	Central Bank of Uzbekistan rate for
+Покупка — банк берёт валюту у вас, продажа — отдаёт вам. Деньги игровые	Olish — bank valyutani sizdan oladi, sotish — sizga beradi. Pul o'yin uchun	Buy means the bank buys currency from you, sell means it sells to you. The money is for the game only
+Продать	Sotish	Sell
+Введите сумму целым числом	Summani butun son bilan kiriting	Enter a whole number
+Не хватает денег	Pul yetmaydi	Not enough money
+У вас столько нет	Sizda buncha yo'q	You do not have that much
+Спарринг на ринге: без взноса, с призом за победу	Ringda sparring: badalsiz, g'alaba uchun mukofot bilan	Sparring in the ring: no fee, a prize for winning
+Зайти внутрь	Ichkariga kirish	Go inside
+Собраны сувениры всех 15 городов! +2 000 000 сумов	15 ta shaharning barcha esdaliklari yig'ildi! +2 000 000 so'm	Souvenirs from all 15 cities collected! +2,000,000 soums
+Выйти на улицу	Ko'chaga chiqish	Go outside
+Эй, ты чего	Hey, nima qilyapsan	Hey, what are you doing
+Ах так	Shunaqami	Oh really
+Ну всё	Bo'ldi, yetar	That's it
+Не надо, я ухожу	Kerak emas, ketyapman	Don't, I'm leaving
+Помогите	Yordam bering	Help
+Отстаньте от меня	Meni tinch qo'ying	Leave me alone
+Всё, всё, хватит	Bo'ldi, bo'ldi, yetar	OK, OK, enough
+Сдаюсь	Taslimman	I give up
+Это моё место	Bu mening joyim	This is my spot
+Сам начал	O'zing boshlading	You started it
+Повтори, что сказал	Nima deganingni qaytar	Say that again
+Да успокойся ты	Tinchlan-ey	Calm down
+Ладно, погорячился	Mayli, qizishib ketdim	All right, I lost my temper
+Извини, брат	Uzr, birodar	Sorry, brother
+Хорошо, расходимся	Yaxshi, tarqaldik	OK, let's go our ways
+Стоять! Милиция	To'xta! Militsiya	Stop! Police
+Прекратите немедленно	Darhol to'xtating	Stop it right now
+Не лезь	Aralashma	Stay out of it
+А ты кто такой	Sen kimsan o'zi	And who are you
+На милицию и охрану не нападают	Militsiya va qo'riqchilarga hujum qilinmaydi	You can't attack police or guards
+Женщин, пожилых и врачей не трогаем	Ayollar, keksalar va shifokorlarga tegmaymiz	Women, the elderly and doctors are off limits
+Прохожие вызвали милицию. Уходите или ждите штрафа	Yo'lovchilar militsiya chaqirdi. Keting yoki jarimani kuting	Passers-by called the police. Leave or expect a fine
+Едет милиция	Militsiya kelyapti	The police are coming
+Штраф за драку	Mushtlashuv uchun jarima	Fine for fighting
+Оплатить можно в телефоне или в отделении	Telefonda yoki bo'limda to'lash mumkin	Pay on your phone or at the station
+Милиция вас потеряла	Militsiya sizni yo'qotib qo'ydi	The police lost you
+Рядом ссорятся двое. Подойдите и разнимите их	Yaqinda ikki kishi janjallashyapti. Borib ajrating	Two people are fighting nearby. Go and break it up
+Вы разняли ссору. Спасибо	Janjalni to'xtatdingiz. Rahmat	You broke up the fight. Thank you
+Один не успокоился! Защищайтесь: штрафа за это не будет	Biri tinchlanmadi! Himoyalaning: buning uchun jarima yo'q	One of them won't calm down! Defend yourself: no fine for that
+Победа в спарринге	Sparringda g'alaba	Sparring won
+Соперник сильнее. Отдохните и попробуйте ещё раз	Raqib kuchliroq. Dam oling va yana urinib ko'ring	Your opponent is stronger. Rest and try again
+Спарринг! Q — удар, X — ногой, R — блок	Sparring! Q — zarba, X — oyoq bilan, R — himoya	Sparring! Q — punch, X — kick, R — block
+Здравствуйте! Чем помочь	Assalomu alaykum! Nima yordam kerak	Hello! How can I help
+Ассалому алайкум! Добро пожаловать	Assalomu alaykum! Xush kelibsiz	Assalomu alaykum! Welcome
+Добрый день! Слушаю вас	Xayrli kun! Eshitaman sizni	Good afternoon! What can I do for you
+Подарки	Sovg'alar	Gifts
+Книги и игрушки	Kitoblar va o'yinchoqlar	Books and toys
+Электроника	Elektronika	Electronics
+Справка	Ma'lumot	Information
+Зал	Zal	Hall
+Тема: перекрёстки и знаки	Mavzu: chorrahalar va belgilar	Topic: junctions and signs
+Тема урока: города Узбекистана	Dars mavzusi: O'zbekiston shaharlari	Lesson topic: cities of Uzbekistan
+Салом	Salom	Salom
+Осторожнее, пожалуйста	Ehtiyot bo'ling, iltimos	Careful, please
+Извините	Uzr	Sorry
+Ой, простите	Voy, kechirasiz	Oh, pardon me
+Аккуратнее	Ehtiyotroq	Watch out
+сум	so'm	soums
+Доллар США	AQSh dollari	US dollar
+Евро	Yevro	Euro
+Российский рубль	Rossiya rubli	Russian rouble
+Казахстанский тенге	Qozog'iston tengesi	Kazakhstani tenge
+Фунт стерлингов	Funt sterling	Pound sterling
+Китайский юань	Xitoy yuani	Chinese yuan
+Турецкая лира	Turk lirasi	Turkish lira
+Дирхам ОАЭ	BAA dirhami	UAE dirham
+Драка в общественном месте	Jamoat joyida mushtlashuv	Fighting in a public place
+Экзамен сдан! Права ваши, в подарок 500 000 сумов	Imtihon topshirildi! Guvohnoma sizniki, sovg'aga 500 000 so'm	Exam passed! The licence is yours, plus a gift of 500,000 soums
+Не хватает денег: аккуратная езда приносит 10 000 сумов за километр	Pul yetmaydi: ehtiyotkor haydash har kilometr uchun 10 000 so'm beradi	Not enough money: careful driving earns 10,000 soums per kilometre
+Деньги игровые, купить или вывести их нельзя. Километр без нарушений даёт 10 000 сумов. Суммы, баллы и вопросы — для игры, это не официальный экзамен	Pul o'yin uchun, uni sotib olib yoki yechib bo'lmaydi. Qoidabuzarliksiz har kilometr 10 000 so'm beradi. Summalar, ballar va savollar o'yin uchun, bu rasmiy imtihon emas	The money is for the game only and cannot be bought or cashed out. Each kilometre without violations earns 10,000 soums. Amounts, points and questions are for the game, this is not an official exam
+Удар	Zarba	Punch
+Удар ногой	Oyoq bilan zarba	Kick
+Блок	Himoya	Block
+Ваше здоровье	Sog'lig'ingiz	Your health
+Разнять	Ajratish	Break it up
+Сначала выйдите на улицу	Avval ko'chaga chiqing	Go outside first
+Здесь не дерутся. Спарринг — на ринге спортзала	Bu yerda mushtlashilmaydi. Sparring — sport zali ringida	No fighting here. Spar in the gym ring
+У мечетей, церквей и больниц не дерутся	Masjid, cherkov va shifoxonalar yonida mushtlashilmaydi	No fighting near mosques, churches and hospitals
+Вы пришли в себя у больницы	Shifoxona yonida o'zingizga keldingiz	You came to outside a hospital
+Вы пришли в себя	O'zingizga keldingiz	You came to
+лечение	davolash	treatment
+Сначала выйдите из машины	Avval mashinadan tushing	Get out of the car first
+Пешком: Enter — зайти в банк, магазин, кафе или спортзал, Q — удар, X — удар ногой, R — блок, E — помахать прохожим	Piyoda: Enter — bank, do'kon, kafe yoki sport zaliga kirish, Q — zarba, X — oyoq bilan, R — himoya, E — yo'lovchilarga qo'l silkitish	On foot: Enter — go into a bank, shop, café or gym, Q — punch, X — kick, R — block, E — wave to passers-by

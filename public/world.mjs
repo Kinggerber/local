@@ -249,6 +249,11 @@ function label(text, { w = 512, h = 128, bg = '#0f172acc', fg = '#fff', size = 5
 export const T = (x) => (globalThis.I18N ? globalThis.I18N.t(x) : x);
 
 // подпись над головой: имя или реплика (спрайт всегда смотрит в камеру)
+// житель: взрослые — люди с настоящими пропорциями (folk.mjs), дети и если модель не пришла — прежние фигуры
+async function residentPerson(r) {
+  if (!r.user && (r.age || 0) >= 18 && (r.scale || 1) > 0.9) try { const P = await import('./big-people.mjs'), f = r.gender ? r.gender === 'f' : BODIES[r.body]?.female || /^mini_female/.test(r.body || ''), n = [...String(r.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), job = /врач|доктор/i.test(r.role || '') ? 'doctor' : /повар/i.test(r.role || '') ? 'cook' : /охран/i.test(r.role || '') ? 'guard' : ''; return await P.residentOf(f ? 'f' : 'm', n, r.age || 30, job); } catch { /* прежняя фигура */ }
+  return createCharacter(r.body, r.cfg);
+}
 export function tagSprite(text, { bubble = false } = {}) {
   const c = document.createElement('canvas'), g = c.getContext('2d'), fs = bubble ? 34 : 30;
   g.font = `${bubble ? 600 : 700} ${fs}px system-ui, sans-serif`;
@@ -595,7 +600,7 @@ export async function createWorld(container, opts = {}) {
       if (!s2) {
         s2 = { group: new THREE.Group(), char: null, r, tag: null, bubble: null };
         s2.group.userData.npc = r.id; npcs.set(r.id, s2); scene.add(s2.group);
-        createCharacter(r.body, r.cfg).then((c) => { if (npcs.get(r.id) !== s2) return; c.group.scale.multiplyScalar(r.scale || 1); s2.char = c; s2.group.add(c.group); c.group.rotation.y = r._L?.yaw || 0; }).catch(() => {});
+        residentPerson(r).then((c) => { if (npcs.get(r.id) !== s2) return; c.group.scale.multiplyScalar(r.scale || 1); s2.char = c; s2.group.add(c.group); c.group.rotation.y = r._L?.yaw || 0; }).catch(() => {});
       }
       s2.r = r;
       const L = r._L;

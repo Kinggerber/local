@@ -32,6 +32,7 @@ const teams = require('./teams');
 const teamsRepo = require('./db/teams-repo');
 const pushRepo = require('./db/push-repo');
 const weather = require('./weather').makeClient();
+const rates = require('./rates').makeClient();
 const interests = require('./interests');
 const interestsRepo = require('./db/interests-repo');
 const tracker = require('./tracker');
@@ -1260,7 +1261,7 @@ function onUzWorld(ws, msg, st) {
     st.greetT = Date.now();
     return uzBroadcast(ws, { type: 'world_emote', id: user.id, k: 'greet', to: typeof msg.to === 'string' ? msg.to.slice(0, 64) : null, handle: user.handle }, 40);
   }
-  if (msg.type === 'world_emote' && ['wave', 'jump', 'sit', 'horn'].includes(msg.k)) return uzBroadcast(ws, { type: 'world_emote', id: user.id, k: msg.k }, 300);
+  if (msg.type === 'world_emote' && (['wave', 'jump', 'sit', 'horn'].includes(msg.k) || (st.big && ['punch', 'kick'].includes(msg.k)))) return uzBroadcast(ws, { type: 'world_emote', id: user.id, k: msg.k }, 300);
   if (msg.type === 'world_race') return onUzRace(ws, msg, st);
   if (msg.type === 'world_duo' && st.big) {
     if (msg.op === 'join') { const err = duos.join(user, st.owner, msg.id, (hid) => { const h = plotRooms.get(st.owner)?.get(hid)?.world; return !!h && uzSee(h, st, hid, user.id); }); if (err) wsSend(ws, { type: 'world_error', message: err }); return; }
@@ -1680,6 +1681,10 @@ async function handleHttp(req, res) {
     return communityRoutes(req, res, url);
   }
   // Погода и поиск города (Open-Meteo). Координаты округлены до ~10 км, город в базе не хранится.
+  if (url.pathname === '/api/rates') { // курсы Центробанка — для обменников «Большой карты»
+    if (auth.rateLimited('rates:' + auth.clientIp(req), 60, 10 * 60_000)) return json(res, 429, { error: 'Слишком часто, подождите немного' });
+    try { return json(res, 200, await rates.get()); } catch (e) { log('rates unavailable:', e.message); return json(res, 503, { error: 'Курсы сейчас недоступны' }); }
+  }
   if (url.pathname === '/api/geo' || url.pathname === '/api/weather') {
     if (auth.rateLimited('weather:' + auth.clientIp(req), 120, 10 * 60_000)) return json(res, 429, { error: 'Слишком часто, подождите немного' });
     try {

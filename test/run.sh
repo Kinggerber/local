@@ -18,7 +18,7 @@ FAKE_PROVIDERS_PORT=4997 node test/fake-providers.js >/dev/null &
 FAKE=$!
 FAKE_OPENDATA_PORT=4995 node test/fake-opendata.js >/dev/null &
 FAKE_OD=$!
-export WEATHER_API_URL=http://localhost:4995/meteo/forecast GEOCODE_API_URL=http://localhost:4995/meteo/search
+export WEATHER_API_URL=http://localhost:4995/meteo/forecast GEOCODE_API_URL=http://localhost:4995/meteo/search RATES_API_URL=http://localhost:4995/rates
 export YOUTUBE_API_KEY=test-yt-key YOUTUBE_API_URL=http://localhost:4995/youtube OEMBED_YOUTUBE=http://localhost:4995/oembed/youtube OEMBED_TIKTOK=http://localhost:4995/oembed/tiktok OEMBED_VIMEO=http://localhost:4995/oembed/vimeo
 export VOICE_STUN='' PUSH_ALLOW_HOSTS=localhost
 export SMS_PROVIDER=twilio TWILIO_URL=http://localhost:4995/twilio TWILIO_SID=AC123 TWILIO_TOKEN=tok TWILIO_FROM=+15550001111 SMS_IP_LIMIT=200 SMS_IP_DAY=500
@@ -98,6 +98,7 @@ node test/bigrules.js
 node test/bigwork.js
 node test/bigplaces.js
 node test/bigcircuit.js
+node test/bigrooms.js
 node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js

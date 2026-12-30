@@ -1,8 +1,9 @@
 // Правила «Большой карты»: камеры, штрафы, баллы и права. Всё игровое: монеты не настоящие, вопросы — учебные,
 // записи хранятся только в этом браузере. Нарушение засчитывается по месту машины: пересёк стоп-линию на красный,
 // проехал камеру быстрее знака, едешь по встречной, сильно ударился.
+import { som } from './money.mjs';
 export const LIMIT = 12;
-export const FINES = { red: ['Проезд на красный', 300, 3], speed1: ['Превышение скорости до 20 км/ч', 100, 1], speed2: ['Превышение на 20–40 км/ч', 200, 2], speed3: ['Превышение больше чем на 40 км/ч', 400, 4], wrong: ['Езда по встречной', 400, 4], crash: ['Авария', 150, 1] };
+export const FINES = { red: ['Проезд на красный', 300, 3], speed1: ['Превышение скорости до 20 км/ч', 100, 1], speed2: ['Превышение на 20–40 км/ч', 200, 2], speed3: ['Превышение больше чем на 40 км/ч', 400, 4], wrong: ['Езда по встречной', 400, 4], crash: ['Авария', 150, 1], fight: ['Драка в общественном месте', 300, 0] };
 const sg = { yield: '<path d="M4 7h40L24 42z" fill="#fff" stroke="#d22" stroke-width="5" stroke-linejoin="round"/>', main: '<path d="M24 3l21 21-21 21L3 24z" fill="#fff" stroke="#222"/><path d="M24 10l14 14-14 14-14-14z" fill="#f6c21c"/>', noentry: '<circle cx="24" cy="24" r="21" fill="#d22"/><path d="M11 20h26v8H11z" fill="#fff"/>', stop: '<path d="M15 3h18l12 12v18L33 45H15L3 33V15z" fill="#d22"/><text x="24" y="29" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">STOP</text>', cross: '<path d="M3 3h42v42H3z" fill="#1d5fc4"/><path d="M24 9l15 27H9z" fill="#fff"/><path d="M24 17v7m0 0l-5 9m5-9l5 9m-9-12h9" stroke="#111" stroke-width="2.4" fill="none"/><circle cx="24" cy="15" r="2" fill="#111"/>', lim: '<circle cx="24" cy="24" r="19" fill="#fff" stroke="#d22" stroke-width="5"/><text x="24" y="31" font-size="19" font-weight="700" fill="#111" text-anchor="middle">60</text>' };
 // вопрос, варианты (первый — верный, на экране перемешиваются), знак
 export const QUESTIONS = [
@@ -25,6 +26,7 @@ export function cameraOn(e) { if (e.cls > 2 || e.L < 90 || !e.sp) return null; c
 // w: { car, inCar(), edges(), pointOn, nearestEdge, signal, clock, say, flash, route(x,z,title), stopNav, t(ru) }
 export function createRules(w) {
   const S = loadRules(), items = new Map(), passed = new Map(); let count = 0, ref = 0, wrongT = 0, last = {}, time = 0, exam = null, bumps = 0, px = null, pz = null, cam = null, lineX = 0;
+  const r3 = (n) => Math.round(n * 1000) / 1000;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, fines: S.fines.slice(-40) })); } catch { /* нет места */ } w.changed?.(); };
   function refresh() {
     const c = w.car, seen = new Set(), o = {}, add = (key, e, s, dir, kind, st) => { w.pointOn(e, s, o); if (Math.hypot(o.x - c.x, o.z - c.z) > (kind === 'cam' ? 420 : 90)) return; seen.add(key); if (items.has(key)) return; const dx = o.dx * dir, dz = o.dz * dir; items.set(key, { kind, e, st, dir, x: o.x, z: o.z, dx, dz, up: o.e, lo: e.one ? -e.hw - 0.5 : -0.2, hi: e.hw + 1.2, f: null }); };
@@ -34,12 +36,12 @@ export function createRules(w) {
   function fine(kind, extra) {
     if (time - (last[kind] ?? -99) < 8) return; last[kind] = time; const [title, sum, pts] = FINES[kind]; if (kind !== 'crash') w.flash?.();
     if (exam) { exam.errors.push(kind); w.say(`${w.t('Ошибка на экзамене')}: ${w.t(title)}`); if (kind === 'red' || kind === 'wrong' || kind === 'speed3' || exam.errors.length > 2) end(false); else w.changed?.(); return; } // на экзамене штрафов нет — только ошибки
-    count++; S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · −${sum} 🪙 · +${pts} ${w.t('балл.')}`);
+    count++; S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · −${som(sum, w.t)} · +${pts} ${w.t('балл.')}`);
     if (S.points >= LIMIT && (S.theory || S.practice)) { S.theory = S.practice = false; S.points = 0; setTimeout(() => w.say(w.t('Набрано 12 баллов — права забрали. Сдайте экзамен заново.')), 2500); } save();
   }
-  function end(ok) { const x = exam; if (!x) return; exam = null; w.stopNav(); if (ok) { S.practice = true; S.points = 0; S.coins += 500; } w.say(w.t(ok ? 'Экзамен сдан! Права ваши, в подарок 500 монет.' : 'Экзамен не сдан. Попробуйте ещё раз.')); save(); }
+  function end(ok) { const x = exam; if (!x) return; exam = null; w.stopNav(); if (ok) { S.practice = true; S.points = 0; S.coins += 500; } w.say(w.t(ok ? 'Экзамен сдан! Права ваши, в подарок 500 000 сумов.' : 'Экзамен не сдан. Попробуйте ещё раз.')); save(); }
   const api = {
-    cams: [], get count() { return count; }, save, earn(n) { S.coins += Math.max(0, Math.round(n)); save(); }, spend(n) { if (!(n > 0) || S.coins < n) return false; S.coins -= n; save(); return true; }, get data() { return S; }, get exam() { return exam && { title: exam.title, errors: [...exam.errors] }; }, get camera() { return cam; },
+    cams: [], get count() { return count; }, save, earn(n) { S.coins = r3(S.coins + Math.max(0, r3(n))); save(); }, spend(n) { if (!(n > 0) || S.coins < n) return false; S.coins = r3(S.coins - n); save(); return true; }, get data() { return S; }, get exam() { return exam && { title: exam.title, errors: [...exam.errors] }; }, get camera() { return cam; },
     tick(dt) {
       time += dt; const c = w.car; if (!w.inCar()) { px = null; wrongT = 0; cam = null; return; } if ((ref -= dt) <= 0) { ref = 0.5; refresh(); }
       const v = Math.abs(c.v), kmh = v * 3.6, hx = Math.sin(c.yaw), hz = Math.cos(c.yaw); cam = null; if (px != null) { const d = Math.hypot(c.x - px, c.z - pz); if (d < 5) { S.km += d / 1000; S.clean += d / 1000; if (S.clean >= 1) { S.clean -= 1; S.coins += 10; lineX++; if (S.points > 0 && lineX % 10 === 0) S.points--; save(); } } } px = c.x; pz = c.z;
@@ -54,7 +56,7 @@ export function createRules(w) {
       const n = kmh > 15 ? w.nearestEdge(c.x, c.z, 14, 3) : null; let bad = false; if (n && n.s > 14 && n.s < n.e.L - 14 && n.d < n.e.hw) { const o = {}; w.pointOn(n.e, n.s, o); const al = hx * o.dx + hz * o.dz, lat = (-(c.x - o.x) * o.dz + (c.z - o.z) * o.dx) * Math.sign(al); bad = Math.abs(al) > 0.9 && (n.e.one ? al < 0 && !w.twin?.(n.e, c) : lat < -1.2); } wrongT = bad ? wrongT + dt : Math.max(0, wrongT - dt * 3); if (wrongT > 2.5) { wrongT = 0; fine('wrong', n.e.name); }
       if (exam && Math.hypot(c.x - exam.x, c.z - exam.z) < 45) end(true);
     },
-    pay(i) { const f = S.fines[i]; if (!f || f.paid) return false; if (S.coins < f.sum) { w.say(w.t('Не хватает монет: аккуратная езда приносит 10 монет за километр.')); return false; } S.coins -= f.sum; f.paid = true; save(); return true; },
+    pay(i) { const f = S.fines[i]; if (!f || f.paid) return false; if (S.coins < f.sum) { w.say(w.t('Не хватает денег: аккуратная езда приносит 10 000 сумов за километр.')); return false; } S.coins -= f.sum; f.paid = true; save(); return true; },
     theory(ok) { S.theory = !!ok; save(); }, stopExam() { if (exam) end(false); },
     async startExam() { // маршрут 1–2 км от места, где стоит машина
       if (!S.theory || exam) return false; w.busy?.(); if (!w.inCar()) { w.say(w.t('Сначала сядьте в машину')); return false; } const c = w.car, L = [...w.edges()].filter((e) => e.cls <= 3 && e.L > 40 && e.name).map((e) => [e, e.P[e.P.length >> 1]]).filter(([, p]) => { const d = Math.hypot(p[0] - c.x, p[1] - c.z); return d > 450 && d < 1300; });

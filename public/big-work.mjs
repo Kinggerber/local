@@ -1,5 +1,6 @@
 // Работа на «Большой карте»: такси и доставка. Заказ → подъехать и остановиться → отвезти → оценка и монеты.
 // Монеты игровые (кошелёк — в big-rules.mjs), пассажиры и заказы вымышленные, всё хранится только в этом браузере.
+import { som } from './money.mjs';
 export const JOBS = { taxi: { icon: '🚕', base: 40, km: 45 }, cargo: { icon: '📦', base: 30, km: 38 } };
 export const UPS = { engine: { max: 3, price: [600, 1500, 3500] }, brakes: { max: 3, price: [400, 1000, 2500] }, tires: { max: 3, price: [400, 1000, 2500] } };
 // оценка поездки: 5 звёзд минус штрафы, удары, резкая езда и опоздание
@@ -25,15 +26,15 @@ export function createWork(w) {
     busy = true; const my = turn; try { let r = null; for (let k = 0; k < 3 && !r; k++) { w.stopNav(); r = await w.route(job.to.x, job.to.z, job.to.title); if (my !== turn || !job) return; } /* прежний путь снимаем первым: иначе его пересчёт или прибытие отменяет новый */ if (!r || r.dist < 200) return drop('Заказ отменён: туда нет дороги'); const e = end(r); Object.assign(job, { stage: 'ride', x: e[0], z: e[1], dist: r.dist, limit: Math.max(90, r.time * 2 + 45), time: 0, fines: 0, crash: 0, harsh: 0 }); w.mark({ x: e[0], z: e[1], kind, person: false }); w.say(`${t(kind === 'taxi' ? 'Пассажир сел. Едем' : 'Посылка в багажнике. Везём')}: ${job.to.title}`); note(); } finally { busy = false; }
   }
   function pay() {
-    const late = job.time > job.limit, st = stars({ ...job, late }), f = fare(kind, job.dist, st), K = S.work; K.rate = (K.rate * K.trips + st) / (K.trips + 1); K.trips++; K.sum += f.sum; const last = { st, ...f, late, dist: job.dist }; job = null; stop = 0; wait = 5; w.mark(null); w.stopNav(); w.rules.earn(f.sum); api.last = last; w.say(`⭐ ${st.toFixed(1)} · +${f.pay} 🪙${f.tip ? ` · ${t('чаевые')} +${f.tip}` : ''}${late ? ` · ${t('опоздали')}` : ''}`); note();
+    const late = job.time > job.limit, st = stars({ ...job, late }), f = fare(kind, job.dist, st), K = S.work; K.rate = (K.rate * K.trips + st) / (K.trips + 1); K.trips++; K.sum += f.sum; const last = { st, ...f, late, dist: job.dist }; job = null; stop = 0; wait = 5; w.mark(null); w.stopNav(); w.rules.earn(f.sum); api.last = last; w.say(`⭐ ${st.toFixed(1)} · +${som(f.pay, t)}${f.tip ? ` · ${t('чаевые')} +${som(f.tip, t)}` : ''}${late ? ` · ${t('опоздали')}` : ''}`); note();
   }
   const api = {
     last: null, get kind() { return kind; }, get job() { return job && { ...job }; }, get up() { return S.up; },
-    line() { if (!job) return ''; if (job.stage === 'go') return t(kind === 'taxi' ? 'К пассажиру' : 'За посылкой'); const s = Math.round(job.limit - job.time), a = Math.abs(s); return `${JOBS[kind].icon} ${s < 0 ? '−' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')} · ${fare(kind, job.dist, 4).pay} 🪙`; },
+    line() { if (!job) return ''; if (job.stage === 'go') return t(kind === 'taxi' ? 'К пассажиру' : 'За посылкой'); const s = Math.round(job.limit - job.time), a = Math.abs(s); return `${JOBS[kind].icon} ${s < 0 ? '−' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')} · ${som(fare(kind, job.dist, 4).pay, t)}`; },
     start(k) { if (!JOBS[k] || kind === k) return false; if (!S.practice) { w.say(t('Для работы нужны права. Сдайте экзамен.')); return false; } if (w.rules.exam || w.racing?.()) return false; w.begin?.(); if (kind) api.stop(); kind = k; wait = 1; px = null; w.livery(k === 'taxi'); w.say(t('Вы на линии. Ищем заказ…')); note(); return true; },
     stop() { if (!kind) return; const had = job; kind = null; drop(had ? 'Смена закончена, заказ отменён' : 'Смена закончена'); w.livery(false); note(); },
     skip() { if (job) drop('Заказ отменён'); }, async again() { if (job) await w.route(job.x, job.z, (job.stage === 'go' ? job.from : job.to).title); },
-    buy(k) { const U = UPS[k], n = S.up[k]; if (!U || n >= U.max) return false; if (!w.rules.spend(U.price[n])) { w.say(t('Не хватает монет')); return false; } S.up[k]++; w.rules.save(); w.say(t('Готово, поставили!')); return true; },
+    buy(k) { const U = UPS[k], n = S.up[k]; if (!U || n >= U.max) return false; if (!w.rules.spend(U.price[n])) { w.say(t('Не хватает денег')); return false; } S.up[k]++; w.rules.save(); w.say(t('Готово, поставили!')); return true; },
     tick(dt) {
       if (!kind) return; if (!S.practice) { w.say(t('Без прав работать нельзя')); api.stop(); return; }
       const c = w.car, d = px == null ? 0 : Math.hypot(c.x - px, c.z - pz), fines = w.rules.count, moved = d > 60; px = c.x; pz = c.z;

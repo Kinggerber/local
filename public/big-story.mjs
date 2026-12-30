@@ -1,3 +1,4 @@
+import { som } from './money.mjs';
 // Сюжет «Большой карты»: ведёт задания по шагам (данные — big-story-data.mjs). Прохождение хранится только в этом браузере.
 import * as THREE from './vendor/three/three.module.min.js';
 import { makeAuto } from './autos.mjs';
@@ -19,7 +20,7 @@ export function createStory(w) {
   function stop() { if (guest()) return duo.leave(); drop(); }
   function drop() { if (!cur) return; clean(); if (S.wasNight) { w.night(false); S.wasNight = false; } cur = null; draw(); w.changed?.(); }
   const flag = (m) => { const c = m.steps.find((q) => q.k === 'choice'); return c ? +!!S.flags[c.key] : -1; };
-  function win(m) { const first = !S.done.includes(m.id), pay = first ? m.pay : Math.round(m.pay / 5); if (first) S.done.push(m.id); cur = null; w.earn(pay); save(); w.beep(0.4, 880); w.say(`🎬 ${L(UI.win)}: ${L(m.t)} · +${pay} 🪙`); draw(); }
+  function win(m) { const first = !S.done.includes(m.id), pay = first ? m.pay : Math.round(m.pay / 5); if (first) S.done.push(m.id); cur = null; w.earn(pay); save(); w.beep(0.4, 880); w.say(`🎬 ${L(UI.win)}: ${L(m.t)} · +${som(pay, w.t)}`); draw(); }
   function next() {
     const was = st?.q.k, q = cur.steps[++step], chat = q && (q.k === 'talk' || q.k === 'choice'); clean(chat && ['go', 'talk', 'choice'].includes(was)); // собеседник остаётся рядом, пока идёт разговор
     if (!q) { const m = cur; win(m); duo?.send('state', { m: '', win: m.id, fl: flag(m) }); return; }
