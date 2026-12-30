@@ -96,6 +96,8 @@ node test/bigmap.js
 node test/bignav.js
 node test/bigrules.js
 node test/bigwork.js
+node test/bigplaces.js
+node test/bigcircuit.js
 node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js

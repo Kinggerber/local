@@ -276,3 +276,108 @@ G — выйти	G — tushish	G — get out
 Сильный дождь	Kuchli yomg'ir	Heavy rain
 Сильный снег	Kuchli qor	Heavy snow
 Гроза	Momaqaldiroq	Thunderstorm
+# Время, места и «Формула X» на «Большой карте»
+Банк	Bank	Bank
+Банкомат	Bankomat	ATM
+Кафе	Kafe	Café
+Торговый центр	Savdo markazi	Shopping centre
+Базар	Bozor	Bazaar
+Аптека	Dorixona	Pharmacy
+Больница или клиника	Kasalxona yoki klinika	Hospital or clinic
+Гостиница	Mehmonxona	Hotel
+Салон красоты	Go'zallik saloni	Beauty salon
+Автосервис	Avtoservis	Car service
+Автомойка	Avtomoyka	Car wash
+Автошкола	Avtomaktab	Driving school
+Кинотеатр	Kinoteatr	Cinema
+Театр или концертный зал	Teatr yoki konsert zali	Theatre or concert hall
+Музей	Muzey	Museum
+Библиотека	Kutubxona	Library
+Развлечения	Ko'ngilochar joylar	Entertainment
+Спорт	Sport	Sport
+Мечеть	Masjid	Mosque
+Церковь	Cherkov	Church
+Храм	Ibodatxona	Temple
+Госучреждение	Davlat muassasasi	Public office
+Милиция	Militsiya	Police
+Офис	Ofis	Office
+Вода	Suv	Water
+Лепёшка	Non	Flatbread
+Фрукты	Mevalar	Fruit
+Чай	Choy	Tea
+Самса	Somsa	Samsa
+Попкорн	Popkorn	Popcorn
+Открыто круглосуточно	Kecha-yu kunduz ochiq	Open 24 hours
+Открыто до	Ochiq, yopiladi:	Open until
+Закрыто	Yopiq	Closed
+закрыто	yopiq	closed
+Закрыто. Откроется сегодня в {h}	Yopiq. Bugun soat {h} da ochiladi	Closed. Opens today at {h}
+Закрыто. Откроется завтра в {h}	Yopiq. Ertaga soat {h} da ochiladi	Closed. Opens tomorrow at {h}
+Закрыто. Откроется через {n} дн. в {h}	Yopiq. {n} kundan keyin soat {h} da ochiladi	Closed. Opens in {n} days at {h}
+На вкладе	Omonatda	In savings
+с собой	yoningizda	on you
+положить	qo'yish	deposit
+снять	yechish	withdraw
+0,3 % в день, деньги игровые	kuniga 0,3 %, pullar o'yin puli	0.3% a day, game money only
+Вы сыты: бегаете быстрее	To'qsiz: tezroq yugurasiz	You are full: you run faster
+Поешьте — будете бегать быстрее	Ovqatlaning — tezroq yugurasiz	Eat something and you will run faster
+Торговые ряды Rocket	Rocket savdo rastalari	Rocket trading rows
+Сувенир из города	Shahardan esdalik	City souvenir
+Собрано сувениров	Yig'ilgan esdaliklar	Souvenirs collected
+Смотреть видео в Local	Local'da video ko'rish	Watch videos in Local
+Творчество в Local	Local'da ijod	Creative in Local
+Читать новости	Yangiliklarni o'qish	Read the news
+Потренироваться на «Арене»	«Arena»da mashq qilish	Practise in the Arena
+Карьера в Local	Local'da karyera	Career in Local
+Посмотреть город с высоты	Shaharni balanddan ko'rish	See the city from above
+Сыграть на «Арене»	«Arena»da o'ynash	Play in the Arena
+Тренировка	Mashg'ulot	Workout
+Отдохнуть	Dam olish	Rest
+Отдохнуть в тени	Soyada dam olish	Rest in the shade
+Трасса Formula X	Formula X trassasi	Formula X track
+Время намаза здесь сегодня	Bugun shu yerdagi namoz vaqtlari	Prayer times here today
+Расчёт по солнцу. Точное время уточняйте в самой мечети	Quyosh bo'yicha hisoblangan. Aniq vaqtni masjidning o'zidan biling	Calculated from the sun. Check the exact time at the mosque
+Перед входом снимите обувь, говорите тихо	Kirishdan oldin poyabzalni yeching, past ovozda gapiring	Take off your shoes before entering and speak quietly
+Говорите тихо и не мешайте тем, кто молится. Время служб узнавайте на месте	Past ovozda gapiring va ibodat qilayotganlarga xalaqit bermang. Ibodat vaqtini joyida biling	Speak quietly and do not disturb those praying. Ask on site about service times
+Скорая помощь	Tez yordam	Ambulance
+Это настоящий номер для Узбекистана	Bu O'zbekiston uchun haqiqiy raqam	This is the real number for Uzbekistan
+Оплатить все игровые штрафы	Barcha o'yin jarimalarini to'lash	Pay all game fines
+Игровых штрафов у вас нет	Sizda o'yin jarimalari yo'q	You have no game fines
+Экзамен на права	Guvohnoma imtihoni	Driving licence exam
+Изменить облик	Ko'rinishni o'zgartirish	Change your look
+часы примерные	soatlar taxminiy	approximate hours
+Приходите, когда откроется: здесь всё по настоящим часам	Ochilganda keling: bu yerda hammasi haqiqiy soat bo'yicha	Come back when it opens: everything here runs on real time
+приятного аппетита	yoqimli ishtaha	enjoy your meal
+Собраны сувениры всех 15 городов! +2000 монет	15 ta shaharning barcha esdaliklari yig'ildi! +2000 tanga	Souvenirs from all 15 cities collected! +2000 coins
+Отличная тренировка: бегаете быстрее	Ajoyib mashg'ulot: tezroq yugurasiz	Great workout: you run faster
+Вы отдохнули	Dam oldingiz	You are rested
+Штрафы оплачены	Jarimalar to'landi	Fines paid
+Трассу открыли для прохожих	Trassa o'tkinchilar uchun ochildi	The track is open to the public again
+Вперёд	Olg'a	Go
+ваш рекорд	sizning rekordingiz	your record
+Настоящие места с карты. Открыты и закрыты они по настоящим часам. Подойдите к двери и нажмите Enter	Xaritadagi haqiqiy joylar. Ular haqiqiy soat bo'yicha ochiladi va yopiladi. Eshikka yaqinlashib, Enter bosing	Real places from the map. They open and close on real time. Walk up to the door and press Enter
+Туда	U yerga	Go there
+Сейчас рядом нет открытых мест этого вида	Hozir yaqinda bunday ochiq joy yo'q	No open places of this kind nearby right now
+Трассы нашей «Формулы X» — на своих настоящих местах: в парках и на улицах городов. На время заезда трассу перекрывают	«Formula X» trassalari o'zining haqiqiy joylarida: shahar bog'lari va ko'chalarida. Poyga vaqtida trassa yopiladi	Our Formula X tracks in their real places: city parks and streets. The track is closed off during a race
+Ваш лучший круг	Eng yaxshi davrangiz	Your best lap
+Закончить заезд	Poygani tugatish	End the run
+Гонка с соперниками	Raqiblar bilan poyga	Race against rivals
+Круги на время	Vaqtga davralar	Time trial
+Открыть игру «Формула X»	«Formula X» o'yinini ochish	Open the Formula X game
+Время и погода	Vaqt va ob-havo	Time and weather
+Солнце, темнота, дождь и снег — такие же, как сейчас на самом деле в этом городе. У друзей рядом небо то же самое	Quyosh, qorong'ilik, yomg'ir va qor — bu shaharda hozir qanday bo'lsa, shunday. Yoningizdagi do'stlarda ham osmon bir xil	Sun, darkness, rain and snow are the same as in this city right now. Friends nearby see the same sky
+Поставить своё (только у вас)	O'zingiznikini qo'yish (faqat sizda)	Set your own (only for you)
+Гонки «Формула X»	«Formula X» poygalari	Formula X races
+Закончить	Tugatish	Finish
+Фаджр	Bomdod	Fajr
+Восход	Quyosh chiqishi	Sunrise
+Зухр	Peshin	Dhuhr
+Аср	Asr	Asr
+Магриб	Shom	Maghrib
+Иша	Xufton	Isha
+время и погода как в жизни	vaqt va ob-havo hayotdagidek	time and weather as in real life
+Городская трасса	Shahar trassasi	City track
+Парк «Ашхабад»	«Ashxobod» bog'i	Ashgabat Park
+Национальный парк им. Навои	Navoiy nomidagi milliy bog'	Navoi National Park
+Парк им. Кадыри	Qodiriy nomidagi bog'	Qodiriy Park
+Парк им. Навои	Navoiy nomidagi bog'	Navoi Park

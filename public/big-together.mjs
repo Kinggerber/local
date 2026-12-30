@@ -17,6 +17,9 @@ export function createTogether(k) {
   async function openRace(q) {
     if (!on) return k.toast('🏁', t('Гонка'), t('Чтобы гоняться, выберите «Со всеми» или «Только с друзьями».')); const r = await g.planRace(q.x, q.z); if (r.error) return k.toast('🏁', t('Гонка'), t(r.error)); race({ op: 'open', pts: thin(r.pts), title: q.title || '' });
   }
+  async function openCircuit(id, laps) { // гонка на трассе «Формулы X»: сервер ждёт хозяина у старта
+    if (!on) { k.toast('🏁', t('Гонка'), t('Чтобы гоняться, выберите «Со всеми» или «Только с друзьями».')); return false; } const q = g.formula.path(id, laps); if (!q || !(await g.teleport(q.x, q.z, 1e9))) return false; g.debug.crew.tick(0.2); await new Promise((r) => setTimeout(r, 500)); if (!on) return false; race({ op: 'open', pts: thin(q.pts), title: q.title, circuit: id, rounds: q.laps }); return true;
+  }
   function setRace(r, closed) {
     const i = races.findIndex((q) => q.id === r.id), me = r.players.find((p) => p.id === meId);
     if (closed) { races = races.filter((q) => q.id !== r.id); if (g.race()?.id === r.id) { g.raceEnd(); if (me && me.slot !== 0) k.toast('🏁', t('Гонка'), t('Хозяин закрыл заезд')); } return; }
@@ -67,5 +70,5 @@ export function createTogether(k) {
     draw();
   }, change = (e) => { if (e.target.id === 'bigMode') { k.store.set('pb_big_mp', e.target.value); g.clearPeers(); g.raceEnd(); races = []; e.target.blur(); join(); } }, submit = (e) => { if (e.target.id !== 'bigSay') return; e.preventDefault(); const i = e.target.querySelector('input'), x = i.value.trim(); if (x) k.send({ type: 'world_say', text: x }); i.value = ''; };
   const root = k.root; root.addEventListener('click', click); root.addEventListener('change', change); root.addEventListener('submit', submit); const timer = setInterval(() => { if (!document.hidden) draw(); }, 3000);
-  return { chat: () => ({ list: log, total }), online: () => on, sayNear: (text) => k.send({ type: 'world_say', text }), join, onMsg, draw, openRace, invite(from, id, pairId) { meet = id ? null : from; duoId = pairId || null; if (mode() === 'solo') k.store.set('pb_big_mp', 'friends'); if (id) joinRace = id; if (on && id) { race({ op: 'join', id }); joinRace = null; } else if (on) { if (duoId) { duo('join', duoId); duoId = null; } tryMeet(); } else join(); }, dispose() { clearInterval(timer); root.removeEventListener('click', click); root.removeEventListener('change', change); root.removeEventListener('submit', submit); } };
+  return { chat: () => ({ list: log, total }), online: () => on, sayNear: (text) => k.send({ type: 'world_say', text }), join, onMsg, draw, openRace, openCircuit, quit: () => root.querySelector('[data-bt="quit"]')?.click(), invite(from, id, pairId) { meet = id ? null : from; duoId = pairId || null; if (mode() === 'solo') k.store.set('pb_big_mp', 'friends'); if (id) joinRace = id; if (on && id) { race({ op: 'join', id }); joinRace = null; } else if (on) { if (duoId) { duo('join', duoId); duoId = null; } tryMeet(); } else join(); }, dispose() { clearInterval(timer); root.removeEventListener('click', click); root.removeEventListener('change', change); root.removeEventListener('submit', submit); } };
 }

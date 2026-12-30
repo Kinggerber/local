@@ -10,7 +10,7 @@ const sfx = Date.now().toString(36);
   await fetch(HTTP + '/api/me', { method: 'POST', headers: { cookie, origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ handle: `bigr${sfx}`.slice(0, 20) }) });
   const { chromium } = require('playwright'), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]);
-  await ctx.addInitScript(() => localStorage.setItem('pb_world_q', '"low"'));
+  await ctx.addInitScript(() => { localStorage.setItem('pb_world_q', '"low"'); localStorage.setItem('pb_big_now', '"off"'); });
   const page = await ctx.newPage(), errors = [], posts = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (x) => { if (x.type() === 'error') errors.push(x.text()); }); page.on('request', (r) => { if (r.method() !== 'GET') posts.push(r.url() + ' ' + (r.postData() || '')); });
   const shot = (n) => process.env.SHOT_DIR && page.screenshot({ path: `${process.env.SHOT_DIR}/${n}.png` }), ready = () => page.waitForFunction(() => window.pbGame?.big && window.pbGame.state().loaded, null, { timeout: 90000 });
   await page.goto(HTTP + '/#world'); await page.click('[data-wtab="big"]'); await ready();

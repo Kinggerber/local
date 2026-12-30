@@ -5,11 +5,18 @@ import { zones, hidden, cleared } from './big-places.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
 const raw = new Map(); // ключ → обещание с данными куска
+let onTrack = null; // коридоры трасс «Формулы X»: деревьев, столбиков и заборов поперёк трассы нет
 let Z = []; // знаменитые места: там стоят точные модели, примерные дома, вывески и деревья убираются
 function tidy(T, ox, oz) {
-  if (T.tidy) return T; T.tidy = 1; if (!Z.some((p) => p.x > ox - p.r && p.x < ox + DT + p.r && p.z > oz - p.r && p.z < oz + DT + p.r)) return T; const mid = (d) => { const P = undelta(d, ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } return [x / P.length, z / P.length]; }, out = (x10, z10) => !cleared(Z, ox + x10 / 10, oz + z10 / 10);
+  if (T.tidy) return T; T.tidy = 1; if (onTrack) lanes(T, ox, oz); if (!Z.some((p) => p.x > ox - p.r && p.x < ox + DT + p.r && p.z > oz - p.r && p.z < oz + DT + p.r)) return T; const mid = (d) => { const P = undelta(d, ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } return [x / P.length, z / P.length]; }, out = (x10, z10) => !cleared(Z, ox + x10 / 10, oz + z10 / 10);
   for (const b of T.b || []) if (hidden(Z, ...mid(b[6]), b[2])) b.hid = 1; T.sg = (T.sg || []).filter((s) => out(s[0], s[1])); T.e = (T.e || []).filter((s) => out(s[0], s[1])); T.s = (T.s || []).filter((s) => out(s[1], s[2])); T.f = (T.f || []).filter((f) => !undelta(f[1], ox, oz).some((q, i, P) => { const a = P[i - 1] || q, n = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 3) || 1; for (let k = 0; k <= n; k++) if (cleared(Z, a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n)) return true; return false; }) && !cleared(Z, ...mid(f[1])));
   const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!cleared(Z, ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; return T;
+}
+function lanes(T, ox, oz) {
+  if (!onTrack(ox, oz, DT)) return; const on = (x, z) => onTrack(x, z); const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!on(ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; T.s = (T.s || []).filter((s) => !on(ox + s[1] / 10, oz + s[2] / 10));
+  const F = []; for (const f of T.f || []) { const P = undelta(f[1], ox, oz); let cur = [], cut = false; const out = []; for (let i = 0; i < P.length; i++) { const a = P[i - 1] || P[i], b = P[i], n = i ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)) : 1; for (let q = 1; q <= n; q++) { const x = a[0] + ((b[0] - a[0]) * q) / n, z = a[1] + ((b[1] - a[1]) * q) / n; if (on(x, z)) { cut = true; if (cur.length > 1) out.push(cur); cur = []; } else if (!cur.length || q === n) cur.push([x, z]); else if (q === n - 1) cur.push([x, z]); } } if (cur.length > 1) out.push(cur);
+    if (!cut) { F.push(f); continue; } for (const c of out) { let px = 0, pz = 0; const d = []; for (const [x, z] of c) { const u = Math.round((x - ox) * 10), v = Math.round((z - oz) * 10); d.push(u - px, v - pz); px = u; pz = v; } F.push([f[0], d, ...f.slice(2)]); } }
+  T.f = F;
 }
 const json = (url) => { if (!raw.has(url)) { raw.set(url, fetch(url + '?v=' + ver).then((r) => { if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); }).catch((e) => { raw.delete(url); throw e; })); if (raw.size > 260) raw.delete(raw.keys().next().value); } return raw.get(url); };
 const urban = (x, z) => { if (det.has(Math.floor(x / DT) + ',' + Math.floor(z / DT))) return 1; let u = 0; for (const t of towns) { const d = Math.hypot(x - t[0], z - t[1]); if (d < t[2]) u = Math.max(u, Math.min(1, (t[2] - d) / (t[2] * 0.35))); } return u; };
@@ -34,7 +41,7 @@ const JOBS = {
   async route(m) { return { route: route(await graph([m.x, m.z], [m.tx, m.tz]), m.x, m.z, m.yaw, m.tx, m.tz) }; },
   async places(m) { const g = await graph([m.x, m.z]); return { list: g.poi.map((p) => ({ n: [p[0], p[1]], x: p[2], z: p[3], d: Math.hypot(p[2] - m.x, p[3] - m.z) })).filter((p) => p.d < 7000) }; }, // откуда и куда бывают заказы
   async find(m) { return { list: find(await graph([m.x, m.z]), m.q, m.x, m.z) }; },
-  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; Z = zones(projection(m.proj)); return {}; },
+  init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; Z = zones(projection(m.proj)); if (m.lanes) { const C = new Set(), S = new Set(); for (const [w, P] of m.lanes) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5) || 1; for (let q = 0; q < n; q++) { const x = a[0] + ((b[0] - a[0]) * q) / n, z = a[1] + ((b[1] - a[1]) * q) / n; S.add(Math.floor(x / DT) + ',' + Math.floor(z / DT)); for (let u = -w; u <= w; u += 1.5) for (let v = -w; v <= w; v += 1.5) if (u * u + v * v <= w * w) C.add(Math.floor((x + u) / 1.5) + ',' + Math.floor((z + v) / 1.5)); } } onTrack = (x, z, tile) => { if (!tile) return C.has(Math.floor(x / 1.5) + ',' + Math.floor(z / 1.5)); const i = Math.round(x / DT), j = Math.round(z / DT); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (S.has(i + u + ',' + (j + v))) return true; return false; }; } return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
   async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },

@@ -12,7 +12,7 @@ const sfx = Date.now().toString(36);
   const { chromium } = require('playwright'), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }), errors = [];
   await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]);
   await ctx.addInitScript((W) => { // подставные голоса: запоминаем, что сказано, вместо звука
-    localStorage.setItem('pb_world_q', '"low"'); const T = new EventTarget(); let cur = null; window.said = []; window.voicesNow = W;
+    { localStorage.setItem('pb_world_q', '"low"'); localStorage.setItem('pb_big_now', '"off"'); }; const T = new EventTarget(); let cur = null; window.said = []; window.voicesNow = W;
     window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; Object.assign(T, { getVoices: () => window.voicesNow, speak(u) { cur = u; T.speaking = true; window.said.push({ t: u.text, v: u.voice.name, p: u.pitch, vol: u.volume }); }, cancel() { if (!cur) return; const u = cur; cur = null; T.speaking = false; window.cut = (window.cut || 0) + 1; u.onerror?.({}); }, end() { const u = cur; cur = null; T.speaking = false; u?.onend?.({}); }, speaking: false, pending: false });
     Object.defineProperty(window, 'speechSynthesis', { value: T, configurable: true });
   }, WIN);

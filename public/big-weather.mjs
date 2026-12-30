@@ -12,14 +12,14 @@ export const WX = {
   fog: { sky: 1.2, haze: '#bcc2c6', fog: 0.013, sunK: 0.35, hemi: 1.25, veil: 1, grip: 0.92, wet: 0.35 },
 };
 const c1 = new THREE.Color(), c2 = new THREE.Color();
-// вид неба и света для пары «час дня + погода»
-export function lookOf(day, wx) {
-  const d = DAYS[day], w = WX[wx]; if (!w?.haze) return day; const key = day + '-' + wx; if (DAYS[key]) return key;
-  const mixc = (a, b, t, k = 1) => '#' + c1.set(a).lerp(c2.set(b), t).multiplyScalar(k).getHexString();
-  if (day === 'night') DAYS[key] = { ...d, over: true, haze: mixc('#0d131c', w.haze, 0.05), fog: w.fog, sunK: 0.12, veil: w.veil, hemi: [d.hemi[0], d.hemi[1], wx === 'snow' ? 1.35 : 1.0], env: 0.5 };
-  else { const k = day === 'eve' ? 0.55 : 1; DAYS[key] = { ...d, pic: 'sky-over', over: true, sky: w.sky * k, haze: mixc(w.haze, day === 'eve' ? '#a98f86' : w.haze, 0.35, day === 'eve' ? 0.62 : 1), fog: w.fog, sun: '#e9eef4', sunK: w.sunK * k, veil: w.veil, hemi: ['#d5dde6', wx === 'snow' ? '#c4c9d0' : '#8f8a7c', w.hemi * (k + 0.08)], env: 1.0, exp: 0.95 }; }
-  return key;
+export const mixHex = (a, b, t, k = 1) => '#' + c1.set(a).lerp(c2.set(b), t).multiplyScalar(k).getHexString();
+// тот же вид, но под тучами; k — сколько дневного света осталось
+export function overcast(d, wx, day, k = day === 'eve' ? 0.55 : 1) {
+  const w = WX[wx]; if (day === 'night') return { ...d, over: true, haze: mixHex('#0d131c', w.haze, 0.05), fog: w.fog, sunK: 0.12, veil: w.veil, hemi: [d.hemi[0], d.hemi[1], wx === 'snow' ? 1.35 : 1.0], env: 0.5 };
+  return { ...d, pic: 'sky-over', over: true, sky: w.sky * k, haze: mixHex(w.haze, day === 'eve' ? '#a98f86' : w.haze, 0.35, day === 'eve' ? Math.min(1, 0.07 + k) : 1), fog: w.fog, sun: '#e9eef4', sunK: w.sunK * k, veil: w.veil, hemi: ['#d5dde6', wx === 'snow' ? '#c4c9d0' : '#8f8a7c', w.hemi * (k + 0.08)], env: 1.0 * (day === 'eve' ? Math.min(1, k + 0.45) : 1), exp: 0.95 };
 }
+// вид неба и света для пары «час дня + погода»
+export function lookOf(day, wx) { if (!WX[wx]?.haze) return day; const key = day + '-' + wx; DAYS[key] ??= overcast(DAYS[day], wx, day); return key; }
 
 // ---------- мокрое и белое на материалах ----------
 export const WX_HEAD = 'uniform float uWet, uSnow, uRain, uMask, uTime;\n';

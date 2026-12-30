@@ -21,7 +21,7 @@ const sfx = Date.now().toString(36);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
   await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]);
-  await ctx.addInitScript(() => localStorage.setItem('pb_world_q', '"low"'));
+  await ctx.addInitScript(() => { localStorage.setItem('pb_world_q', '"low"'); localStorage.setItem('pb_big_now', '"off"'); });
   const page = await ctx.newPage(), errors = [], outside = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (x) => { if (x.type() === 'error' || /Content.Security.Policy|Refused to|большая карта:/i.test(x.text())) errors.push(x.text()); });
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith(HTTP) && !/^(data|blob):/.test(u)) outside.push(u); });

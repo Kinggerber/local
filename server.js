@@ -1222,7 +1222,7 @@ async function onWorld(ws, msg) {
 // ---------- «Страна»: кто кого видит, кому что доходит ----------
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
-const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon']; // модели из public/autos.mjs
+const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
 const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null });
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
@@ -1279,7 +1279,7 @@ function raceOf(uid) { for (const r of uzRaces.values()) if (r.players.has(uid) 
 function raceView(r) {
   const now = Date.now();
   return { id: r.id, track: r.track, laps: r.laps, host: r.hostHandle, state: r.state, in: r.state === 'count' ? Math.max(0, r.startAt - now) : 0,
-    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps, ...(r.pts ? { title: r.title, km: Math.round(r.len / 100) / 10, ...(r.state === 'lobby' || r.state === 'count' ? { pts: r.pts, marks: r.marks } : {}) } : {}) };
+    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps, ...(r.pts ? { title: r.title, ...(r.circuit ? { circuit: r.circuit, rounds: r.rounds } : {}), km: Math.round(r.len / 100) / 10, ...(r.state === 'lobby' || r.state === 'count' ? { pts: r.pts, marks: r.marks } : {}) } : {}) };
 }
 // кому показывать: участникам и всем в комнате, кто видит хозяина
 function raceSend(r, extra = {}) {
@@ -1333,7 +1333,7 @@ function openStreetRace(ws, msg, st) {
   if (Math.hypot(st.x - pts[0][0], st.z - pts[0][1]) > 200) return bad('Старт должен быть рядом с вами');
   const c = chat.clean(String(msg.title || '').slice(0, 60)), title = c.error ? '' : chat.censor(c.text).slice(0, 60);
   raceLeave(user.id);
-  const r = { id: 'r' + ++raceSeq + '-' + crypto.randomBytes(3).toString('hex'), room: st.owner, host: user.id, hostHandle: user.handle, track: 'street', title, pts, marks, laps: 1, cps: marks.length, len, state: 'lobby', created: Date.now(), startAt: 0, players: new Map(), timer: null };
+  const r = { id: 'r' + ++raceSeq + '-' + crypto.randomBytes(3).toString('hex'), room: st.owner, host: user.id, hostHandle: user.handle, track: 'street', circuit: /^[a-z]{2,10}$/.test(msg.circuit || '') ? msg.circuit : null, rounds: Math.max(1, Math.min(20, msg.rounds | 0)), title, pts, marks, laps: 1, cps: marks.length, len, state: 'lobby', created: Date.now(), startAt: 0, players: new Map(), timer: null };
   r.players.set(user.id, { handle: user.handle, slot: 0, cp: 0, fin: 0, finAt: 0, place: 0, out: false });
   uzRaces.set(r.id, r);
   return raceSend(r);

@@ -4,6 +4,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter, tagSprite } from './world.mjs';
 import { heroPerson } from './big-people.mjs';
 import { makeAuto } from './autos.mjs';
+import { makeBolid } from './formula-car.mjs';
 
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), hyp = Math.hypot;
 // отметки гонки: точка пути каждые ~200 м и финиш (сервер считает так же)
@@ -38,7 +39,7 @@ export function createPeers(w) {
       const ox = s.x, oz = s.z; s.x += (gx - s.x) * f; s.z += (gz - s.z) * f; s.y += (s.ty - s.y) * f; s.yaw += angDiff(s.tyaw, s.yaw) * f; const d = s.d = hyp(s.x - p.x, s.z - p.z), vis = d < w.far(); s.g.visible = vis; if (s.car) s.car.visible = vis && s.inCar; if (!vis) continue;
       s.g.position.set(s.x - O.x, d < 400 ? Math.max(s.y - 0.6, Math.min(s.y + 0.6, w.surface(s.x, s.z, s.y + 0.5))) : s.y, s.z - O.z);
       if (s.inCar) {
-        if (!s.car) { s.car = makeAuto(s.ck || 'lochin', s.cc || '#64748b'); s.car.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(s.car); }
+        if (!s.car) { s.car = s.ck === 'formula' ? makeBolid(s.cc) : makeAuto(s.ck || 'lochin', s.cc || '#64748b'); s.car.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(s.car); }
         s.car.position.copy(s.g.position); s.car.position.y += 0.08; s.car.rotation.y = s.yaw; const ud = s.car.userData; for (const q of ud.wheels || []) q.rotation.x += hyp(s.x - ox, s.z - oz) / ud.wheelR;
       }
       if (s.char) { s.char.group.visible = !s.inCar && !s.ride; if (s.char.group.visible) { s.char.group.rotation.y = s.yaw; s.char.play(simT < (s.until || 0) ? s.emote : s.anim, 0.2); if (d < 160) s.char.mixer.update(dt); } }

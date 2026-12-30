@@ -9,7 +9,7 @@ const sfx = Date.now().toString(36), P2 = process.env.PART === '2';
   const cookie = await login(`bigs-${sfx}@test.local`);
   await fetch(HTTP + '/api/me', { method: 'POST', headers: { cookie, origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ handle: `bigs${sfx}`.slice(0, 20) }) });
   const { chromium } = require('playwright'), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]); await ctx.addInitScript(() => localStorage.setItem('pb_world_q', '"low"'));
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } }); await ctx.addCookies([{ name: 'pb_sid', value: cookie.split('=')[1], url: HTTP }]); await ctx.addInitScript(() => { localStorage.setItem('pb_world_q', '"low"'); localStorage.setItem('pb_big_now', '"off"'); });
   if (P2) await ctx.addInitScript((d) => { if (!localStorage.getItem('pb_big_story')) localStorage.setItem('pb_big_story', JSON.stringify({ done: d, flags: { help: true } })); }, MISSIONS.slice(0, 10).map((m) => m.id));
   const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (x) => { if (x.type() === 'error') errors.push(x.text()); });
   const shot = (n) => process.env.SHOT_DIR && page.screenshot({ path: `${process.env.SHOT_DIR}/${n}.png` }), st = () => page.evaluate(() => ({ ...pbGame.story.state(), talk: pbGame.story.talking }));
