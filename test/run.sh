@@ -99,6 +99,8 @@ node test/bigwork.js
 node test/bigplaces.js
 node test/bigcircuit.js
 node test/bigrooms.js
+node test/bigtransit.js
+node test/bighome.js
 node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js

@@ -177,7 +177,9 @@ export function createMetro(w) {
   }; return api;
 }
 // схема по настоящим координатам: линии цветом, станции точками
-export function drawScheme(g, W, H, T, nm, here, hit) {
+export function drawScheme(g, W, H, T0, nm, here0, hit) {
+  // центр города на схеме просторнее, окраины ближе: иначе названия пересадочных станций слипаются
+  const mid = T0.stations.filter((s) => s.to.length), M = mid.length ? mid : T0.stations, cx = M.reduce((a, s) => a + s.x, 0) / M.length, cz = M.reduce((a, s) => a + s.z, 0) / M.length, T = { lines: T0.lines, stations: T0.stations.map((s) => { const dx = s.x - cx, dz = s.z - cz, d = Math.hypot(dx, dz) || 1, k = Math.pow(d, 0.62) / d; return { ...s, x: dx * k, z: dz * k }; }) }, here = here0 ? T.stations[here0.i] : null;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const s of T.stations) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); z0 = Math.min(z0, s.z); z1 = Math.max(z1, s.z); } const k = Math.min((W - W * 0.2) / (x1 - x0), (H - H * 0.13) / (z1 - z0)), ox = (W - (x1 - x0) * k) / 2 - W * 0.03, oz = (H - (z1 - z0) * k) / 2, X = (x) => ox + (x - x0) * k, Z = (z) => oz + (z - z0) * k, f = Math.max(9, W / 62);
   g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round'; for (const L of T.lines) { g.strokeStyle = L.c; g.lineWidth = W / 110; g.beginPath(); for (const [i] of L.S) g.lineTo(X(T.stations[i].x), Z(T.stations[i].z)); g.stroke(); }
   g.strokeStyle = '#111827'; g.lineWidth = W / 240; for (const s of T.stations) for (const q of s.to) { g.beginPath(); g.moveTo(X(s.x), Z(s.z)); g.lineTo(X(T.stations[q].x), Z(T.stations[q].z)); g.stroke(); } const used = []; g.textBaseline = 'middle';
