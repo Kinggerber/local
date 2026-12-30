@@ -2,18 +2,32 @@
 import { Graph, route, find } from './big-nav.mjs';
 import { Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, buffersOf, undelta, projection, DT, RT } from './big-geo.mjs';
 import { zones, hidden, cleared } from './big-places.mjs';
+import { decodeRail } from './big-rail-plan.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
 const raw = new Map(); // ключ → обещание с данными куска
 let onTrack = null; // коридоры трасс «Формулы X»: деревьев, столбиков и заборов поперёк трассы нет
+// железная дорога: на путях и под перронами нет деревьев, фонарей и заборов
+let RL = null; const subs = new Map(), S6 = 64;
+async function railOn() { if (RL !== null) return; try { RL = decodeRail(await json('/big/rail.json')); } catch { RL = false; } }
+function railSub(i, j) {
+  const k = i + ',' + j; let L = subs.get(k); if (L) return L; L = []; const x0 = i * S6 - 9, z0 = j * S6 - 9, x1 = x0 + S6 + 18, z1 = z0 + S6 + 18, seen = new Set();
+  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const c = Math.floor(x / 512) + ',' + Math.floor(z / 512); if (seen.has(c)) continue; seen.add(c); for (const { k: kind, P } of RL.cells.get(c) || []) if (!(kind & 4)) for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q]; if (Math.max(a[0], b[0]) >= x0 && Math.min(a[0], b[0]) <= x1 && Math.max(a[1], b[1]) >= z0 && Math.min(a[1], b[1]) <= z1) L.push([...a, ...b]); } }
+  if (subs.size > 20000) subs.clear(); subs.set(k, L); return L;
+}
+function onRail(x, z) {
+  if (!RL) return false; const L = railSub(Math.floor(x / S6), Math.floor(z / S6)); if (!L.length) return false; const R = RL.stations.some((s) => Math.abs(s.x - x) < 220 && Math.abs(s.z - z) < 220) ? 8.5 : 4;
+  for (const [ax, az, bx, bz] of L) { const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * u - x, az + dz * u - z) < R) return true; } return false;
+}
+const railNear = (ox, oz, D) => { if (!RL) return false; for (let i = Math.floor(ox / S6); i <= Math.floor((ox + D) / S6); i++) for (let j = Math.floor(oz / S6); j <= Math.floor((oz + D) / S6); j++) if (railSub(i, j).length) return true; return false; };
 let Z = []; // знаменитые места: там стоят точные модели, примерные дома, вывески и деревья убираются
 function tidy(T, ox, oz) {
-  if (T.tidy) return T; T.tidy = 1; if (onTrack) lanes(T, ox, oz); if (!Z.some((p) => p.x > ox - p.r && p.x < ox + DT + p.r && p.z > oz - p.r && p.z < oz + DT + p.r)) return T; const mid = (d) => { const P = undelta(d, ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } return [x / P.length, z / P.length]; }, out = (x10, z10) => !cleared(Z, ox + x10 / 10, oz + z10 / 10);
+  if (T.tidy) return T; T.tidy = 1; lanes(T, ox, oz); if (!Z.some((p) => p.x > ox - p.r && p.x < ox + DT + p.r && p.z > oz - p.r && p.z < oz + DT + p.r)) return T; const mid = (d) => { const P = undelta(d, ox, oz); let x = 0, z = 0; for (const p of P) { x += p[0]; z += p[1]; } return [x / P.length, z / P.length]; }, out = (x10, z10) => !cleared(Z, ox + x10 / 10, oz + z10 / 10);
   for (const b of T.b || []) if (hidden(Z, ...mid(b[6]), b[2])) b.hid = 1; T.sg = (T.sg || []).filter((s) => out(s[0], s[1])); T.e = (T.e || []).filter((s) => out(s[0], s[1])); T.s = (T.s || []).filter((s) => out(s[1], s[2])); T.f = (T.f || []).filter((f) => !undelta(f[1], ox, oz).some((q, i, P) => { const a = P[i - 1] || q, n = Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 3) || 1; for (let k = 0; k <= n; k++) if (cleared(Z, a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n)) return true; return false; }) && !cleared(Z, ...mid(f[1])));
   const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!cleared(Z, ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; return T;
 }
 function lanes(T, ox, oz) {
-  if (!onTrack(ox, oz, DT)) return; const on = (x, z) => onTrack(x, z); const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!on(ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; T.s = (T.s || []).filter((s) => !on(ox + s[1] / 10, oz + s[2] / 10));
+  const tr = onTrack && onTrack(ox, oz, DT), rl = railNear(ox, oz, DT); if (!tr && !rl) return; const on = (x, z) => (tr && onTrack(x, z)) || (rl && onRail(x, z)); const t = T.t || [], k = []; for (let i = 0; i < t.length; i += 3) if (!on(ox + t[i] / 2, oz + t[i + 1] / 2)) k.push(t[i], t[i + 1], t[i + 2]); T.t = k; T.s = (T.s || []).filter((s) => !on(ox + s[1] / 10, oz + s[2] / 10));
   const F = []; for (const f of T.f || []) { const P = undelta(f[1], ox, oz); let cur = [], cut = false; const out = []; for (let i = 0; i < P.length; i++) { const a = P[i - 1] || P[i], b = P[i], n = i ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)) : 1; for (let q = 1; q <= n; q++) { const x = a[0] + ((b[0] - a[0]) * q) / n, z = a[1] + ((b[1] - a[1]) * q) / n; if (on(x, z)) { cut = true; if (cur.length > 1) out.push(cur); cur = []; } else if (!cur.length || q === n) cur.push([x, z]); else if (q === n - 1) cur.push([x, z]); } } if (cur.length > 1) out.push(cur);
     if (!cut) { F.push(f); continue; } for (const c of out) { let px = 0, pz = 0; const d = []; for (const [x, z] of c) { const u = Math.round((x - ox) * 10), v = Math.round((z - oz) * 10); d.push(u - px, v - pz); px = u; pz = v; } F.push([f[0], d, ...f.slice(2)]); } }
   T.f = F;
@@ -26,6 +40,7 @@ async function segsNear(x0, z0, x1, z1) { // дороги страны у кус
     if (!reg.has(i + ',' + j)) continue; const T = await json(`/big/r/${i}_${j}.json`);
     for (const [arr, k, w] of [...(T.r || []).map((r) => [r[8], 10, r[1] / 20]), ...(T.l || []).map((l) => [l[1], 1, l[0] / 20])]) { const P = undelta(arr, i * RT, j * RT, k); for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q]; if (Math.max(a[0], b[0]) < x0 - 20 || Math.min(a[0], b[0]) > x1 + 20 || Math.max(a[1], b[1]) < z0 - 20 || Math.min(a[1], b[1]) > z1 + 20) continue; out.push([...a, ...b, w]); } }
   }
+  if (RL) for (let i = Math.floor((x0 - 9) / S6); i <= Math.floor((x1 + 9) / S6); i++) for (let j = Math.floor((z0 - 9) / S6); j <= Math.floor((z1 + 9) / S6); j++) for (const q of railSub(i, j)) out.push([...q, 4]);
   return out;
 }
 // граф дорог: страна — один файл, подробные районы — те, что рядом с началом или концом пути
@@ -44,8 +59,8 @@ const JOBS = {
   init(m) { mk = m.mask; det = new Set(m.d); reg = new Set(m.r); towns = m.towns; ver = m.v; areas = m.areas || []; Z = zones(projection(m.proj)); if (m.lanes) { const C = new Set(), S = new Set(); for (const [w, P] of m.lanes) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5) || 1; for (let q = 0; q < n; q++) { const x = a[0] + ((b[0] - a[0]) * q) / n, z = a[1] + ((b[1] - a[1]) * q) / n; S.add(Math.floor(x / DT) + ',' + Math.floor(z / DT)); for (let u = -w; u <= w; u += 1.5) for (let v = -w; v <= w; v += 1.5) if (u * u + v * v <= w * w) C.add(Math.floor((x + u) / 1.5) + ',' + Math.floor((z + v) / 1.5)); } } onTrack = (x, z, tile) => { if (!tile) return C.has(Math.floor(x / 1.5) + ',' + Math.floor(z / 1.5)); const i = Math.round(x / DT), j = Math.round(z / DT); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) if (S.has(i + u + ',' + (j + v))) return true; return false; }; } return {}; },
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
-  async wild(m) { return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
-  async detail(m) { const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT); return { geo: detailGeo(T, m.i, m.j, H, m.fine !== false), raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
+  async wild(m) { await railOn(); return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
+  async detail(m) { await railOn(); const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT); return { geo: detailGeo(T, m.i, m.j, H, m.fine !== false), raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
   async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
   async sky(m) { const L = await json(`/big/sky-${m.area.id}.json`); for (const b of L) { const P = undelta(b[6], m.area.x0, m.area.z0); if (hidden(Z, P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length, b[2])) b.hid = 1; } return { geo: skyGeo(L, m.area, H) }; },
 };

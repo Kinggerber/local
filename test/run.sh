@@ -101,6 +101,8 @@ node test/bigcircuit.js
 node test/bigrooms.js
 node test/bigtransit.js
 node test/bighome.js
+node test/bigvisit.js
+node test/bigrail.js
 node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js

@@ -1099,10 +1099,13 @@ async function plotAccess(viewer, owner) {
 }
 function plotBroadcast(ownerId, msg, exceptUserId = null) { for (const [uid, w] of plotRooms.get(ownerId) || []) if (uid !== exceptUserId) wsSend(w, msg); }
 const duos = require('./duo').createDuos({ send: (uid, room, msg) => { const w = plotRooms.get(room)?.get(uid); if (w) wsSend(w, msg); } }); // сюжет вдвоём
+// в гости домой на «Большой карте» (homes.js): только взаимные друзья в одной комнате
+const homePals = (room, a, b) => { const x = plotRooms.get(room)?.get(a)?.world, y = plotRooms.get(room)?.get(b)?.world; return !!(x?.big && y?.big && x.friends.has(b) && y.friends.has(a)); };
+const homes = require('./homes').createHomes({ send: (uid, room, msg) => { const w = plotRooms.get(room)?.get(uid); if (w) wsSend(w, msg); }, sees: homePals, mates: (room, uid) => [...(plotRooms.get(room)?.keys() || [])].filter((id) => id !== uid && homePals(room, uid, id)) });
 function plotLeave(ws) {
   const st = ws.world; if (!st) return;
   if (st.uz) raceLeave(ws.user.id);
-  if (st.big) duos.leave(ws.user.id);
+  if (st.big) { duos.leave(ws.user.id); homes.leave(ws.user.id); }
   ws.world = null;
   const room = plotRooms.get(st.owner);
   if (room?.get(ws.user.id) === ws) { room.delete(ws.user.id); if (!room.size) plotRooms.delete(st.owner); plotBroadcast(st.owner, { type: 'world_peer', action: 'left', id: ws.user.id }); }
@@ -1145,7 +1148,7 @@ async function onWorld(ws, msg) {
     if (ws.world?.owner !== key) plotLeave(ws);
     const room = plotRooms.get(key) || new Map(), prev = room.get(user.id);
     if (prev && prev !== ws) { plotLeave(prev); wsSend(prev, { type: 'world_kicked', message: 'Вы зашли в страну из другой вкладки' }); }
-    duos.leave(user.id); // вошёл заново — прежняя пара кончилась
+    duos.leave(user.id); homes.leave(user.id); // вошёл заново — прежняя пара кончилась
     room.set(user.id, ws); plotRooms.set(key, room);
     ws.world = { uz: true, big, lim, hl, ride: null, owner: key, ownerHandle: null, mode, friends, look, x: num(msg.x, lim), y: num(msg.y, hl), z: num(msg.z, lim), yaw: 0, anim: 'idle', car: 0, v: 0, cc: '', ck: '', t: 0, said: 0, farT: 0 };
     const me = ws.world, peers = [...room.values()].filter((w) => w !== ws && w.world && uzSee(me, w.world, user.id, w.user.id)).map((w) => uzPeer(w.world));
@@ -1186,6 +1189,13 @@ async function onWorld(ws, msg) {
       notify(target.id, 'friend', { title: '🎬 Зовут в сюжет', body: `${user.handle} зовёт вас пройти сюжет вдвоём`, url: '/#world', tag: 'duo-invite-' + user.handle });
       return wsSend(ws, { type: 'world_invited', to: target.handle, online: socketsOf(target.id).length > 0 });
     }
+    if (place === 'big' && msg.home) { // позвать к себе домой: дверь откроется без звонка
+      const d = st?.big ? homes.ask(user.id, target.id) : null;
+      if (!d) return wsSend(ws, { type: 'world_error', message: 'Сначала войдите к себе домой' });
+      for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place, home: d.id });
+      notify(target.id, 'friend', { title: '🏠 Зовут в гости', body: `${user.handle} зовёт вас к себе домой на «Большой карте»`, url: '/#world', tag: 'home-invite-' + user.handle });
+      return wsSend(ws, { type: 'world_invited', to: target.handle, online: socketsOf(target.id).length > 0 });
+    }
     const race = raceOf(user.id), raceName = race && race.state === 'lobby' && !!race.pts === (place === 'big') ? (race.pts ? race.title || 'по улицам' : String(msg.race || race.track).slice(0, 60)) : null;
     for (const s2 of socketsOf(target.id)) wsSend(s2, { type: 'world_invite_in', from: user.handle, place, race: raceName ? race.id : null, raceName });
     notify(target.id, 'friend', { title: raceName ? '🏁 Зовут на гонку' : '🇺🇿 Зовут покататься', body: raceName ? `${user.handle} зовёт вас на гонку: ${raceName}` : `${user.handle} зовёт вас ${place === 'big' ? 'на «Большую карту»' : 'в «Страну»'}`, url: '/#world', tag: place + '-invite-' + user.handle });
@@ -1224,7 +1234,7 @@ async function onWorld(ws, msg) {
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
 const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
-const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null });
+const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null, ins: w.ins ? 1 : 0 });
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
   const st = ws.world, room = plotRooms.get(st.owner); if (!room) return;
@@ -1242,9 +1252,9 @@ function onUzWorld(ws, msg, st) {
     const busy = now - st.t < 60; // рассылаем не чаще ~16 раз в секунду, но последнее положение запоминаем всегда
     if (!busy) st.t = now;
     const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = ridden?.car && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
-    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '' });
+    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0 });
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride } : {}) };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins } : {}) };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);
@@ -1253,8 +1263,9 @@ function onUzWorld(ws, msg, st) {
     const c = chat.clean(msg.text);
     if (c.error) return wsSend(ws, { type: 'world_error', message: c.error });
     if (Date.now() - st.said < 1500) return wsSend(ws, { type: 'world_error', message: 'Не так быстро' });
-    st.said = Date.now();
-    return uzBroadcast(ws, { type: 'world_say', id: user.id, handle: user.handle, text: chat.censor(c.text).slice(0, 140) }, UZ_HEAR, true);
+    st.said = Date.now(); const said = { type: 'world_say', id: user.id, handle: user.handle, text: chat.censor(c.text).slice(0, 140) };
+    if (st.big && homes.say(user.id, said)) return; // дома у друга слышат только те, кто внутри
+    return uzBroadcast(ws, said, UZ_HEAR, true);
   }
   if (msg.type === 'world_emote' && msg.k === 'greet') { // поздороваться с игроком рядом: видят все рядом, адресат — по id
     if (Date.now() - (st.greetT || 0) < 1500) return;
@@ -1268,6 +1279,7 @@ function onUzWorld(ws, msg, st) {
     if (msg.op === 'leave') return duos.leave(user.id);
     duos.relay(user.id, msg.op, msg.d);
   }
+  if (msg.type === 'world_home' && st.big) { const err = homes.on({ id: user.id, handle: user.handle, look: st.look }, st.owner, msg); if (err) wsSend(ws, { type: 'world_error', message: err }); }
 }
 
 // ---------- «Страна»: общие заезды на трассах «Формулы UZ» ----------
