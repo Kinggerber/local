@@ -8,13 +8,13 @@ const COLD = (f) => (hit(0.55) ? { over: { kind: 'jacket', cloth: 'puffer', colo
 const HAT = () => ({ kind: 'beanie', color: pick([...DARK, ...CALM, '#7a2630', '#e6e2d8']) });
 const NATIVE = (f) => (f ? { over: { kind: 'dress', cloth: 'ikat' } } : { over: { kind: 'long', cloth: 'chapan' }, hat: { kind: 'doppi' } });
 // кому идёт короткая спортивная форма: у модели нет юбки, жилета и сумки
-export const SPORTY = new Set(['female01', 'female05', 'female08', 'female09', 'male02', 'male06', 'male08', 'male09', 'male11']);
+export const SPORTY = new Set(['female01', 'female05', 'female08', 'female17', 'female09', 'male02', 'male06', 'male08', 'male09', 'male11']);
 /** place: street, mosque, church, work, sport, club, uni, shop, wedding, resort. Возвращает описание для wear.dress или null — остаётся как есть */
 export function outfit(id, place = 'street', m = mood) {
   const f = /female/.test(id), sport = /sports/.test(id), old = /male(03|05|13|14)$|businessmale07/.test(id) && !f, busy = /business/.test(id); if (/police|security|medical|chef|construction/.test(id)) return null;
   const T = m.temp, fest = m.party;
   if (place === 'mosque') return id === F6 ? { top: pick([...CALM, '#5a3f6b', '#2f5a5a']), low: pick(CALM) } : { ...(hit(0.4) ? { over: { kind: 'coat', cloth: hit(0.25) ? 'chapan' : 'plain', color: '#e9e4d8' } } : {}), ...(hit(0.4) ? { top: pick(LIGHT) } : {}), hat: { kind: 'doppi' } };
-  if (place === 'beach' && T > 22 && !old && SPORTY.has(id)) return f ? { cut: 'one', top: pick(BRIGHT) } : { cut: 'trunks', low: pick(BRIGHT) }; if (place === 'sport' && SPORTY.has(id) && hit(0.7)) return { cut: 'gym', top: pick(BRIGHT), low: pick(DARK) };
+  if (id === 'sportsmale01') return null; if (place === 'beach' && T > 22 && !old && SPORTY.has(id)) return f ? { cut: 'one', top: pick(BRIGHT) } : { cut: 'trunks', low: pick(BRIGHT) }; if (place === 'sport' && SPORTY.has(id) && hit(0.7)) return { cut: 'gym', top: pick(BRIGHT), low: pick(DARK) };
   if (place === 'church') return { top: pick([...CALM, ...DARK]) }; if (sport) return hit(0.5) ? { top: pick(BRIGHT) } : null;
   if (place === 'sport') return { top: pick([...BRIGHT, ...DARK]), low: pick(DARK) }; if (place === 'club') return { top: pick(NIGHT), low: pick(['#111216', '#1b1d26', '#23262f']) };
   if (place === 'wedding') return f ? { over: { kind: 'dress', cloth: hit(0.5) ? 'ikat' : 'plain', color: hit(0.5) ? pick(['#7a1f3d', '#1f4f7a', '#2a6b52', '#b08a3a']) : '#fff' } } : suit(pick(DARK));
@@ -25,13 +25,16 @@ export function outfit(id, place = 'street', m = mood) {
   if (old && T < 20 && hit(T < 12 ? 0.35 : 0.1)) return NATIVE(false); if (f && T > 12 && hit(0.16)) return NATIVE(true);
   if (T < 9) return { ...(hit(inside ? 0.6 : 0.92) ? COLD(f) : {}), low: hit(0.5) ? pick(DARK) : '', hat: !inside && T < 5 && hit(0.4) ? HAT() : old ? { kind: 'doppi' } : null };
   if (T < 17) return hit(0.4) ? { over: { kind: 'jacket', cloth: hit(0.25) ? 'plaid' : 'plain', color: pick([...CALM, ...DARK, '#8a5a3f']) } } : { top: pick([...CALM, ...BRIGHT, ...LIGHT]) };
+  if (id === 'female03' && T > 20) return { top: pick([...BRIGHT, ...LIGHT]) }; if (T > 26 && SPORTY.has(id) && hit(0.35)) return { cut: 'tank', top: pick([...LIGHT, ...BRIGHT]) };
   if (f && hit(0.3)) return { over: { kind: 'dress', cloth: hit(0.6) ? 'floral' : 'plain', color: pick(['#ffffff', '#f6e3e0', '#dbe8f2', '#c4577a', '#2a8f98']) } }; return { top: pick(T > 27 ? [...LIGHT, ...LIGHT, ...BRIGHT] : [...LIGHT, ...BRIGHT, ...CALM]), low: hit(0.4) ? pick([...CALM, ...DARK]) : '', hat: !f && T > 27 && hit(0.2) ? { kind: 'cap', color: pick([...DARK, ...LIGHT]) } : null };
 }
 /** манекен в витрине */
 export const dollWear = (job, i, f) => (job === 'dollwed' ? (f ? { over: { kind: 'dress', cloth: 'plain', color: '#ffffff' } } : suit('#1d2129')) : job === 'dollnat' ? NATIVE(f) : f ? pick([{ over: { kind: 'coat', cloth: 'plain', color: '#a8324a' }, low: '#1d2129' }, { over: { kind: 'dress', cloth: 'floral', color: '#ffffff' } }, { top: '#1c7a55', low: '#e8e4da' }]) : pick([{ over: { kind: 'jacket', cloth: 'puffer', color: '#39506b' }, low: '#2b2622' }, { over: { kind: 'jacket', cloth: 'plaid', color: '#b02a3b' }, low: '#23303f' }, suit('#23303f')]));
 // в жару — те, у кого короткий рукав; в мороз — без разницы, сверху куртка
-const SHORT = new Set(['female01', 'female08', 'female05', 'female11', 'female15', 'male08', 'male09', 'male11', 'male16', 'male02', 'male06']);
-export const fits = (id, m = mood) => m.temp < 24 || SHORT.has(id) || /business|06$/.test(id) || hit(0.35);
+// у кого своя летняя одежда: в холод этих людей на улице нет
+const SUMMER = new Set(['male01', 'femaleparty02', 'sportsmale01']);
+const SHORT = new Set(['female03', 'female13', 'female17', 'male01', 'male12', 'femaleparty02', 'female01', 'female08', 'female05', 'female11', 'female15', 'male08', 'male09', 'male11', 'male16', 'male02', 'male06']);
+export const fits = (id, m = mood) => (m.temp < 20 ? !SUMMER.has(id) : m.temp < 24) || SHORT.has(id) || /business|06$/.test(id) || hit(0.35);
 /** какая одежда в комнате: вид места → обстановка */
 export const PLACE = { mosque: 'mosque', church: 'church', club: 'club', bar: 'club', sport: 'sport', office: 'work', bank: 'work', gov: 'work', tech: 'work', uni: 'uni', college: 'uni', school: 'uni', edu: 'uni', wedding: 'wedding' };
 
@@ -46,11 +49,11 @@ export const ITEMS = {
   chapan: { i: '🥋', n: 'Чапан', c: 850, at: ['bazaar', 'gift', 'tailor'], w: () => ({ over: { kind: 'long', cloth: 'chapan' } }) }, atlas: { i: '👗', n: 'Платье из атласа', c: 650, sex: 'f', at: ['bazaar', 'wear', 'tailor', 'gift'], w: () => ({ over: { kind: 'dress', cloth: 'ikat' } }) },
   floral: { i: '👗', n: 'Платье в цветочек', c: 420, sex: 'f', at: ['wear', 'mall', 'bazaar'], w: (c) => ({ over: { kind: 'dress', cloth: 'floral', color: c } }), cols: ['#ffffff', '#f6d9d6', '#d5e6f4', '#f3e7b8'] }, gown: { i: '👗', n: 'Вечернее платье', c: 1500, sex: 'f', at: ['wear', 'mall', 'wed'], w: (c) => ({ over: { kind: 'dress', cloth: 'plain', color: c } }), cols: ['#111216', '#7a1f3d', '#1f4f7a', '#2a6b52'] },
   bride: { i: '👰', n: 'Свадебное платье', c: 4200, sex: 'f', at: ['wed'], w: () => ({ over: { kind: 'dress', cloth: 'plain', color: '#ffffff' } }) },
-  gym: { i: '🎽', n: 'Майка и шорты', c: 280, at: ['wear', 'mall', 'bazaar', 'sport'], w: (c) => ({ cut: 'gym', top: c, low: '#1d2129' }), cols: MIX }, swim: { i: '🩱', n: 'Спортивный купальник', c: 390, sex: 'f', beach: true, at: ['mall', 'sport'], w: (c) => ({ cut: 'one', top: c }), cols: MIX }, trunks: { i: '🩳', n: 'Плавки-шорты', c: 240, sex: 'm', beach: true, at: ['mall', 'sport'], w: (c) => ({ cut: 'trunks', low: c }), cols: MIX },
+  tank: { i: '👚', n: 'Топ без рукавов', c: 130, at: ['wear', 'mall', 'bazaar', 'sport'], w: (c) => ({ cut: 'tank', top: c }), cols: MIX }, gym: { i: '🎽', n: 'Майка и шорты', c: 280, at: ['wear', 'mall', 'bazaar', 'sport'], w: (c) => ({ cut: 'gym', top: c, low: '#1d2129' }), cols: MIX }, swim: { i: '🩱', n: 'Спортивный купальник', c: 390, sex: 'f', beach: true, at: ['mall', 'sport'], w: (c) => ({ cut: 'one', top: c }), cols: MIX }, trunks: { i: '🩳', n: 'Плавки-шорты', c: 240, sex: 'm', beach: true, at: ['mall', 'sport'], w: (c) => ({ cut: 'trunks', low: c }), cols: MIX },
   robe: { i: '🥋', n: 'Домашний халат', c: 320, at: ['wear', 'mall', 'bazaar', 'home'], w: (c) => ({ over: { kind: 'long', cloth: 'plain', color: c } }), cols: ['#f2efe8', '#39506b', '#7a2630', '#2a6b52', '#c4577a'] },
   doppi: { i: '🧢', n: 'Доппи', c: 90, at: ['bazaar', 'gift'], w: () => ({ hat: { kind: 'doppi' } }) }, cap: { i: '🧢', n: 'Кепка', c: 120, at: ['wear', 'mall', 'bazaar', 'sport'], w: (c) => ({ hat: { kind: 'cap', color: c } }), cols: MIX }, beanie: { i: '🧶', n: 'Вязаная шапка', c: 110, at: ['wear', 'mall', 'bazaar', 'sport'], w: (c) => ({ hat: { kind: 'beanie', color: c } }), cols: MIX },
 };
-export const slot = (id) => (['top', 'low', 'suit'].includes(id) ? id : ['gym', 'swim', 'trunks'].includes(id) ? 'suit' : ['doppi', 'cap', 'beanie'].includes(id) ? 'hat' : 'over');
+export const slot = (id) => (['top', 'low', 'suit'].includes(id) ? id : ['gym', 'swim', 'trunks', 'tank'].includes(id) ? 'suit' : ['doppi', 'cap', 'beanie'].includes(id) ? 'hat' : 'over');
 /** надетое: { slot: [id, цвет] } → одно описание */
 export function wearing(on, beach = true) { const o = {}; if (ITEMS[on.suit?.[0]]?.beach) { if (!beach) on = { ...on, suit: null }; else on = { suit: on.suit, hat: on.hat }; } for (const k of ['suit', 'top', 'low', 'over', 'hat']) { const q = on[k]; if (q && ITEMS[q[0]]) Object.assign(o, ITEMS[q[0]].w(q[1] || ITEMS[q[0]].cols?.[0])); } return o; }
 export function cleanWear(q) { const own = {}, on = {}, col = (id, c) => (ITEMS[id].cols?.includes(c) ? c : ITEMS[id].cols?.[0] || ''), things = {}; for (const id of Array.isArray(q?.own) ? q.own : []) if (ITEMS[id]) own[id] = 1; for (const k in q?.on || {}) { const v = q.on[k]; if (Array.isArray(v) && own[v[0]] && slot(v[0]) === k) on[k] = [v[0], col(v[0], v[1])]; } for (const k in q?.things || {}) if (GOODS_ALL.has(k) && Number.isInteger(q.things[k]) && q.things[k] > 0) things[k] = Math.min(999, q.things[k]); return { own: Object.keys(own), on, things }; }

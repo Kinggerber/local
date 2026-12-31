@@ -3,10 +3,10 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { makePerson, loadFolk } from './folk.mjs';
 import { hold } from './big-phone-look.mjs';
-import { outfit, fits, dollWear } from './big-wear.mjs';
+import { outfit, fits, dollWear, mood } from './big-wear.mjs';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], hyp = Math.hypot, rnd = Math.random;
-const F = ['female01', 'female02', 'female04', 'female05', 'female05', 'female06', 'female06', 'female07', 'female07', 'female08', 'female09', 'female11', 'female14', 'female15', 'female15', 'businessfemale01', 'businessfemale03', 'businessfemale04'];
-const M = ['male02', 'male02', 'male03', 'male05', 'male06', 'male07', 'male07', 'male08', 'male08', 'male09', 'male10', 'male11', 'male13', 'male14', 'male16', 'male17', 'male18', 'male20', 'businessmale01', 'businessmale02', 'businessmale03', 'businessmale06', 'businessmale07'];
+const F = ['female03', 'female13', 'female17', 'female01', 'female02', 'female04', 'female05', 'female05', 'female06', 'female06', 'female07', 'female07', 'female08', 'female09', 'female11', 'female14', 'female15', 'female15', 'businessfemale01', 'businessfemale03', 'businessfemale04'];
+const M = ['male01', 'male04', 'male12', 'male02', 'male02', 'male03', 'male05', 'male06', 'male07', 'male07', 'male08', 'male08', 'male09', 'male10', 'male11', 'male13', 'male14', 'male16', 'male17', 'male18', 'male20', 'businessmale01', 'businessmale02', 'businessmale03', 'businessmale06', 'businessmale07'];
 export const ELDER = new Set(['male03', 'male05', 'male13', 'male14', 'businessmale07']);
 // люди в форме: милиция, охрана, врачи, повар, тренер, рабочий, служащие
 export const JOB = { pray: ['male03', 'male05', 'male07', 'male08', 'male13', 'male14', 'male16', 'male20', 'businessmale02', 'businessmale03'], flock: ['female02', 'female07', 'female09', 'female14', 'male03', 'male07', 'male16', 'businessfemale03'], police: ['policemale01'], guard: ['securitymale01'], nurse: ['medicalfemale01'], doctor: ['medicalmale03', 'medicalfemale01'], cook: ['cheffemale01'], coach: ['sportsmale04'], jogger: ['sportsmale04', 'sportsfemale02'], builder: ['constructionmale02'], clerkf: ['businessfemale01', 'businessfemale03', 'businessfemale04'], clerkm: ['businessmale02', 'businessmale03'], seller: ['female09', 'female11', 'male17', 'male18', 'female04'] };
@@ -19,11 +19,11 @@ export async function residentOf(sex, n, age, job = '') { if (job && (sex === 'f
 // можно ли с этим человеком драться: только взрослые мужчины, не пожилые и не в форме врача или милиции
 export const canFight = (c) => c.sex === 'm' && !ELDER.has(c.id) && !/police|security|medical/.test(c.id);
 const HELLO = ['Ассалому алайкум!', 'Здравствуйте!', 'Салом!', 'Добрый день!', 'Яхшимисиз?'], BUMP = ['Осторожнее, пожалуйста', 'Извините', 'Ой, простите!', 'Аккуратнее!'];
-const PARTY = [...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id, 'club'); }; // клуб и бар
+const PARTY = ['femaleparty02', 'femaleparty02', ...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id, 'club'); }; // клуб и бар
 /** прохожий, одетый по месту и погоде (big-wear.mjs) */
 export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '', place = 'street') {
-  let id = want; for (let i = 0; i < 5 && !want; i++) { id = pick(sex === 'f' ? F : M); if (fits(id)) break; } const c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 }), o = outfit(id, place) || {};
-  if (ELDER.has(id) && !o.hat && (want || rnd() < 0.6)) o.hat = { kind: 'doppi' }; c.dress(o); return c;
+  let id = want || (place === 'beach' && sex === 'm' && rnd() < 0.6 && mood.temp > 22 ? 'sportsmale01' : ''); want = id; for (let i = 0; i < 5 && !want; i++) { id = pick(sex === 'f' ? F : M); if (fits(id)) break; } const c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 }), o = outfit(id, place) || {};
+  if (ELDER.has(id) && !o.hat && (want || rnd() < 0.6)) o.hat = { kind: 'doppi' }; if (/party|^male01$/.test(id)) delete o.low; /* открытые ноги не красим */ c.dress(o); return c;
 }
 // герои истории и заказчики: прежний образ → человек
 const HERO = { w_casual: 'female05', m_farmer: 'male05', m_hoodie: 'male20', w_suit: 'businessfemale04', m_adventurer: 'male03', w_formal: 'female02', w_adventurer: 'female15', m_casual: 'male07', w_worker: 'female11', worker: 'male08' };
