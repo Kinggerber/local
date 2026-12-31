@@ -2,6 +2,7 @@
 // говорят по телефону; от машин отбегают и возвращаются. Люди вымышленные, у каждого игрока свои: по сети не передаются.
 import * as THREE from './vendor/three/three.module.min.js';
 import { makePerson, loadFolk } from './folk.mjs';
+import { hold } from './big-phone-look.mjs';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], hyp = Math.hypot, rnd = Math.random;
 const F = ['female01', 'female02', 'female04', 'female05', 'female05', 'female06', 'female06', 'female07', 'female07', 'female08', 'female09', 'female11', 'female14', 'female15', 'female15', 'businessfemale01', 'businessfemale03', 'businessfemale04'];
 const M = ['male02', 'male02', 'male03', 'male05', 'male06', 'male07', 'male07', 'male08', 'male08', 'male09', 'male10', 'male11', 'male13', 'male14', 'male16', 'male17', 'male18', 'male20', 'businessmale01', 'businessmale02', 'businessmale03', 'businessmale06', 'businessmale07'];
@@ -14,13 +15,12 @@ export async function residentOf(sex, n, age, job = '') { if (job && (sex === 'f
 // можно ли с этим человеком драться: только взрослые мужчины, не пожилые и не в форме врача или милиции
 export const canFight = (c) => c.sex === 'm' && !ELDER.has(c.id) && !/police|security|medical/.test(c.id);
 const HELLO = ['Ассалому алайкум!', 'Здравствуйте!', 'Салом!', 'Добрый день!', 'Яхшимисиз?'], BUMP = ['Осторожнее, пожалуйста', 'Извините', 'Ой, простите!', 'Аккуратнее!'];
-// доппи — чёрная тюбетейка с белым узором; телефон в руке
-let capG = null, capM = null, phG = null, phM = null;
+// доппи — чёрная тюбетейка с белым узором
+let capG = null, capM = null;
 function cap() {
   if (!capG) { capG = new THREE.CylinderGeometry(0.86, 1.02, 0.07, 20, 1); const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#14161a'; g.fillRect(0, 0, 256, 32); g.strokeStyle = g.fillStyle = '#e9e6dd'; g.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const x = i * 32 + 16; g.beginPath(); g.moveTo(x - 9, 25); g.quadraticCurveTo(x - 10, 6, x + 4, 7); g.quadraticCurveTo(x + 11, 14, x, 18); g.stroke(); g.beginPath(); g.arc(x + 1, 14, 2.5, 0, 7); g.fill(); } g.fillRect(0, 29, 256, 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const top = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.8 }); capM = [new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), top, top]; }
   const m = new THREE.Mesh(capG, capM); m.castShadow = true; return m;
 }
-export const phone = () => { phG ||= new THREE.BoxGeometry(0.075, 0.155, 0.011); phM ||= new THREE.MeshStandardMaterial({ color: '#111418', roughness: 0.3, metalness: 0.4 }); return new THREE.Mesh(phG, phM); };
 export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '') {
   const id = want || pick(sex === 'f' ? F : M), c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 });
   if (ELDER.has(id) && (want || rnd() < 0.6)) { const m = cap(); const k = c.skull; m.scale.set(k.rx + 0.008, 1, k.rz + 0.008); c.attach(m, 5, k.x, c.top - 0.028, k.z, 0.02); } return c;
@@ -42,7 +42,7 @@ export function createPeople(w) {
   const near = (x, z, r) => list.some((q) => hyp(q.x - x, q.z - z) < r);
   async function put(q, sex) {
     making++; try { const c = await (q.job ? workerPerson(q.job) : randomPerson(sex)); if (!w.running()) { c.dispose(); return; } q.c = c; q.x = q.gx; q.z = q.gz; q.yaw = q.gy; q.acc = 0; q.k = tick++; if (q.stay) c.play(q.stay, 0); else { q.clip = q.gait || q.mate?.clip || pick(WALK); q.rest = 12 + rnd() * 50; c.play(q.clip, 0); q.sp = (q.mate ? q.mate.sp : c.speed(q.clip)) * (q.pace && !q.mate ? q.pace : 1); }
-      if (q.stay === 'phone' || q.stay === 'text') { const m = phone(); c.attach(m, 13, 0, 0, 0, 0); m.position.set(0.1, 0.035, 0.0); m.rotation.set(0, 0, 1.45); }
+      if (q.stay === 'phone' || q.stay === 'text') hold(c);
       w.scene.add(c.group); list.push(q); return q; } catch { return null; } finally { making--; }
   }
   const okFar = (x, z, p) => { const d = hyp(x - p.x, z - p.z); return d > (fresh ? 9 : 42) && d < 130 && !w.solidAt(x, z); }; let fresh = true, last = null;

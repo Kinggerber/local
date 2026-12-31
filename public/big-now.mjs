@@ -39,7 +39,7 @@ export function createNow(w) {
     start(loud) { on = true; hold = false; last = ''; draw(true); return weather(loud); }, stop() { on = false; asking++; w.changed(); },
     hold(v) { hold = v; last = ''; if (!v && on) { if (now) give(); draw(true); } }, // сюжет временно ставит своё время
     force(t) { force = t || 0; last = ''; draw(true); }, // для проверок и снимков
-    clock() { const d = local(); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, short() { const q = on && here(now); return q ? `${q.icon} ${Math.round(q.temp) > 0 ? '+' : ''}${Math.round(q.temp)}°` : ''; },
+    date: () => local(), clock() { const d = local(); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, short() { const q = on && here(now); return q ? `${q.icon} ${Math.round(q.temp) > 0 ? '+' : ''}${Math.round(q.temp)}°` : ''; },
     tick(dt) { if (!on || (tick -= dt) > 0) return; tick = 2; if (now && !hold && here(now).kind !== given) { give(); draw(true); } draw(); const [lat, lon] = w.place(); if (Date.now() - askAt > 600e3 || !askPos || Math.hypot((lat - askPos[0]) * 111, (lon - askPos[1]) * 84) > 25) weather(); },
     // сколько людей и машин на улицах в этот час: 0..1
     life() { if (!on) return null; const d = local(), h = d.getUTCHours() + d.getUTCMinutes() / 60, L = [[0, 0.16], [2, 0.07], [5, 0.08], [6.5, 0.35], [8, 0.95], [10, 0.75], [15, 0.75], [17.5, 1], [20, 1], [22, 0.6], [24, 0.16]]; let i = 0; while (h > L[i + 1][0]) i++; const k = lerp(L[i][1], L[i + 1][1], (h - L[i][0]) / (L[i + 1][0] - L[i][0])); return { people: k * ({ rain: 0.4, snow: 0.55 }[w.kind()] || 1), cars: Math.min(1, 0.12 + k) }; },

@@ -204,7 +204,7 @@ W — газ, S — тормоз и назад, A/D — руль, пробел �
 К нему	Yoniga	Go to them
 Ехать следом	Ortidan yurish	Follow
 Не следовать	Kuzatmaslik	Stop following
-Подойдите пешком к машине друга и нажмите G — поедете пассажиром. H — сигнал, E — помахать	Do'stingiz mashinasiga piyoda borib, G ni bosing — yo'lovchi bo'lib ketasiz. H — signal, E — qo'l silkish	Walk up to a friend's car and press G to ride as a passenger. H — horn, E — wave
+Подойдите пешком к машине или лодке друга и нажмите G — поедете пассажиром. H — сигнал, E — помахать	Do'stingiz mashinasi yoki qayig'iga piyoda borib, G ni bosing — yo'lovchi bo'lib ketasiz. H — signal, E — qo'l silkish	Walk up to a friend's car or boat and press G to ride as a passenger. H — horn, E — wave
 Подвезу!	Olib boraman!	Need a lift?
 Гонки по улицам	Ko'cha poygalari	Street races
 Позвать на гонку	Poygaga chaqirish	Invite to the race
@@ -706,3 +706,23 @@ W — вперёд, S — назад, A/D — руль. Вернуться — �
 Моторный катер	Motorli kater	Motorboat
 Гидроцикл	Gidrotsikl	Jet ski
 Прогулочный катер	Sayr kateri	Sightseeing boat
+Гонка по буям — с причала на Чарваке	Buylar bo'ylab poyga — Chorvoqdagi pristandan	Buoy race — from a pier on Charvak
+У этого причала буёв нет	Bu pristanda buylar yo'q	There are no buoys at this pier
+Прокат закрыт: гонки с 8:00 до 21:00	Ijara yopiq: poygalar 8:00 dan 21:00 gacha	The rental is closed: races run from 8:00 to 21:00
+Идёт гонка. Выйти из заезда — в панели «Вместе»	Poyga ketmoqda. Poygadan chiqish — «Birga» panelida	A race is on. Leave it from the “Together” panel
+Гонка по буям с друзьями	Do'stlar bilan buylar poygasi	Buoy race with friends
+Гонка по буям	Buylar poygasi	Buoy race
+Подъезд	Podyezd	Entrance
+эт	qavat	fl
+этаж	qavat	floor
+этаж из	qavat, jami	floor of
+Войти в подъезд	Podyezdga kirish	Enter the building
+Лифт	Lift	Lift
+Свободные квартиры в доме	Uydagi bo'sh kvartiralar	Free flats in the building
+Все квартиры заняты	Barcha kvartiralar band	All flats are taken
+Этажность — по высоте настоящего здания, квартиры и цены придуманы	Qavatlar soni haqiqiy bino balandligiga qarab, kvartiralar va narxlar o'ylab topilgan	The number of floors follows the real building's height; flats and prices are made up
+Вызвать лифт	Liftni chaqirish	Call the lift
+Выйти на площадку	Zinapoyaga chiqish	Go out to the landing
+Объявления	E'lonlar	Notices
+Консьерж	Konsyerj	Concierge
+Названия настоящих машин стоят, чтобы их было легко узнать: модели похожи, но это не точные копии. Local не связан с автопроизводителями	Haqiqiy mashinalar nomi ularni oson tanish uchun yozilgan: modellar o'xshash, lekin aniq nusxa emas. Local avtomobil ishlab chiqaruvchilari bilan bog'liq emas	The names of real cars are there to make them easy to recognise: the models are similar but not exact copies. Local is not affiliated with any carmaker

@@ -1,4 +1,4 @@
-// Машины Local: настоящие по пропорциям, с вымышленными именами и без чужих эмблем.
+// Машины Local: настоящие по пропорциям, без чужих эмблем; названия похожих настоящих машин — простым текстом.
 // Модели — открытые наборы без марок (CC BY 4.0, авторы и ссылки — public/autos/NOTICE.md), пересобраны tools/build-autos.py:
 // у каждой кузов с перекрашиваемой краской, стёкла, фары, отдельные колёса и упрощённый вид издалека. Перед — +z, метры.
 import * as THREE from './vendor/three/three.module.min.js';
@@ -7,17 +7,17 @@ import { cabinShape } from './auto-shape.mjs';
 // ---------- модели ----------
 // k — множитель размера; base, R, L, W, H — уже в метрах; py — высота номеров спереди и сзади; g — прозрачность стёкол
 const SPECS = {
-  lochin: { name: 'Lochin', body: 'седан', L: 4.46, W: 1.65, H: 1.47, base: 2.77, R: 0.305, k: 1, py: [0.44, 0.78], g: 0.42, vmax: 52, acc: 1 },
-  turna: { name: 'Turna', body: 'седан', L: 4.53, W: 1.75, H: 1.4, base: 2.71, R: 0.317, k: 1.04, py: [0.36, 0.62], vmax: 45, acc: 0.85 },
-  laylak: { name: 'Laylak', body: 'универсал', L: 4.6, W: 1.77, H: 1.45, base: 2.77, R: 0.32, k: 1.05, py: [0.36, 0.62], vmax: 47, acc: 0.88 },
-  chaqqon: { name: 'Chaqqon', body: 'хэтчбек', L: 4.07, W: 1.67, H: 1.39, base: 2.48, R: 0.309, k: 1.03, py: [0.42, 0.62], vmax: 46, acc: 0.95 },
-  chumchuq: { name: 'Chumchuq', body: 'малолитражка', L: 3.52, W: 1.42, H: 1.42, base: 2.25, R: 0.262, k: 1.08, py: [0.36, 0.6], vmax: 38, acc: 0.75 },
-  burgut: { name: 'Burgut', body: 'внедорожник', L: 4.8, W: 1.84, H: 1.8, base: 2.84, R: 0.391, k: 1.04, py: [0.5, 0.95], vmax: 50, acc: 0.95 },
-  yolbars: { name: 'Yolbars', body: 'внедорожник', L: 4.1, W: 1.84, H: 1.63, base: 2.41, R: 0.372, k: 1.04, py: [0.6, 0.55], vmax: 43, acc: 0.9 },
-  karvon: { name: 'Karvon', body: 'минивэн', L: 4.89, W: 1.79, H: 1.87, base: 3.01, R: 0.337, k: 1.06, py: [0.4, 0.8], vmax: 45, acc: 0.8 },
-  shunqor: { name: 'Shunqor', body: 'купе', L: 4.41, W: 1.7, H: 1.33, base: 2.51, R: 0.312, k: 1.04, py: [0.34, 0.6], vmax: 60, acc: 1.3 },
-  qarchigay: { name: 'Qarchigʻay', body: 'спорткар', L: 4.3, W: 1.88, H: 1.14, base: 2.71, R: 0.339, k: 1.1, py: [0.28, 0.42], vmax: 74, acc: 1.6 },
-  qoplon: { name: 'Qoplon', body: 'пикап', L: 5.28, W: 1.81, H: 1.73, base: 3.26, R: 0.383, k: 1.02, py: [0.5, 0.62], vmax: 45, acc: 0.85 },
+  lochin: { name: 'Honda Civic', nick: 'Lochin', body: 'седан', L: 4.46, W: 1.65, H: 1.47, base: 2.77, R: 0.305, k: 1, py: [0.44, 0.78], g: 0.42, vmax: 52, acc: 1 },
+  turna: { name: 'Audi 100', nick: 'Turna', body: 'седан', L: 4.53, W: 1.75, H: 1.4, base: 2.71, R: 0.317, k: 1.04, py: [0.36, 0.62], vmax: 45, acc: 0.85 },
+  laylak: { name: 'Audi 100 Avant', nick: 'Laylak', body: 'универсал', L: 4.6, W: 1.77, H: 1.45, base: 2.77, R: 0.32, k: 1.05, py: [0.36, 0.62], vmax: 47, acc: 0.88 },
+  chaqqon: { name: 'Toyota Matrix', nick: 'Chaqqon', body: 'хэтчбек', L: 4.07, W: 1.67, H: 1.39, base: 2.48, R: 0.309, k: 1.03, py: [0.42, 0.62], vmax: 46, acc: 0.95 },
+  chumchuq: { name: 'Toyota Yaris', nick: 'Chumchuq', body: 'малолитражка', L: 3.52, W: 1.42, H: 1.42, base: 2.25, R: 0.262, k: 1.08, py: [0.36, 0.6], vmax: 38, acc: 0.75 },
+  burgut: { name: 'Chevrolet Tahoe', nick: 'Burgut', body: 'внедорожник', L: 4.8, W: 1.84, H: 1.8, base: 2.84, R: 0.391, k: 1.04, py: [0.5, 0.95], vmax: 50, acc: 0.95 },
+  yolbars: { name: 'Jeep Wrangler', nick: 'Yolbars', body: 'внедорожник', L: 4.1, W: 1.84, H: 1.63, base: 2.41, R: 0.372, k: 1.04, py: [0.6, 0.55], vmax: 43, acc: 0.9 },
+  karvon: { name: 'Mercedes-Benz Vito', nick: 'Karvon', body: 'минивэн', L: 4.89, W: 1.79, H: 1.87, base: 3.01, R: 0.337, k: 1.06, py: [0.4, 0.8], vmax: 45, acc: 0.8 },
+  shunqor: { name: 'Audi Quattro', nick: 'Shunqor', body: 'купе', L: 4.41, W: 1.7, H: 1.33, base: 2.51, R: 0.312, k: 1.04, py: [0.34, 0.6], vmax: 60, acc: 1.3 },
+  qarchigay: { name: 'McLaren F1', nick: 'Qarchigʻay', body: 'спорткар', L: 4.3, W: 1.88, H: 1.14, base: 2.71, R: 0.339, k: 1.1, py: [0.28, 0.42], vmax: 74, acc: 1.6 },
+  qoplon: { name: 'Chevrolet Colorado', nick: 'Qoplon', body: 'пикап', L: 5.28, W: 1.81, H: 1.73, base: 3.26, R: 0.383, k: 1.02, py: [0.5, 0.62], vmax: 45, acc: 0.85 },
 };
 // служебные и рабочие машины: ездят по улицам, в гараже их нет
 const WORK = {
@@ -34,7 +34,7 @@ const ALL = { ...SPECS, ...WORK };
 const ALIAS = { sedan: 'lochin', police_car: 'police', hatchback: 'chaqqon', suv: 'burgut', hatchback_sports: 'shunqor', pickup: 'qoplon' };
 export const isAuto = (name) => name in ALIAS || name in ALL;
 export const isOwnCar = (id) => id in SPECS;
-export const CARS = Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, body: s.body, vmax: s.vmax, acc: s.acc, L: s.L, W: s.W, base: s.base }));
+export const CARS = Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, nick: s.nick, body: s.body, vmax: s.vmax, acc: s.acc, L: s.L, W: s.W, base: s.base }));
 // поток на улицах: чаще всего седаны и малолитражки, реже — грузовики и автобусы
 export const TRAFFIC = ['lochin', 'chumchuq', 'turna', 'lochin', 'taxi', 'chaqqon', 'van', 'lochin', 'burgut', 'laylak', 'chumchuq', 'karvon', 'turna', 'bus', 'yolbars', 'taxi', 'lochin', 'qoplon', 'yukchi', 'shunqor', 'van', 'chaqqon', 'police', 'truck', 'qarchigay'];
 export const PAINTS = ['#e9eae8', '#131417', '#9da2a7', '#54585d', '#1f3a68', '#7c1519', '#23493b', '#c8a14a', '#5b3a29', '#2f6fb0'];
@@ -82,7 +82,8 @@ function sign(text, bg, fg, w = 256, h = 64) {
 }
 // номера вымышленные: региона 00 не бывает
 const plates = []; function plate() {
-  if (plates.length >= 14) return plates[Math.floor(Math.random() * 14)]; const c = document.createElement('canvas'); c.width = 416; c.height = 90; const g = c.getContext('2d'); g.fillStyle = '#f3f4f2'; g.fillRect(0, 0, 416, 90); g.strokeStyle = '#17191b'; g.lineWidth = 5; g.strokeRect(4, 4, 408, 82); g.beginPath(); g.moveTo(88, 4); g.lineTo(88, 86); g.stroke(); g.fillStyle = '#15171a'; g.font = 'bold 60px "Arial Narrow", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('00', 46, 49); g.fillText(`L ${100 + Math.floor(Math.random() * 899)} CL`, 248, 49);
+  if (plates.length >= 14) return plates[Math.floor(Math.random() * 14)]; const c = document.createElement('canvas'); c.width = 416; c.height = 90; const g = c.getContext('2d'); g.fillStyle = '#f3f4f2'; g.fillRect(0, 0, 416, 90); g.strokeStyle = '#17191b'; g.lineWidth = 5; g.strokeRect(4, 4, 408, 82); g.beginPath(); g.moveTo(88, 4); g.lineTo(88, 86); g.stroke(); g.fillStyle = '#15171a'; g.font = 'bold 60px "Arial Narrow", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('00', 46, 49); g.fillText(`L ${100 + Math.floor(Math.random() * 899)} CL`, 222, 49, 248);
+  [['#1e9bd7', 0], ['#ffffff', 8], ['#1f9d4c', 16]].forEach(([q, y]) => { g.fillStyle = q; g.fillRect(358, 17 + y, 42, 8); }); g.fillStyle = '#c62828'; g.fillRect(358, 24, 42, 1.5); g.fillRect(358, 32, 42, 1.5); g.fillStyle = '#15171a'; g.font = 'bold 25px "Arial Narrow", system-ui, sans-serif'; g.fillText('UZ', 379, 62);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.45 }); plates.push(m); return m;
 }
 
@@ -111,27 +112,36 @@ const plateG = new THREE.PlaneGeometry(0.52, 0.112), glowG = new THREE.PlaneGeom
 const at = (tab, y) => { const L = Object.entries(tab).map(([a, b]) => [+a, b]).sort((a, b) => a[0] - b[0]); let i = 0; while (i < L.length - 2 && y > L[i + 1][0]) i++; const t = Math.max(0, Math.min(1, (y - L[i][0]) / (L[i + 1][0] - L[i][0]))); return L[i][1].map((v, n) => v + (L[i + 1][1][n] - v) * t); };
 const halo = (...c) => { const q = document.createElement('canvas'); q.width = q.height = 64; const x = q.getContext('2d'), r = x.createRadialGradient(32, 32, 2, 32, 32, 32); c.forEach((v, i) => r.addColorStop([0, 0.35, 1][i], v)); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(q), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); };
 const glow = () => (brakeMat ??= halo('rgba(255,70,50,1)', 'rgba(255,20,15,.55)', 'rgba(255,0,0,0)')), beam = () => { if (!headMat) { headMat = halo('rgba(255,250,235,1)', 'rgba(255,236,200,.42)', 'rgba(255,220,170,0)'); headMat.visible = night; } return headMat; };
+let turnMat = null; const amber = () => (turnMat ??= halo('rgba(255,186,40,1)', 'rgba(255,130,0,.6)', 'rgba(255,110,0,0)'));
 function fill(g, K, color, far) {
   const { P, I } = K, S = ALL[K.id], k = S.k, u = g.userData, paint = paintMat(K, color), lod = new THREE.LOD(), near = new THREE.Group(), lo = new THREE.Group(), gl = glassMat(S.g || 0.8);
   const add = (to, geo, m, cast = true) => { const q = new THREE.Mesh(geo, m); q.castShadow = cast; q.receiveShadow = true; to.add(q); return q; };
-  add(near, P.body, paint); add(near, P.optics, K.lamp, false); add(near, P.glass, gl, !S.g).renderOrder = 1;
+  const hull = new THREE.Group(); near.add(hull); add(hull, P.body, paint); add(hull, P.optics, K.lamp, false); add(hull, P.glass, gl, !S.g).renderOrder = 1; u.hull = hull;
   P.wheels.forEach((w, i) => { const q = u.wheels[i] || (u.wheels[i] = new THREE.Group()); q.rotation.order = 'YXZ'; q.position.fromArray(w.at); add(q, w.g, K.rim || paint); near.add(q); });
   add(lo, P.lo, paint); add(lo, P.wlo, K.rim || paint, false); add(lo, P.optics, K.lamp, false); add(lo, P.glass, gl, false);
-  const pm = plate(), [f, r] = S.py.map((y) => y / k), p1 = new THREE.Mesh(plateG, pm), p2 = new THREE.Mesh(plateG, pm); p1.position.set(0, f, at(I.plate, f)[0] + 0.012); p2.position.set(0, r, at(I.plate, r)[1] - 0.012); p2.rotation.y = Math.PI; p1.scale.setScalar(1 / k); p2.scale.setScalar(1 / k); near.add(p1, p2);
+  const pm = plate(), [f, r] = S.py.map((y) => y / k), p1 = new THREE.Mesh(plateG, pm), p2 = new THREE.Mesh(plateG, pm); p1.position.set(0, f, at(I.plate, f)[0] + 0.012); p2.position.set(0, r, at(I.plate, r)[1] - 0.012); p2.rotation.y = Math.PI; p1.scale.setScalar(1 / k); p2.scale.setScalar(1 / k); hull.add(p1, p2);
   if (u.livery) { const z = Math.max(I.glass[0] * 0.3 + I.glass[1] * 0.7 - 0.75, I.glass[0] + 0.3), top = Math.max(...I.prof.filter((q) => Math.abs(q[0] - z) < 0.16).map((q) => q[1])); // знак на крыше
-    if (u.livery === 'taxi') { const t = add(near, (taxiG ??= box(0.42, 0.13, 0.15)), sign('TAXI', '#f2c230', '#111')); if (S.sign) { t.position.set(0, S.sign[1], S.sign[0]); t.scale.set(1.35, 1.1, 1.2); } else t.position.set(0, top + 0.06, z); lo.add(t.clone()); }
-    else for (const [x, c] of [[-0.29, '#b3141a'], [0.29, '#1738c4']]) { const t = add(near, (barG ??= box(0.55, 0.085, 0.2)), sign(c === '#1738c4' ? ' ' : '  ', c, c, 8, 8)); t.position.set(x, top + 0.04, z); } }
+    if (u.livery === 'taxi') { const t = add(hull, (taxiG ??= box(0.42, 0.13, 0.15)), sign('TAXI', '#f2c230', '#111')); if (S.sign) { t.position.set(0, S.sign[1], S.sign[0]); t.scale.set(1.35, 1.1, 1.2); } else t.position.set(0, top + 0.06, z); lo.add(t.clone()); }
+    else for (const [x, c] of [[-0.29, '#b3141a'], [0.29, '#1738c4']]) { const t = add(hull, (barG ??= box(0.55, 0.085, 0.2)), sign(c === '#1738c4' ? ' ' : '  ', c, c, 8, 8)); t.position.set(x, top + 0.04, z); } }
   for (const [i, b] of u.brake.children.entries()) { b.position.set((i ? 1 : -1) * (I.tail[0] - 0.14) * k, I.tail[1] * k, (I.tail[2] - 0.03) * k); }
-  for (const s of [-1, 1]) { const q = new THREE.Mesh(glowG, beam()); q.raycast = () => {}; q.position.set(s * I.head[0], I.head[1], I.head[2] + 0.03); q.scale.set(1.1, 1.6, 1); near.add(q); lo.add(q.clone()); } // свет фар ночью
+  for (const s of [-1, 1]) { const q = new THREE.Mesh(glowG, beam()); q.raycast = () => {}; q.position.set(s * I.head[0], I.head[1], I.head[2] + 0.03); q.scale.set(1.1, 1.6, 1); hull.add(q); lo.add(q.clone()); } // свет фар ночью
+  for (const [n, s] of [[0, 1], [1, -1]]) { const G = new THREE.Group(); for (const [p, back] of [[I.head, 0], [I.tail, 1]]) { const q = new THREE.Mesh(glowG, amber()); q.raycast = () => {}; q.position.set(s * (p[0] + 0.05) * k, p[1] * k, (p[2] + (back ? -0.05 : 0.05)) * k); q.rotation.y = back ? Math.PI : 0; q.scale.set(0.8, 1.2, 1); G.add(q); } G.visible = false; u.turn[n] = G; g.add(G); } // поворотники: левый, правый
   lod.addLevel(near, 0); lod.addLevel(lo, far, 0.08); lod.scale.setScalar(k); g.add(lod); u.ready = true;
 }
 // Новая машина. opts.hi — своя (подробный вид дольше), opts.livery — 'taxi' | 'police' (знак на крыше). Пока модель грузится, группа пустая.
 export function makeAuto(name, color = null, opts = {}) {
   const id = ALL[name] ? name : ALIAS[name] || 'lochin', S = ALL[id], g = new THREE.Group(), K = kit(id), c = color || (S.color ? S.color[seq++ % S.color.length] : pickPaint());
   const brake = new THREE.Group(), wheels = [0, 1, 2, 3].map(() => new THREE.Group()); for (const s of [-1, 1]) { const b = new THREE.Mesh(glowG, glow()); b.rotation.y = Math.PI; b.raycast = () => {}; brake.add(b); void s; } brake.visible = false; g.add(brake);
-  Object.assign(g.userData, { wheels, front: wheels.slice(0, 2), wheelR: S.R, paint: '#' + new THREE.Color(c).getHexString(), auto: id, name: S.name, brake, spec: S, livery: opts.livery || (id === 'taxi' ? 'taxi' : ''), ready: false });
+  Object.assign(g.userData, { wheels, front: wheels.slice(0, 2), wheelR: S.R, paint: '#' + new THREE.Color(c).getHexString(), auto: id, name: S.name, brake, turn: [], lean: [0, 0], spec: S, livery: opts.livery || (id === 'taxi' ? 'taxi' : ''), ready: false });
   if (K.now) fill(g, K.now, c, opts.hi ? 90 : 45); else K.p.then((k) => fill(g, k, c, opts.hi ? 90 : 45), (e) => console.warn(e.message)); return g;
 }
+// Кузов живёт на подвеске: при торможении клюёт носом, в повороте кренится наружу. acc — разгон м/с², lat — к правому борту, м/с²
+export function autoLean(g, acc, lat, dt) {
+  const u = g.userData, L = u.lean; if (!L) return; const k = u.spec.H > 2 ? 0.004 : u.spec.H > 1.6 ? 0.0062 : 0.0045, m = (v, a) => Math.max(-a, Math.min(a, v)), f = 1 - Math.exp(-dt * 6); L[0] += (m(-acc * k, 0.042) - L[0]) * f; L[1] += (m(lat * k * 1.3, 0.055) - L[1]) * f;
+  if (u.hull) { u.hull.rotation.x = L[0]; u.hull.rotation.z = L[1]; }
+}
+// поворотники: −1 — левый, 1 — правый, 2 — аварийка, 0 — выключены; t — секунды
+export function autoSignal(g, side, t) { const T = g.userData.turn; if (!T?.length) return; const on = t % 0.72 < 0.4; T[0].visible = on && (side === -1 || side === 2); T[1].visible = on && (side === 1 || side === 2); }
 // своя машина из гаража — выбор хранится только в этом браузере
 export function savedCar() { try { const c = JSON.parse(localStorage.getItem('pb_car')); if (c && SPECS[c.id]) return { id: c.id, color: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : null }; } catch { /* ещё не выбирали */ } return { id: 'lochin', color: null }; }
 export function saveCar(id, color) { try { localStorage.setItem('pb_car', JSON.stringify({ id, color })); } catch { /* нет места */ } }
