@@ -1,5 +1,6 @@
 // Живые люди: тела и движения из public/folk (Microsoft Rocketbox, MIT; собирает tools/build-people.mjs). Один человек — один вызов отрисовки.
 import * as THREE from './vendor/three/three.module.min.js';
+import { dress, strip, seen, disposeWear } from './wear.mjs';
 const NB = 22; let index = null, moves = null; const bodies = new Map();
 const HIP = { f: 0.92, m: 0.898 }; // высота таза в записи движений — по росту человека пересчитывается
 export function loadFolk(base = '/folk/') {
@@ -80,10 +81,10 @@ export async function makePerson(id, { height = 0 } = {}) {
     group, mesh, id, sex: b.m.sex, get anim() { return cur?.n || 'idle'; }, rate: 1, speed: (n) => (set[n]?.v || 0) * hip * k0,
     play(n, fade = 0.25, from = null) { const c = set[n] || set.idle; if (c === cur) return; old = fade > 0 ? cur : null; t0 = t; cur = c; t = from ?? (c.v ? 0 : Math.random() * c.d * 0.6); mix = old ? 0 : 1; len = fade || 1; },
     update(dt) { if (!cur) return; t += dt * api.rate; if (old && (mix += dt / len) < 1) { t0 += dt; sample(old, t0, 1); sample(cur, t, mix * mix * (3 - 2 * mix)); } else { old = null; sample(cur, t, 1); } bones[0].position.set(P[0], P[1], P[2]); layer(dt); },
-    lod(d) { near = d < 26; const n = d < 22 ? 0 : d < 85 ? 1 : 2; if (n !== lod) { lod = n; mesh.geometry = b.geos[n]; } },
-    top: b.m.h, skull: b.skull, attach(o, i, x, y, z, tilt = 0) { const h = new THREE.Group(); h.matrixAutoUpdate = false; h.matrix.copy(b.inv[i]); if (tilt || y) { o.position.set(x, y, z); o.rotation.x = tilt; h.add(o); bones[i].add(h); } else bones[i].add(o); }, // в координатах стоящего человека, или прямо в кости
-    dispose() { mesh.skeleton.dispose(); }, bones,
+    lod(d) { near = d < 26; seen(api, d); const n = d < 22 ? 0 : d < 85 ? 1 : 2; if (n !== lod) { lod = n; mesh.geometry = b.geos[n]; } },
+    top: b.m.h, skull: b.skull, attach(o, i, x, y, z, tilt = 0) { const h = new THREE.Group(); h.matrixAutoUpdate = false; h.matrix.copy(b.inv[i]); if (tilt || y) { o.position.set(x, y, z); o.rotation.x = tilt; h.add(o); bones[i].add(h); return h; } bones[i].add(o); return o; }, // в координатах стоящего человека, или прямо в кости
+    dispose() { strip(api); mesh.skeleton.dispose(); }, bones, body: b, dress: (w) => dress(api, w),
   };
   api.mixer = { update: api.update, stopAllAction() {} }; api.play('idle', 0); api.update(0); return api;
 }
-export function disposeFolk() { for (const p of bodies.values()) p.then((b) => { b.geos.forEach((g) => g.dispose()); b.mat.map.dispose(); b.mat.dispose(); }).catch(() => {}); bodies.clear(); }
+export function disposeFolk() { Promise.allSettled([...bodies.values()]).then((L) => disposeWear(L.filter((q) => q.value).map((q) => q.value))); for (const p of bodies.values()) p.then((b) => { b.geos.forEach((g) => g.dispose()); b.mat.map.dispose(); b.mat.dispose(); }).catch(() => {}); bodies.clear(); }

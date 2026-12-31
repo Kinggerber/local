@@ -1,0 +1,11 @@
+{
+ "tcm": {"re": "tashkent city mall|ташкент сити молл", "src": "weproject.media", "date": "04.2024", "t": {
+  "wear": ["Avva","Colins","Gant","Lacoste","Liu Jo","Oxxo","U.S. Polo","Next","OVS","12 Storeez","ADL","Bershka","Gerry Weber","Hugo","Luisa Spagnoli","Mango","Massimo Dutti","New Yorker","Pull&Bear","Stradivarius","Twinset","Zadig&Voltaire","Zara","Dagi","Funday","O'stin","Saadi"],
+  "sport": ["7Saber","Adidas","DI Sport","Li-Ning","Nike","Reebok","Skechers","Sportmaster","Xtep","Anta Sport"], "kids": ["Bibiona","Choupette","Gulliver","Keally"],
+  "jewel": ["Fonon","Samar Diamonds","Swarovski","Swiss Time","Tous","VMF"], "cosm": ["Loris","Loccitane","Parfum Gallery"], "shoes": ["Ecco","Econika","Nursace","Greyder","Rieker"], "bags": ["Furla","Pinko","Piquadro"],
+  "home": ["Ascona","Gipfel","Madam Coco","Zara Home"], "tech": ["iSpace","LG","Bork"], "optic": ["BG Optics"], "fast": ["KFC","Wendy's","Wok","Boboy","Sushi Market"], "pizza": ["Bellissimo","Papa John's"], "sweets": ["Jelly","BR and ICE","Safia","Paul"]}},
+ "compass": {"re": "compass mall", "src": "spot.uz", "date": "10.2018", "t": {
+  "wear": ["AVVA","Celio","Climber","Colin's","Jennyfer","Just!","Love Pink","LC Waikiki","oodji","OTG","Pimkie","Selfie","Still Young","Terra Pro","U.S. Polo ASSN"], "sport": ["Li-Ning","Erke"], "kids": ["Balabala","Button Blue","Erkatoy","Okaidi"],
+  "jewel": ["PANDORA","Avangardo"], "cosm": ["Bellstore","Flormar","Lelas","Parfum Gallery","Yves Rocher"], "shoes": ["Basconi","Greyder","Rieker"], "tech": ["Texnomart"], "books": ["B&G"], "fast": ["KFC","Wendy's","Les Ailes","Feed Up","BBQ Burger","Street 77","WOK"], "pizza": ["Bellissimo Pizza","Chopar Pizza"], "coffee": ["Шоколадница"], "sweets": ["Baskin Robbins","Safia","Dunkin Donuts"]}},
+ "scopus": {"re": "scopus mall", "src": "spot.uz", "date": "04.2026", "t": {"wear": ["JUST","SINSAY"], "sport": ["Li-Ning"], "tech": ["CA.store"], "fast": ["Oqtepa Lavash","CTR Chiken"]}}
+}

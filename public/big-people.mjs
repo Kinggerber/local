@@ -3,32 +3,31 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { makePerson, loadFolk } from './folk.mjs';
 import { hold } from './big-phone-look.mjs';
+import { outfit, fits, dollWear } from './big-wear.mjs';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], hyp = Math.hypot, rnd = Math.random;
 const F = ['female01', 'female02', 'female04', 'female05', 'female05', 'female06', 'female06', 'female07', 'female07', 'female08', 'female09', 'female11', 'female14', 'female15', 'female15', 'businessfemale01', 'businessfemale03', 'businessfemale04'];
 const M = ['male02', 'male02', 'male03', 'male05', 'male06', 'male07', 'male07', 'male08', 'male08', 'male09', 'male10', 'male11', 'male13', 'male14', 'male16', 'male17', 'male18', 'male20', 'businessmale01', 'businessmale02', 'businessmale03', 'businessmale06', 'businessmale07'];
 export const ELDER = new Set(['male03', 'male05', 'male13', 'male14', 'businessmale07']);
 // люди в форме: милиция, охрана, врачи, повар, тренер, рабочий, служащие
 export const JOB = { pray: ['male03', 'male05', 'male07', 'male08', 'male13', 'male14', 'male16', 'male20', 'businessmale02', 'businessmale03'], flock: ['female02', 'female07', 'female09', 'female14', 'male03', 'male07', 'male16', 'businessfemale03'], police: ['policemale01'], guard: ['securitymale01'], nurse: ['medicalfemale01'], doctor: ['medicalmale03', 'medicalfemale01'], cook: ['cheffemale01'], coach: ['sportsmale04'], jogger: ['sportsmale04', 'sportsfemale02'], builder: ['constructionmale02'], clerkf: ['businessfemale01', 'businessfemale03', 'businessfemale04'], clerkm: ['businessmale02', 'businessmale03'], seller: ['female09', 'female11', 'male17', 'male18', 'female04'] };
-export const workerPerson = (job) => { const id = pick(JOB[job] || JOB.seller); return makePerson(id, { height: /female/.test(id) ? 1.6 + rnd() * 0.1 : 1.72 + rnd() * 0.1 }); };
+const LOOK = { pray: 'mosque', flock: 'church', clerkf: 'work', clerkm: 'work', seller: 'uni', jogger: 'sport' };
+let dollN = 0;
+async function doll(job) { const f = dollN++ % 2 === 0, id = f ? 'female07' : 'male13', c = await makePerson(id, { height: f ? 1.72 : 1.82 }); c.dress({ ...dollWear(job, dollN, f), doll: true }); c.play('idle2', 0, 0.4); c.update(0); c.update = c.look = c.play = () => {}; return c; }
+export const workerPerson = async (job) => { if (job.startsWith('doll')) return doll(job); const id = pick(JOB[job] || JOB.seller), c = await makePerson(id, { height: /female/.test(id) ? 1.6 + rnd() * 0.1 : 1.72 + rnd() * 0.1 }), o = LOOK[job] && outfit(id, LOOK[job]); if (o) c.dress(o); return c; };
 // житель «Города»: один и тот же человек всегда выглядит одинаково
 export async function residentOf(sex, n, age, job = '') { if (job && (sex === 'f') === /female/.test(JOB[job][0])) return makePerson(JOB[job][0], { height: 1.7 }); if (sex === 'm' && age >= 55) return randomPerson('m', [...ELDER][n % 5]); const L = (sex === 'f' ? F : M).filter((x) => !ELDER.has(x)); return makePerson(L[n % L.length], { height: (sex === 'f' ? 1.57 : 1.69) + (n % 13) / 100 }); }
 // можно ли с этим человеком драться: только взрослые мужчины, не пожилые и не в форме врача или милиции
 export const canFight = (c) => c.sex === 'm' && !ELDER.has(c.id) && !/police|security|medical/.test(c.id);
 const HELLO = ['Ассалому алайкум!', 'Здравствуйте!', 'Салом!', 'Добрый день!', 'Яхшимисиз?'], BUMP = ['Осторожнее, пожалуйста', 'Извините', 'Ой, простите!', 'Аккуратнее!'];
-// доппи — чёрная тюбетейка с белым узором
-let capG = null, capM = null;
-function cap() {
-  if (!capG) { capG = new THREE.CylinderGeometry(0.86, 1.02, 0.07, 20, 1); const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#14161a'; g.fillRect(0, 0, 256, 32); g.strokeStyle = g.fillStyle = '#e9e6dd'; g.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const x = i * 32 + 16; g.beginPath(); g.moveTo(x - 9, 25); g.quadraticCurveTo(x - 10, 6, x + 4, 7); g.quadraticCurveTo(x + 11, 14, x, 18); g.stroke(); g.beginPath(); g.arc(x + 1, 14, 2.5, 0, 7); g.fill(); } g.fillRect(0, 29, 256, 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const top = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.8 }); capM = [new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), top, top]; }
-  const m = new THREE.Mesh(capG, capM); m.castShadow = true; return m;
-}
-const PARTY = [...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id); }; // клуб и бар
-export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '') {
-  const id = want || pick(sex === 'f' ? F : M), c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 });
-  if (ELDER.has(id) && (want || rnd() < 0.6)) { const m = cap(); const k = c.skull; m.scale.set(k.rx + 0.008, 1, k.rz + 0.008); c.attach(m, 5, k.x, c.top - 0.028, k.z, 0.02); } return c;
+const PARTY = [...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id, 'club'); }; // клуб и бар
+/** прохожий, одетый по месту и погоде (big-wear.mjs) */
+export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '', place = 'street') {
+  let id = want; for (let i = 0; i < 5 && !want; i++) { id = pick(sex === 'f' ? F : M); if (fits(id)) break; } const c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 }), o = outfit(id, place) || {};
+  if (ELDER.has(id) && !o.hat && (want || rnd() < 0.6)) o.hat = { kind: 'doppi' }; c.dress(o); return c;
 }
 // герои истории и заказчики: прежний образ → человек
 const HERO = { w_casual: 'female05', m_farmer: 'male05', m_hoodie: 'male20', w_suit: 'businessfemale04', m_adventurer: 'male03', w_formal: 'female02', w_adventurer: 'female15', m_casual: 'male07', w_worker: 'female11', worker: 'male08' };
-export const heroPerson = (body, cfg = {}) => (body === 'm_farmer' ? randomPerson('m', 'male05') : body ? makePerson(cfg.hairColor === '#4b5563' ? 'businessmale01' : body === 'w_formal' && cfg.hairColor ? 'female06' : HERO[body] || 'male08') : randomPerson());
+export const heroPerson = (body, cfg = {}) => (body === 'm_farmer' ? makePerson('male05').then((c) => c.dress({ hat: { kind: 'doppi' } })) : body ? makePerson(cfg.hairColor === '#4b5563' ? 'businessmale01' : body === 'w_formal' && cfg.hairColor ? 'female06' : HERO[body] || 'male08') : randomPerson());
 
 // w: { scene, O, surface, pointOn, edges(), nodes, solidAt, focus() → {x,y,z,foot}, hour(), t(ru), bubble(text) → Sprite, cars(): [{x,z,v,yaw}], spots(): [[вид, x, z, поворот]], count(), running() }
 export function createPeople(w) {
@@ -42,7 +41,7 @@ export function createPeople(w) {
   const place = (q) => { w.pointOn(q.e, q.s, tp); const c = q.e.cls, o = q.e.hw + (c <= 3 ? 1.2 + q.off * 0.6 : c === 4 ? 0.55 + q.off * 0.3 : 0.3) + (q.shift || 0); q.gx = tp.x - tp.dz * o * q.side; q.gz = tp.z + tp.dx * o * q.side; q.gy = Math.atan2(tp.dx * q.dir, tp.dz * q.dir); };
   const near = (x, z, r) => list.some((q) => hyp(q.x - x, q.z - z) < r);
   async function put(q, sex) {
-    making++; try { const c = await (q.job ? workerPerson(q.job) : randomPerson(sex)); if (!w.running()) { c.dispose(); return; } q.c = c; q.x = q.gx; q.z = q.gz; q.yaw = q.gy; q.acc = 0; q.k = tick++; if (q.stay) c.play(q.stay, 0); else { q.clip = q.gait || q.mate?.clip || pick(WALK); q.rest = 12 + rnd() * 50; c.play(q.clip, 0); q.sp = (q.mate ? q.mate.sp : c.speed(q.clip)) * (q.pace && !q.mate ? q.pace : 1); }
+    making++; try { const c = await (q.job ? workerPerson(q.job) : randomPerson(sex, '', w.high?.() ? 'resort' : 'street')); if (!w.running()) { c.dispose(); return; } q.c = c; q.x = q.gx; q.z = q.gz; q.yaw = q.gy; q.acc = 0; q.k = tick++; if (q.stay) c.play(q.stay, 0); else { q.clip = q.gait || q.mate?.clip || pick(WALK); q.rest = 12 + rnd() * 50; c.play(q.clip, 0); q.sp = (q.mate ? q.mate.sp : c.speed(q.clip)) * (q.pace && !q.mate ? q.pace : 1); }
       if (q.stay === 'phone' || q.stay === 'text') hold(c);
       w.scene.add(c.group); list.push(q); return q; } catch { return null; } finally { making--; }
   }
