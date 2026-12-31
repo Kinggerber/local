@@ -34,9 +34,9 @@ export function createRules(w) {
     for (const k of items.keys()) if (!seen.has(k)) items.delete(k); api.cams = [...items.values()].filter((q) => q.kind === 'cam');
   }
   function fine(kind, extra) {
-    if (time - (last[kind] ?? -99) < 8) return; last[kind] = time; const [title, sum, pts] = FINES[kind]; if (kind !== 'crash') w.flash?.();
+    if (time - (last[kind] ?? -99) < 8) return; last[kind] = time; const [title, sum0, pts] = FINES[kind], sum = kind === 'crash' && S.fin?.ins > Date.now() ? 0 : sum0; if (kind !== 'crash') w.flash?.();
     if (exam) { exam.errors.push(kind); w.say(`${w.t('Ошибка на экзамене')}: ${w.t(title)}`); if (kind === 'red' || kind === 'wrong' || kind === 'speed3' || exam.errors.length > 2) end(false); else w.changed?.(); return; } // на экзамене штрафов нет — только ошибки
-    count++; S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · −${som(sum, w.t)} · +${pts} ${w.t('балл.')}`);
+    count++; if (sum) S.fines.push({ kind, sum, pts, t: Date.now(), at: extra || '', paid: false }); S.points += pts; S.clean = 0; w.say(`${kind === 'crash' ? '💥' : '📸'} ${w.t(title)} · ${sum ? '−' + som(sum, w.t) : w.t('оплатит страховка')} · +${pts} ${w.t('балл.')}`);
     if (S.points >= LIMIT && (S.theory || S.practice)) { S.theory = S.practice = false; S.points = 0; setTimeout(() => w.say(w.t('Набрано 12 баллов — права забрали. Сдайте экзамен заново.')), 2500); } save();
   }
   function end(ok) { const x = exam; if (!x) return; exam = null; w.stopNav(); if (ok) { S.practice = true; S.points = 0; S.coins += 500; } w.say(w.t(ok ? 'Экзамен сдан! Права ваши, в подарок 500 000 сумов.' : 'Экзамен не сдан. Попробуйте ещё раз.')); save(); }

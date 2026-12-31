@@ -108,6 +108,9 @@ node test/bigresort.js
 node test/bigyard.js
 node test/bigboat.js
 node test/bigair.js
+node test/bigbank.js
+node test/bigfaith.js
+node test/bigfamily.js
 node test/bigflat.js
 node test/bigregatta.js
 node test/bigaddr.js
