@@ -20,9 +20,9 @@ export function createVisits(w) {
   }
   function clear() { for (const id of [...people.keys()]) gone(id); }
   async function goIn(m) { // нас впустили: к двери друга, потом внутрь
-    if (busy) return; busy = true; try { const q = { ...m.host }, far = hyp(w.player.x - q.x, w.player.z - q.z) > 12; if (rooms.on) w.goOut(); if (far || !w.ready()) await w.place(q.x, q.z, q.yaw); if (!alive) return; at = m.host; home = m.home; clear(); if (!w.goHome({ ...q, kind: m.home.kind }, lookOf(m.home), `${t('В гостях у')} ${q.handle}`)) { at = null; put({ op: 'leave' }); return; } posT = 0; last = ''; m.people.forEach(come); w.beep(0.3, 880); } finally { busy = false; }
+    if (busy) return; busy = true; try { const q = { ...m.host }, far = hyp(w.player.x - q.x, w.player.z - q.z) > 12; if (rooms.on) w.goOut(); if (far || !w.ready()) await w.place(q.x, q.z, q.yaw); if (!alive) return; at = m.host; home = m.home; clear(); if (!w.goHome({ ...q, kind: m.home.kind, fl: m.home.fl }, lookOf(m.home), `${t('В гостях у')} ${q.handle}`)) { at = null; put({ op: 'leave' }); return; } posT = 0; last = ''; m.people.forEach(come); w.beep(0.3, 880); } finally { busy = false; }
   }
-  function redraw() { const A = rooms.A, k = { x: A.x, z: A.z, yaw: A.yaw }, n = `${t('В гостях у')} ${at.handle}`; w.stand(); rooms.leave(); rooms.enter({ k: at.kind, title: n, icon: '🏠', own: lookOf(home) }, n); if (!rooms.hits(k.x, k.z)) Object.assign(A, k); }
+  function redraw() { const A = rooms.A, k = { x: A.x, z: A.z, yaw: A.yaw }, n = `${t('В гостях у')} ${at.handle}`, pl = rooms.place; w.stand(); rooms.leave(); rooms.enter({ ...pl, k: at.kind, title: n, icon: '🏠', own: lookOf(home) }, n); if (!rooms.hits(k.x, k.z)) Object.assign(A, k); }
   function onMsg(m) {
     if (m.op === 'in') return void goIn(m).catch(() => {}); if (m.op === 'hi') { come(m.who); w.say(`🏠 ${m.who.handle} ${t('у вас в гостях')}`); w.beep(0.3, 760); last = ''; return; }
     if (m.op === 'bye') { const s = people.get(m.id); if (s) w.say(`👋 ${s.handle} ${t('уходит домой')}`); return gone(m.id); }

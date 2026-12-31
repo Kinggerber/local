@@ -1234,7 +1234,8 @@ async function onWorld(ws, msg) {
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
 const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
-const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, ride: w.ride || null, ins: w.ins ? 1 : 0 });
+const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, bt: w.bt || '', ride: w.ride || null, ins: w.ins ? 1 : 0 });
+const UZ_BOATS = ['pedal', 'motor', 'jet', 'tour'], RACE_BOATS = ['motor', 'jet']; // лодки из public/big-boat-plan.mjs
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
   const st = ws.world, room = plotRooms.get(st.owner); if (!room) return;
@@ -1251,10 +1252,10 @@ function onUzWorld(ws, msg, st) {
     const now = Date.now();
     const busy = now - st.t < 60; // рассылаем не чаще ~16 раз в секунду, но последнее положение запоминаем всегда
     if (!busy) st.t = now;
-    const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = ridden?.car && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
-    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0 });
+    const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = (ridden?.car || ridden?.bt) && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
+    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0, bt: st.big && !msg.car && !st.ride && UZ_BOATS.includes(msg.bt) ? msg.bt : '' });
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins } : {}) };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins, bt: st.bt } : {}) };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);
@@ -1292,7 +1293,7 @@ function raceOf(uid) { for (const r of uzRaces.values()) if (r.players.has(uid) 
 function raceView(r) {
   const now = Date.now();
   return { id: r.id, track: r.track, laps: r.laps, host: r.hostHandle, state: r.state, in: r.state === 'count' ? Math.max(0, r.startAt - now) : 0,
-    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps, ...(r.pts ? { title: r.title, ...(r.circuit ? { circuit: r.circuit, rounds: r.rounds } : {}), km: Math.round(r.len / 100) / 10, ...(r.state === 'lobby' || r.state === 'count' ? { pts: r.pts, marks: r.marks } : {}) } : {}) };
+    players: [...r.players].map(([id, p]) => ({ id, handle: p.handle, slot: p.slot, cp: p.cp, fin: p.fin, place: p.place, out: p.out })), cps: r.cps, ...(r.pts ? { title: r.title, ...(r.boat ? { boat: r.boat } : {}), ...(r.circuit ? { circuit: r.circuit, rounds: r.rounds } : {}), km: Math.round(r.len / 100) / 10, ...(r.state === 'lobby' || r.state === 'count' ? { pts: r.pts, marks: r.marks } : {}) } : {}) };
 }
 // кому показывать: участникам и всем в комнате, кто видит хозяина
 function raceSend(r, extra = {}) {
@@ -1339,14 +1340,16 @@ function openStreetRace(ws, msg, st) {
   const user = ws.user, bad = (m) => wsSend(ws, { type: 'world_error', message: m });
   const pts = Array.isArray(msg.pts) && msg.pts.length >= 2 && msg.pts.length <= 400 && msg.pts.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Math.abs(v) <= BIG_LIM)) ? msg.pts.map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]) : null;
   if (!pts) return bad('Путь гонки не подходит');
+  const boat = RACE_BOATS.includes(msg.boat) ? msg.boat : null; // гонка на лодках: отметка у каждого буя
+  if (boat && (pts.length < 4 || pts.length > 60)) return bad('Путь гонки не подходит');
   let len = 0, l = 0, far = false; const marks = [];
-  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len += d; l += d; if (d > 3000) far = true; if (l >= 200 && i < pts.length - 1) { marks.push(i); l = 0; } }
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len += d; l += d; if (d > 3000) far = true; if ((boat || l >= 200) && i < pts.length - 1) { marks.push(i); l = 0; } }
   marks.push(pts.length - 1);
   if (far || len < 300 || len > 16000) return bad('Гонка — от 300 метров до 16 километров');
   if (Math.hypot(st.x - pts[0][0], st.z - pts[0][1]) > 200) return bad('Старт должен быть рядом с вами');
   const c = chat.clean(String(msg.title || '').slice(0, 60)), title = c.error ? '' : chat.censor(c.text).slice(0, 60);
   raceLeave(user.id);
-  const r = { id: 'r' + ++raceSeq + '-' + crypto.randomBytes(3).toString('hex'), room: st.owner, host: user.id, hostHandle: user.handle, track: 'street', circuit: /^[a-z]{2,10}$/.test(msg.circuit || '') ? msg.circuit : null, rounds: Math.max(1, Math.min(20, msg.rounds | 0)), title, pts, marks, laps: 1, cps: marks.length, len, state: 'lobby', created: Date.now(), startAt: 0, players: new Map(), timer: null };
+  const r = { id: 'r' + ++raceSeq + '-' + crypto.randomBytes(3).toString('hex'), room: st.owner, host: user.id, hostHandle: user.handle, track: 'street', boat, circuit: /^[a-z]{2,10}$/.test(msg.circuit || '') ? msg.circuit : null, rounds: Math.max(1, Math.min(20, msg.rounds | 0)), title, pts, marks, laps: 1, cps: marks.length, len, state: 'lobby', created: Date.now(), startAt: 0, players: new Map(), timer: null };
   r.players.set(user.id, { handle: user.handle, slot: 0, cp: 0, fin: 0, finAt: 0, place: 0, out: false });
   uzRaces.set(r.id, r);
   return raceSend(r);
@@ -1388,8 +1391,8 @@ function onUzRace(ws, msg, st) {
     const p = r.players.get(user.id), n = msg.n | 0;
     if (!p || p.out || p.fin || (r.state !== 'run' && r.state !== 'count') || now < r.startAt) return;
     const t = (now - r.startAt) / 1000;
-    if (n <= p.cp || n > r.cps || t < (n * (r.len * r.laps)) / r.cps / (r.pts ? 85 : 50)) return; // только вперёд и не быстрее 50 м/с
-    if (r.pts && (n !== p.cp + 1 || Math.hypot(st.x - r.pts[r.marks[n - 1]][0], st.z - r.pts[r.marks[n - 1]][1]) > 90)) return; // уличная гонка: отметки подряд и машина правда там
+    if (n <= p.cp || n > r.cps || t < (n * (r.len * r.laps)) / r.cps / (r.boat ? 40 : r.pts ? 85 : 50)) return; // только вперёд и не быстрее 50 м/с
+    if (r.pts && (n !== p.cp + 1 || Math.hypot(st.x - r.pts[r.marks[n - 1]][0], st.z - r.pts[r.marks[n - 1]][1]) > (r.boat ? 35 : 90) || (r.boat && st.bt !== r.boat))) return; // уличная гонка: отметки подряд и машина правда там
     p.cp = n;
     if (n >= r.cps) { p.fin = Math.round(t * 100) / 100; p.finAt = now; p.place = [...r.players.values()].filter((q) => q.fin).length; }
     raceSend(r); return raceFinishCheck(r);

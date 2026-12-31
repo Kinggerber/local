@@ -8,7 +8,7 @@ const ANIM = ['idle', 'walk', 'run', 'sit', 'wave'];
 function cleanHome(h) {
   if (!h || typeof h !== 'object' || !['home1', 'home2', 'home3'].includes(h.kind)) return null;
   const items = {}; for (const [k, v] of Object.entries(h.items && typeof h.items === 'object' ? h.items : {}).slice(0, 16)) if (/^[a-z]{1,12}$/.test(k) && word(v)) items[k] = v;
-  return { kind: h.kind, items, wall: word(h.wall), floor: word(h.floor), x: num(h.x, 1e6), z: num(h.z, 1e6), yaw: num(h.yaw, 10) };
+  return { kind: h.kind, items, wall: word(h.wall), floor: word(h.floor), x: num(h.x, 1e6), z: num(h.z, 1e6), yaw: num(h.yaw, 10), fl: Math.max(0, Math.min(60, h.fl | 0)) };
 }
 const cleanPos = (p) => ({ x: num(p?.x, R), z: num(p?.z, R), yaw: num(p?.yaw, 10), anim: ANIM.includes(p?.anim) ? p.anim : 'idle' });
 
@@ -16,7 +16,7 @@ const cleanPos = (p) => ({ x: num(p?.x, R), z: num(p?.z, R), yaw: num(p?.yaw, 10
 function createHomes({ send, sees, mates, now = Date.now }) {
   const homes = new Map(), at = new Map(), rate = new Map(); // хозяин → дом; гость → хозяин
   const out = (h, msg, except) => { for (const id of [h.host.id, ...h.guests.keys()]) if (id !== except) send(id, h.room, msg); };
-  const door = (h) => ({ id: h.host.id, handle: h.host.handle, kind: h.home.kind, x: h.home.x, z: h.home.z, yaw: h.home.yaw });
+  const door = (h) => ({ id: h.host.id, handle: h.host.handle, kind: h.home.kind, x: h.home.x, z: h.home.z, yaw: h.home.yaw, fl: h.home.fl });
   const who = (u) => ({ id: u.id, handle: u.handle, body: u.look?.body, cfg: u.look?.cfg, x: 0, z: 2, yaw: Math.PI, anim: 'idle', ...u.pos });
   const calm = (uid) => { const t = now(), b = rate.get(uid) || { t, n: 40 }; b.n = Math.min(40, b.n + ((t - b.t) / 1000) * 25); b.t = t; rate.set(uid, b); if (b.n < 1) return false; b.n--; return true; };
   function close(uid) { const h = homes.get(uid); if (!h) return; homes.delete(uid); for (const g of h.guests.keys()) { at.delete(g); send(g, h.room, { type: 'world_home', op: 'off', why: 'gone' }); } for (const id of mates(h.room, uid)) send(id, h.room, { type: 'world_home', op: 'gone', id: uid }); }
