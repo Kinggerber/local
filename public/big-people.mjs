@@ -21,6 +21,7 @@ function cap() {
   if (!capG) { capG = new THREE.CylinderGeometry(0.86, 1.02, 0.07, 20, 1); const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#14161a'; g.fillRect(0, 0, 256, 32); g.strokeStyle = g.fillStyle = '#e9e6dd'; g.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const x = i * 32 + 16; g.beginPath(); g.moveTo(x - 9, 25); g.quadraticCurveTo(x - 10, 6, x + 4, 7); g.quadraticCurveTo(x + 11, 14, x, 18); g.stroke(); g.beginPath(); g.arc(x + 1, 14, 2.5, 0, 7); g.fill(); } g.fillRect(0, 29, 256, 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const top = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.8 }); capM = [new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), top, top]; }
   const m = new THREE.Mesh(capG, capM); m.castShadow = true; return m;
 }
+const PARTY = [...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id); }; // клуб и бар
 export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '') {
   const id = want || pick(sex === 'f' ? F : M), c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 });
   if (ELDER.has(id) && (want || rnd() < 0.6)) { const m = cap(); const k = c.skull; m.scale.set(k.rx + 0.008, 1, k.rz + 0.008); c.attach(m, 5, k.x, c.top - 0.028, k.z, 0.02); } return c;

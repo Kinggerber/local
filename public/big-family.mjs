@@ -41,7 +41,7 @@ export function createFamily(w) {
     if (a === 'kin' && F.st === 'engaged' && !F.kin) { if (!pay(150)) return false; F.kin = true; heart(5); w.say('🫓 ' + t('Семьи познакомились и преломили лепёшку')); return true; }
     if (a === 'apply' && F.st === 'engaged' && F.kin && !F.apply) { F.apply = N; save(); w.say('📝 ' + t('Заявление принято')); return true; }
     if (a === 'med' && F.st === 'engaged') { F.med = true; save(); w.say('🩺 ' + t('Обследование пройдено, справка готова')); return true; }
-    if (a === 'wed' && F.st === 'engaged' && F.med && F.apply && N >= F.apply + P.WAIT) { F.st = 'wed'; F.wed = N; heart(15); w.salute(40); line = 'Теперь мы семья!'; w.say('💒 ' + t('Вы муж и жена! Свидетельство о браке выдано')); appear(line); return true; }
+    if (a === 'wed' && F.st === 'engaged' && F.med && F.apply && N >= F.apply + P.WAIT) { F.st = 'wed'; F.wed = N; heart(15); w.salute(40); line = 'Теперь мы семья!'; w.say('💒 ' + t('Вы теперь супруги! Свидетельство о браке выдано')); appear(line); return true; }
     if (a === 'party' && F.st === 'wed' && !F.party) { const q = P.PARTIES[+x]; if (!q || !pay(q[1])) return false; F.party = true; heart(10); w.salute(60); w.power(30); w.say('🎉 ' + t('Свадьба удалась! Карнаи, танцы и плов до утра')); if (w.rooms?.on) w.rooms.party?.(); return true; }
     if (a === 'rite' && F.st === 'wed') { F.rite = true; heart(5); w.say('🤍 ' + t('Обряд совершён, семьи вас благословили')); return true; }
     if (a === 'divorce' && F.st === 'wed') { if (!sure) { sure = true; return true; } sure = false; mate?.off?.(); mate = null; Object.assign(F, P.clean({ kids: F.kids })); save(); w.say('💔 ' + t('Брак расторгнут. Детей вы растите вместе')); return true; }

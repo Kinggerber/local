@@ -893,3 +893,385 @@ W/S — тяга, ↓ — нос вверх, ↑ — нос вниз, A/D — к
 Дождитесь посадки	Qo'nishni kuting	Wait for landing
 Вы на берегу	Siz qirg'oqdasiz	You are ashore
 Причал не загрузился — выйдите из заезда и попробуйте ещё раз	Pristan yuklanmadi — poygadan chiqib, qayta urinib ko'ring	The pier did not load — leave the race and try again
+Вклады	Omonatlar	Deposits
+Кредит	Kredit	Loan
+Ипотека	Ipoteka	Mortgage
+Мои договоры	Shartnomalarim	My contracts
+Договор закрыт	Shartnoma yopildi	Contract closed
+Пять пропущенных платежей: машину забрали	Beshta to'lov o'tkazib yuborildi: mashina olib ketildi	Five missed payments: the car was taken back
+Пять пропущенных платежей: банк продал заложенное жильё	Beshta to'lov o'tkazib yuborildi: bank garovdagi uyni sotdi	Five missed payments: the bank sold the mortgaged home
+Банк списал долг, но кредитная история испорчена	Bank qarzdan kechdi, lekin kredit tarixi buzildi	The bank wrote off the debt, but your credit history is damaged
+Платёж списан	To'lov yechildi	Payment charged
+Не хватило денег на платёж	To'lovga pul yetmadi	Not enough money for the payment
+Начислена пеня	Penya hisoblandi	A late fee was added
+Не хватает на первый взнос	Boshlang'ich to'lovga yetmaydi	Not enough for the down payment
+машина ваша по лизингу	mashina lizing bo'yicha sizniki	the car is yours on a lease
+машина ваша	mashina sizniki	the car is yours
+Сначала погасите просрочку	Avval kechikkan to'lovni yoping	Pay the overdue amount first
+Машина возвращена лизинговой компании	Mashina lizing kompaniyasiga qaytarildi	The car was returned to the leasing company
+Долг больше цены машины. Не хватает	Qarz mashina narxidan katta. Yetmaydi	The debt is more than the car is worth. You are short of
+Машина продана	Mashina sotildi	Car sold
+мес.	oy	mo.
+Ставка	Stavka	Rate
+Первый взнос	Boshlang'ich to'lov	Down payment
+Платёж в месяц	Oylik to'lov	Monthly payment
+Выкуп в конце	Oxirida sotib olish	Final buyout
+Переплата	Ortiqcha to'lov	Total interest
+Доход для банка, в месяц	Bank uchun daromad, oyiga	Income as the bank sees it, per month
+Платежи по кредитам	Kredit to'lovlari	Loan payments
+Кредитная история	Kredit tarixi	Credit history
+Страховка действует	Sug'urta amalda	Insurance is active
+Страховка машины на неделю	Mashinani bir haftaga sug'urtalash	Car insurance for a week
+Со страховкой за аварии не штрафуют. Доход растёт, если работать в такси и доставке.	Sug'urta bilan avariya uchun jarima yo'q. Taksi va yetkazib berishda ishlasangiz, daromad oshadi.	With insurance there are no crash fines. Income grows if you work in taxi and delivery.
+Вклад	Omonat	Deposit
+Срок вышел, к выдаче	Muddat tugadi, beriladi	Matured, to be paid out
+Накоплено	Yig'ildi	Accrued
+Осталось месяцев	Qolgan oylar	Months left
+Забрать с процентами	Foizi bilan olish	Withdraw with interest
+Забрать раньше, без процентов	Muddatidan oldin, foizsiz olish	Withdraw early, no interest
+Открыть вклад	Omonat ochish	Open a deposit
+Раньше срока вклад можно забрать, но без процентов.	Omonatni muddatidan oldin olish mumkin, lekin foizsiz.	You can withdraw a deposit early, but without interest.
+Взять кредит	Kredit olish	Take a loan
+Все машины	Barcha mashinalar	All cars
+Купить сразу	Birdan sotib olish	Buy outright
+Автокредит	Avtokredit	Car loan
+Оформить автокредит	Avtokreditni rasmiylashtirish	Get the car loan
+Лизинг	Lizing	Lease
+Оформить лизинг	Lizingni rasmiylashtirish	Get the lease
+По лизингу машина принадлежит компании до последнего платежа. Вернуть её можно в любой день без долга.	Lizingda mashina oxirgi to'lovgacha kompaniyaga tegishli. Uni istalgan kuni qarzsiz qaytarish mumkin.	On a lease the car belongs to the company until the last payment. You can return it any day with no debt.
+ваша	sizniki	yours
+в кредите	kreditda	on a loan
+в лизинге	lizingda	on a lease
+Не свою машину можно брать напрокат, но пятую часть заработка в такси и доставке забирает парк.	Boshqa mashinani ijaraga olish mumkin, lekin taksi va yetkazib berish daromadining beshdan birini park oladi.	You can rent a car you do not own, but the fleet takes a fifth of your taxi and delivery earnings.
+Выберите свободное жильё на карте: у двери будет кнопка «В ипотеку».	Xaritadan bo'sh uyni tanlang: eshik oldida «Ipotekaga» tugmasi chiqadi.	Pick a free home on the map: there is a “Mortgage” button at the door.
+Договоров нет	Shartnomalar yo'q	No contracts
+Ставки взяты средние по стране за 2026 год, основная ставка Центробанка	Stavkalar 2026-yil bo'yicha mamlakatdagi o'rtacha, Markaziy bankning asosiy stavkasi	Rates are 2026 country averages; the Central Bank base rate is
+Месяц в банке длится один настоящий день. Деньги игровые.	Bankdagi bir oy — bitta haqiqiy kun. Pullar o'yin puli.	A bank month lasts one real day. The money is in-game only.
+Машина застрахована на неделю	Mashina bir haftaga sug'urtalandi	The car is insured for a week
+Вклад открыт	Omonat ochildi	Deposit opened
+Вклад закрыт, деньги на счёте	Omonat yopildi, pul hisobda	Deposit closed, the money is in your account
+Кредит выдан	Kredit berildi	Loan issued
+Просрочка погашена	Kechikkan to'lov yopildi	Overdue amount paid
+Остаток долга	Qarz qoldig'i	Debt left
+Выплачено месяцев	To'langan oylar	Months paid
+Следующий платёж через	Keyingi to'lovgacha	Next payment in
+Просрочка	Kechikish	Overdue
+Погасить просрочку	Kechikkan to'lovni yopish	Pay the overdue amount
+Внести досрочно ещё платёж	Yana bitta to'lovni oldindan kiritish	Make one extra payment early
+Закрыть полностью	To'liq yopish	Pay off in full
+График	Jadval	Schedule
+Платёж	To'lov	Payment
+Проценты	Foizlar	Interest
+Остаток	Qoldiq	Balance
+Микрозаём	Mikroqarz	Microloan
+отличная	a'lo	excellent
+хорошая	yaxshi	good
+плохая	yomon	poor
+Отказ: плохая кредитная история	Rad etildi: kredit tarixi yomon	Declined: poor credit history
+У вас уже четыре договора	Sizda allaqachon to'rtta shartnoma bor	You already have four contracts
+Отказ: платежи больше половины дохода	Rad etildi: to'lovlar daromadning yarmidan ko'p	Declined: payments exceed half of your income
+Новый год	Yangi yil	New Year
+День защитников Родины	Vatan himoyachilari kuni	Defenders of the Motherland Day
+Международный женский день	Xalqaro xotin-qizlar kuni	International Women's Day
+День памяти и почестей	Xotira va qadrlash kuni	Day of Remembrance and Honour
+День независимости	Mustaqillik kuni	Independence Day
+День учителя и наставника	O'qituvchi va murabbiylar kuni	Teachers' and Mentors' Day
+День Конституции	Konstitutsiya kuni	Constitution Day
+Рождество Христово у православных	Pravoslavlar Rojdestvosi	Orthodox Christmas
+Рождество Христово у католиков	Katoliklar Rojdestvosi	Catholic Christmas
+Рамазан хайит	Ramazon hayiti	Ramadan Hayit (Eid al-Fitr)
+Курбан хайит	Qurbon hayiti	Qurbon Hayit (Eid al-Adha)
+Пасха	Pasxa	Easter
+Литургия	Liturgiya	Liturgy
+Всенощная	Tungi ibodat	Evening Vigil
+Пятничная молитва	Juma namozi	Friday prayer
+Праздничная молитва	Hayit namozi	Eid prayer
+Нерабочий день	Dam olish kuni	Public holiday
+Идёт месяц Рамазан	Ramazon oyi davom etmoqda	It is the month of Ramadan
+Время намаза	Namoz vaqti	Prayer time
+Служба закончилась	Ibodat tugadi	The service is over
+Колокола зовут на службу	Qo'ng'iroqlar ibodatga chorlamoqda	The bells call to the service
+Как прошёл день? Расскажи!	Kuning qanday o'tdi? Gapirib ber!	How was your day? Tell me!
+Давай в выходные съездим в горы	Dam olish kuni toqqa boraylik	Let's go to the mountains at the weekend
+С тобой спокойно	Sen bilan ko'nglim tinch	I feel calm with you
+Как раз хотелось услышать твой голос	Ayni ovozingni eshitgim kelayotgandi	I was just hoping to hear your voice
+Мама зовёт нас на плов	Oyim bizni oshga chaqiryapti	Mum is inviting us for plov
+Купим билеты в Самарканд на поезд?	Samarqandga poyezd chiptasi olamizmi?	Shall we get train tickets to Samarkand?
+мальчик	o'g'il bola	a boy
+девочка	qiz bola	a girl
+Поздравляем! У вас родился ребёнок	Tabriklaymiz! Farzandli bo'ldingiz	Congratulations! Your baby is born
+встречаетесь	uchrashyapsiz	dating
+помолвлены	unashtirilgansiz	engaged
+в браке	turmush qurgansiz	married
+любит	yoqtiradi:	likes
+Близость	Yaqinlik	Closeness
+Вы пока одни.	Hozircha yolg'izsiz.	You are single for now.
+Показать дорогу	Yo'lni ko'rsatish	Show the way
+Позвонить и поболтать	Qo'ng'iroq qilib gaplashish	Call and chat
+Подойти и поговорить	Yaqinlashib gaplashish	Go over and talk
+с девушкой	qiz bilan	a woman
+с парнем	yigit bilan	a man
+Сделать предложение	Turmushga chaqirish	Propose
+Фатиха: семьи знакомятся	Fotiha: oilalar tanishadi	Fotiha: the families meet
+На сегодня встреч хватит: завтра продолжите	Bugunga yetarli: ertaga davom etasiz	Enough dates for today: carry on tomorrow
+Отпраздновать свадьбу:	To'yni nishonlash:	Celebrate the wedding:
+гостей	mehmon	guests
+Сначала познакомьте семьи.	Avval oilalarni tanishtiring.	Introduce the families first.
+Заявление подают вдвоём. Вступить в брак можно с 18 лет, расписывают примерно через месяц (в игре — через день).	Arizani ikkovlashib berishadi. Nikoh yoshi — 18 yosh, taxminan bir oydan keyin qayd etiladi (o'yinda — bir kundan keyin).	You apply together. The minimum age is 18, and registration takes about a month (one day in the game).
+Подать заявление	Ariza berish	Apply
+Заявление принято. До росписи	Ariza qabul qilindi. Nikohgacha	Application accepted. Until registration:
+Не забудьте обследование в больнице.	Shifoxonadagi ko'rikni unutmang.	Do not forget the check-up at the hospital.
+Расписаться	Nikohdan o'tish	Get married
+Нужна справка об обследовании из больницы.	Shifoxonadan ko'rik ma'lumotnomasi kerak.	You need the check-up certificate from the hospital.
+Как назовёте?	Ismini nima qo'yasiz?	What will you name the baby?
+Точно развестись?	Rostdan ajrashasizmi?	Really divorce?
+Подать на развод	Ajrashishga ariza berish	File for divorce
+Обследование перед браком, бесплатно	Nikoh oldidan ko'rik, bepul	Premarital check-up, free
+В роддом	Tug'ruqxonaga	To the maternity ward
+из 9	/ 9	of 9
+Осмотр и УЗИ	Ko'rik va UTT	Check-up and ultrasound
+Никох проводят после ЗАГСа, по желанию семьи.	Nikoh FHDYOdan keyin, oila xohishiga ko'ra o'qiladi.	Nikah is held after civil registration, if the family wishes.
+Венчание проводят после ЗАГСа, по желанию семьи.	Nikoh marosimi FHDYOdan keyin, oila xohishiga ko'ra o'tkaziladi.	A church wedding is held after civil registration, if the family wishes.
+Провести никох	Nikoh o'qitish	Hold the nikah
+Обвенчаться	Cherkovda nikohdan o'tish	Hold the church wedding
+Обнять	Quchoqlash	Hug
+Поцеловать	O'pish	Kiss
+Приготовить ужин вместе	Birga kechki ovqat pishirish	Cook dinner together
+Провести вечер вдвоём	Oqshomni birga o'tkazish	Spend the evening together
+Поговорить о ребёнке	Farzand haqida gaplashish	Talk about having a baby
+Ждём малыша: месяц	Farzand kutyapmiz: oy	Expecting a baby: month
+Месяц здесь — один настоящий день. Люди вымышленные, всё хранится только в этом браузере.	Bu yerda bir oy — bitta haqiqiy kun. Odamlar o'ylab topilgan, hammasi faqat shu brauzerda saqlanadi.	A month here is one real day. The people are fictional; everything stays in this browser.
+Рядом такого места нет	Yaqinda bunday joy yo'q	There is no such place nearby
+Спасибо, но я сейчас ни с кем не знакомлюсь. Хорошего дня!	Rahmat, lekin hozir hech kim bilan tanishmayman. Kuningiz xayrli o'tsin!	Thank you, but I am not looking to meet anyone. Have a nice day!
+Обменялись номерами	Raqam almashdingiz	You swapped numbers
+Приятно познакомиться! Увидимся ещё?	Tanishganimdan xursandman! Yana ko'rishamizmi?	Nice to meet you! Shall we see each other again?
+Опять здесь? Давай в следующий раз в новое место	Yana shu yermi? Keyingi safar yangi joyga boraylik	Here again? Let's go somewhere new next time
+Мне очень понравилось, спасибо за вечер!	Menga juda yoqdi, oqshom uchun rahmat!	I really enjoyed it, thank you for the evening!
+Кольца у вас	Uzuklar sizda	You have the rings
+Подарок понравился	Sovg'a yoqdi	The gift was a success
+Ты мне очень нравишься, но давай узнаем друг друга лучше	Sen menga juda yoqasan, lekin bir-birimizni yaxshiroq bilaylik	I like you a lot, but let's get to know each other better
+Да! Я согласна и счастлива	Ha! Roziman va baxtliman	Yes! I will, and I am so happy
+Да! Я согласен и счастлив	Ha! Men roziman, baxtliman	Yes! I will, I am so happy
+Вы помолвлены!	Unashtirildingiz!	You are engaged!
+Семьи познакомились и преломили лепёшку	Oilalar tanishib, non sindirishdi	The families met and broke bread together
+Заявление принято	Ariza qabul qilindi	Application accepted
+Обследование пройдено, справка готова	Ko'rikdan o'tildi, ma'lumotnoma tayyor	Check-up done, the certificate is ready
+Теперь мы семья!	Endi biz bir oilamiz!	Now we are a family!
+Вы теперь супруги! Свидетельство о браке выдано	Endi siz er-xotinsiz! Nikoh guvohnomasi berildi	You are married! The marriage certificate is issued
+Свадьба удалась! Карнаи, танцы и плов до утра	To'y zo'r o'tdi! Karnay-surnay, raqs va tonggacha osh	A wonderful wedding! Karnays, dancing and plov till morning
+Обряд совершён, семьи вас благословили	Marosim o'tdi, oilalar duo qilishdi	The ceremony is held, both families gave their blessing
+Брак расторгнут. Детей вы растите вместе	Nikoh bekor qilindi. Farzandlarni birga tarbiyalaysiz	The marriage is dissolved. You raise the children together
+Всё хорошо, сердце малыша бьётся ровно	Hammasi yaxshi, bolaning yuragi bir maromda urmoqda	All is well, the baby's heartbeat is steady
+будет мальчик	o'g'il bo'ladi	it is a boy
+будет девочка	qiz bo'ladi	it is a girl
+Свидетельство о рождении выдано	Tug'ilganlik guvohnomasi berildi	The birth certificate is issued
+Зарплата в семейный бюджет	Oila byudjetiga maosh	Salary added to the family budget
+Мне с тобой хорошо	Sen bilan yaxshiman	I am happy with you
+Люблю тебя	Seni sevaman	I love you
+Вдвоём готовить веселее	Ikkovlashib pishirish zavqli	Cooking together is more fun
+Вечер вдвоём прошёл чудесно. Вы отдохнули	Oqshom ajoyib o'tdi. Dam oldingiz	It was a lovely evening together. You are rested
+Давай ещё немного поживём вдвоём	Yana biroz ikkovimiz yashaylik	Let's have a little more time as a couple
+Я тоже об этом думаю. Давай!	Men ham shu haqda o'ylayotgandim. Mayli!	I have been thinking about it too. Let's!
+Вы ждёте ребёнка! Встаньте на учёт к врачу	Farzand kutyapsiz! Shifokor hisobiga turing	You are expecting a baby! Register with a doctor
+Малыш сыт	Chaqaloq to'ydi	The baby is full
+Малыш чистый и довольный	Chaqaloq toza va mamnun	The baby is clean and content
+Малыш смеётся	Chaqaloq kulyapti	The baby is laughing
+Малыш уснул	Chaqaloq uxlab qoldi	The baby is asleep
+С возвращением!	Xush kelibsiz!	Welcome back!
+архитектор	me'mor	architect
+дизайнер	dizayner	designer
+бухгалтер	buxgalter	accountant
+инженер	muhandis	engineer
+учитель истории	tarix o'qituvchisi	history teacher
+горы и походы	tog' va sayohatlar	mountains and hiking
+кино	kino	films
+плов по воскресеньям	yakshanba oshi	Sunday plov
+книги	kitoblar	books
+музыку	musiqa	music
+поездки в Самарканд	Samarqandga sayohatlar	trips to Samarkand
+прогулки в парке	bog'da sayr	walks in the park
+готовить новое	yangi taomlar pishirish	trying new recipes
+Ужин в кафе	Kafeda kechki ovqat	Dinner at the café
+Прогулка в парке	Bog'da sayr	A walk in the park
+Кино вдвоём	Ikkovga kino	A film for two
+Вечер в театре	Teatrda oqshom	An evening at the theatre
+Сходить в музей	Muzeyga borish	Visit the museum
+Аттракционы	Attraksionlar	Rides
+Спорт вдвоём	Birga sport	Sport together
+Почитать рядом	Yonma-yon kitob o'qish	Read side by side
+Танцы	Raqs	Dancing
+Посидеть в баре	Barda o'tirish	An evening at the bar
+Букет цветов	Guldasta	A bunch of flowers
+Сладости	Shirinliklar	Sweets
+Подарок	Sovg'a	A present
+Обручальные кольца	Nikoh uzuklari	Wedding rings
+Скромный ужин для семьи	Oila uchun kamtarona dasturxon	A small family dinner
+Свадьба в ресторане	Restoranda to'y	A restaurant wedding
+Большой той на весь двор	Butun mahallaga katta to'y	A big toy for the whole neighbourhood
+Покормить	Ovqatlantirish	Feed
+Искупать	Cho'miltirish	Bathe
+Поиграть	O'ynash	Play
+Спеть колыбельную	Alla aytish	Sing a lullaby
+Зилола	Zilola	Zilola
+Шахло	Shahlo	Shahlo
+Амир	Amir	Amir
+Даниил	Daniil	Daniil
+спит в бешике и слушает голоса	beshikda uxlab, ovozlarni tinglaydi	sleeps in the beshik and listens to voices
+улыбается в ответ	javoban jilmayadi	smiles back
+держит голову и смеётся	boshini tutadi va kuladi	holds the head up and laughs
+сидит с опорой	suyanib o'tiradi	sits with support
+ползает по ковру	gilamda emaklaydi	crawls on the carpet
+встаёт у дивана	divan yonida turadi	stands up by the sofa
+делает первые шаги	ilk qadamlarini qo'yadi	takes the first steps
+говорит первые слова	ilk so'zlarini aytadi	says the first words
+ходит в детский сад	bog'chaga boradi	goes to kindergarten
+пошёл в школу	maktabga bordi	started school
+Познакомьтесь с кем-нибудь: в парке, кафе, кино или музее	Kim bilandir tanishing: bog'da, kafeda, kinoda yoki muzeyda	Meet someone: in a park, café, cinema or museum
+Ходите на свидания: каждый раз в новое место	Uchrashuvlarga boring: har safar yangi joyga	Go on dates: somewhere new each time
+Выберите обручальные кольца	Nikoh uzuklarini tanlang	Choose the wedding rings
+Сделайте предложение: в парке, кафе или театре	Taklif qiling: bog'da, kafeda yoki teatrda	Propose: in a park, café or theatre
+Фатиха: познакомьте семьи за столом в кафе	Fotiha: oilalarni kafeda tanishtiring	Fotiha: introduce the families at a café table
+Подайте заявление в ЗАГС	FHDYOga ariza bering	Apply at the registry office
+Пройдите обследование перед браком: его требует закон	Nikoh oldidan ko'rikdan o'ting: qonun talabi	Have the premarital check-up: the law requires it
+Ждём день росписи	Nikoh kunini kutamiz	Waiting for the registration day
+Пора расписаться в ЗАГСе	FHDYOda nikohdan o'tish vaqti	Time to register the marriage
+Пора в роддом!	Tug'ruqxonaga vaqt bo'ldi!	Time to go to the maternity ward!
+Сходите к врачу: осмотр в этом триместре	Shifokorga boring: shu trimestrdagi ko'rik	See the doctor: this trimester's check-up
+Берегите друг друга: малыш растёт	Bir-biringizni asrang: chaqaloq o'smoqda	Take care of each other: the baby is growing
+Отпразднуйте свадьбу: в кафе или гостинице	To'yni nishonlang: kafe yoki mehmonxonada	Celebrate the wedding: at a café or hotel
+Получите свидетельство о рождении в ЗАГСе	FHDYOdan tug'ilganlik guvohnomasini oling	Get the birth certificate at the registry office
+Живите дружно: ужинайте вместе, гуляйте, разговаривайте	Ahil yashang: birga ovqatlaning, sayr qiling, suhbatlashing	Live in harmony: dine together, go for walks, talk
+Лимонад	Limonad	Lemonade
+Безалкогольный мохито	Alkogolsiz moxito	Alcohol-free mojito
+Коктейль	Kokteyl	Cocktail
+Бокал пива	Bir bokal pivo	A glass of beer
+Танцевать	Raqsga tushish	Dance
+Поболтать у стойки	Peshtaxta oldida suhbatlashish	Chat at the bar
+Только для взрослых. После алкоголя за руль нельзя: вызовите такси в телефоне.	Faqat kattalar uchun. Alkogoldan keyin rulga o'tirish mumkin emas: telefondan taksi chaqiring.	Adults only. No driving after alcohol: call a taxi on your phone.
+Вы пили: за руль можно через	Ichgansiz: rulga o'tirish mumkin bo'ladi	You have been drinking: you can drive in
+Дипломы	Diplomlar	Diplomas
+Выберите направление. Восемь семестров, в каждом две лекции и экзамен. Диплом повышает заработок.	Yo'nalishni tanlang. Sakkiz semestr, har birida ikki ma'ruza va imtihon. Diplom daromadni oshiradi.	Choose a field. Eight terms, each with two lectures and an exam. A diploma raises your earnings.
+семестр	semestr	term
+лекции	ma'ruzalar	lectures
+Пойти на лекцию	Ma'ruzaga borish	Go to a lecture
+Сдать экзамен	Imtihon topshirish	Take the exam
+Забрать документы	Hujjatlarni olib ketish	Drop out
+Перерыв до следующего занятия:	Keyingi darsgacha tanaffus:	Break until the next class:
+Контракт за семестр	Semestr kontrakti	Fee per term
+Факультеты и цены игровые.	Fakultetlar va narxlar o'yin uchun.	Faculties and prices are part of the game.
+Открытый урок: вопрос о стране	Ochiq dars: mamlakat haqida savol	Open lesson: a question about the country
+Ваш проект	Loyihangiz	Your project
+Команда работает. Приходите через	Jamoa ishlayapti. Keling:	The team is at work. Come back in
+Продукт запущен и приносит доход	Mahsulot ishga tushdi va daromad keltirmoqda	The product is live and earning
+Верно! Урок окончен.	To'g'ri! Dars tugadi.	Correct! The lesson is over.
+Не совсем. Загляните в библиотеку и приходите ещё.	Unchalik emas. Kutubxonaga kiring va yana keling.	Not quite. Visit the library and come again.
+Экзамен не сдан. Повторите одну лекцию и попробуйте снова.	Imtihondan o'tmadingiz. Bitta ma'ruzani takrorlab, qayta urining.	Exam failed. Repeat one lecture and try again.
+Диплом получен	Diplom olindi	Diploma earned
+Поздравляем с дипломом! Заработок в поездках вырос.	Diplom bilan tabriklaymiz! Safarlardagi daromad oshdi.	Congratulations on your diploma! You now earn more on trips.
+Экзамен сдан! Начинается новый семестр.	Imtihon topshirildi! Yangi semestr boshlanadi.	Exam passed! A new term begins.
+За руль сегодня не садитесь	Bugun rulga o'tirmang	Do not drive tonight
+Бармен советует съездить в горы на рассвете	Barmen tongda toqqa borishni maslahat beryapti	The bartender suggests the mountains at dawn
+Говорят, в Самарканде новый поезд	Aytishlaricha, Samarqandda yangi poyezd bor	They say there is a new train to Samarkand
+Сегодня здесь живая музыка	Bugun bu yerda jonli musiqa	There is live music here tonight
+Лучший плов — утром, до одиннадцати	Eng zo'r osh — ertalab, o'n birgacha	The best plov is in the morning, before eleven
+Вы зачислены	Siz qabul qilindingiz	You are enrolled
+Лекция прослушана, конспект записан	Ma'ruza tinglandi, konspekt yozildi	Lecture attended, notes taken
+Продукт запущен! Тридцать дней он будет приносить доход.	Mahsulot ishga tushdi! O'ttiz kun daromad keltiradi.	The product is live! It will earn for thirty days.
+Ближайшие праздники	Yaqin bayramlar	Upcoming holidays
+выходной	dam olish kuni	day off
+Дни хайитов рассчитаны по луне: точную дату объявляют ближе к празднику.	Hayit kunlari oy bo'yicha hisoblangan: aniq sana bayram oldidan e'lon qilinadi.	Hayit dates are calculated from the moon: the exact day is announced closer to the holiday.
+Экономика в цифрах	Raqamlarda iqtisodiyot	The economy in figures
+Доход проекта	Loyiha daromadi	Project income
+Валовой внутренний продукт	Yalpi ichki mahsulot	Gross domestic product
+1 755,5 трлн сум	1 755,5 trln so'm	1,755.5 trillion soum
+январь – сентябрь 2026, рост 8,3 %	2026-yil yanvar – sentabr, o'sish 8,3 %	January – September 2026, up 8.3%
+Промышленность	Sanoat	Industry
+январь – сентябрь 2026	2026-yil yanvar – sentabr	January – September 2026
+Инфляция за год	Yillik inflyatsiya	Annual inflation
+ноябрь 2026	2026-yil noyabr	November 2026
+Основная ставка Центробанка	Markaziy bankning asosiy stavkasi	Central Bank base rate
+с 16 декабря 2026	2026-yil 16-dekabrdan	since 16 December 2026
+Средняя зарплата	O'rtacha maosh	Average salary
+7 274 100 сум	7 274 100 so'm	7,274,100 soum
+январь – сентябрь 2026, рост 18 %	2026-yil yanvar – sentabr, o'sish 18 %	January – September 2026, up 18%
+Половина работников получает меньше	Xodimlarning yarmi bundan kam oladi	Half of employees earn less than
+4 166 300 сум	4 166 300 so'm	4,166,300 soum
+январь – август 2026	2026-yil yanvar – avgust	January – August 2026
+Автокредиты	Avtokreditlar	Car loans
+июль 2026	2026-yil iyul	July 2026
+Ипотека, средняя ставка	Ipoteka, o'rtacha stavka	Mortgage, average rate
+22 июня 2026	2026-yil 22-iyun	22 June 2026
+Информационные технологии	Axborot texnologiyalari	Information technology
+Медицина	Tibbiyot	Medicine
+Экономика	Iqtisodiyot	Economics
+Инженерное дело	Muhandislik	Engineering
+Педагогика	Pedagogika	Education
+Архитектура	Arxitektura	Architecture
+В каком городе площадь Регистан?	Registon maydoni qaysi shaharda?	Which city has Registan Square?
+Какая река течёт через Каракалпакстан к Аралу?	Qaysi daryo Qoraqalpog'iston orqali Orolga oqadi?	Which river flows through Karakalpakstan towards the Aral Sea?
+Амударья	Amudaryo	Amu Darya
+Сколько областей в Узбекистане?	O'zbekistonda nechta viloyat bor?	How many regions are there in Uzbekistan?
+Когда отмечают День независимости?	Mustaqillik kuni qachon nishonlanadi?	When is Independence Day?
+1 сентября	1-sentabr	1 September
+21 марта	21-mart	21 March
+8 декабря	8-dekabr	8 December
+Где стоит крепость Ичан-Кала?	Ichan-Qal'a qayerda joylashgan?	Where is the Itchan Kala fortress?
+Когда начинается Навруз?	Navro'z qachon boshlanadi?	When does Navruz begin?
+1 января	1-yanvar	1 January
+1 октября	1-oktabr	1 October
+Как назывался древний торговый путь через Самарканд и Бухару?	Samarqand va Buxoro orqali o'tgan qadimiy savdo yo'li qanday atalgan?	What was the ancient trade route through Samarkand and Bukhara called?
+Великий шёлковый путь	Buyuk ipak yo'li	The Great Silk Road
+Янтарный путь	Qahrabo yo'li	The Amber Road
+Соляной путь	Tuz yo'li	The Salt Road
+Кто построил обсерваторию в Самарканде?	Samarqanddagi rasadxonani kim qurgan?	Who built the observatory in Samarkand?
+Колумб	Kolumb	Columbus
+Коперник	Kopernik	Copernicus
+В каком году открылось метро в Ташкенте?	Toshkent metrosi qaysi yili ochilgan?	In what year did the Tashkent metro open?
+Как называется высочайший минарет Бухары XII века?	Buxoroning XII asrdagi eng baland minorasi qanday ataladi?	What is the tallest 12th-century minaret in Bukhara called?
+Калян	Kalon	Kalyan
+Ислам-Ходжа	Islomxo'ja	Islam Khoja
+Кальта-Минор	Kalta Minor	Kalta Minor
+Какое водохранилище рядом с Чимганом?	Chimyon yonida qaysi suv ombori bor?	Which reservoir is near Chimgan?
+Чарвакское	Chorvoq	Charvak
+Каспийское	Kaspiy	Caspian
+Аральское	Orol	Aral
+Труды какого учёного дали слово «алгоритм»?	Qaysi olimning nomidan «algoritm» so'zi kelib chiqqan?	Whose work gave us the word “algorithm”?
+Аль-Хорезми	Al-Xorazmiy	Al-Khwarizmi
+Ньютон	Nyuton	Newton
+Архимед	Arximed	Archimedes
+Столица Каракалпакстана?	Qoraqalpog'iston poytaxti?	The capital of Karakalpakstan?
+Какой город славится синей керамикой?	Qaysi shahar moviy kulolchiligi bilan mashhur?	Which town is famous for its blue ceramics?
+Риштан	Rishton	Rishtan
+Из чего ткут атлас и адрас?	Atlas va adras nimadan to'qiladi?	What are atlas and adras woven from?
+Из шёлка	Ipakdan	Silk
+Из стекла	Shishadan	Glass
+Из льна и проволоки	Zig'ir va simdan	Flax and wire
+Какая валюта в Узбекистане?	O'zbekiston valyutasi qaysi?	What is the currency of Uzbekistan?
+Сум	So'm	Soum
+Тенге	Tenge	Tenge
+Сомони	Somoniy	Somoni
+Защитить идею	G'oyani himoya qilish	Pitch the idea
+Собрать прототип	Prototip yig'ish	Build a prototype
+Показать первым клиентам	Birinchi mijozlarga ko'rsatish	Show the first customers
+Запустить продукт	Mahsulotni ishga tushirish	Launch the product
+Школа	Maktab	School
+Колледж или лицей	Kollej yoki litsey	College or lyceum
+Наука и технологии	Fan va texnologiya	Science and technology
+Ночной клуб	Tungi klub	Nightclub
+Бар	Bar	Bar
+Рамазан: ифтар — с наступлением Магриба, сухур — до Фаджра	Ramazon: iftor — Shom kirganda, saharlik — Bomdodgacha	Ramadan: iftar at Maghrib, suhoor before Fajr
+Службы: суббота 17:00, воскресенье 09:00. В каждом храме свой порядок.	Ibodatlar: shanba 17:00, yakshanba 09:00. Har bir ibodatxonada o'z tartibi.	Services: Saturday 17:00, Sunday 09:00. Each church has its own schedule.
+Поставить свечу	Sham yoqish	Light a candle
+Окно ЗАГСа	FHDYO darchasi	Registry office desk
+Личное	Shaxsiy	Personal
+Свеча зажжена	Sham yoqildi	The candle is lit
+таксопарку	taksoparkka	to the fleet
+прокат	ijara	rental
+Долг по ипотеке больше цены жилья. Сначала внесите часть досрочно.	Ipoteka qarzi uy narxidan katta. Avval bir qismini muddatidan oldin to'lang.	The mortgage debt is more than the home is worth. Pay part of it early first.
+Сначала закройте прежнюю ипотеку	Avval oldingi ipotekani yoping	Pay off your previous mortgage first
+В ипотеку	Ipotekaga	Mortgage
+взнос	boshlang'ich to'lov	down
+в месяц	oyiga	per month
+Семья	Oila	Family
+Вы пили: за руль нельзя. Вызовите такси в телефоне	Ichgansiz: rulga o'tirish mumkin emas. Telefondan taksi chaqiring	You have been drinking: no driving. Call a taxi on your phone
+дней	kun	days

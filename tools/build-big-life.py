@@ -12,10 +12,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.env
 RE = 6371000.0; LON0, LAT0, P1, P2 = map(math.radians, (64.6, 41.4, 38.5, 44.0)); _t = lambda p: math.tan(math.pi / 4 + p / 2)
 N = math.log(math.cos(P1) / math.cos(P2)) / math.log(_t(P2) / _t(P1)); F = RE * math.cos(P1) * _t(P1) ** N / N; RHO0 = F / _t(LAT0) ** N
 def fwd(lat, lon): r = F / _t(math.radians(lat)) ** N; a = N * (math.radians(lon) - LON0); return r * math.sin(a), r * math.cos(a) - RHO0
-NEW = ('club', 'bar', 'uni', 'college', 'school', 'tech'); BAD = re.compile(r'бильярд|казино|casino|букмек|стрип|strip|кальян|hookah|фито|бывш|закрыт|снес', re.I)
+NEW = ('club', 'bar', 'uni', 'college', 'school', 'tech'); BAD = re.compile(r'^магазин$|bowling|боулинг|bil+iard|бил+ь?ярд|казино|casino|букмек|стрип|strip|кальян|hookah|фито|бывш|закрыт|снес', re.I)
 def kind(f, t):
     a = t.get('amenity', ''); n = t.get('name', '')
-    if f == 'night': return None if BAD.search(n) else 'club' if a == 'nightclub' or re.search(r'club|клуб|disco|диско', n, re.I) else 'bar'
+    if f == 'night': return None if BAD.search(n) else 'bar' if re.search(r'\bbar\b|\bбар\b|pub\b', n, re.I) else 'club' if a == 'nightclub' or re.search(r'club|клуб|disco|диско', n, re.I) else 'bar'
+    if f == 'edu' and re.search(r'бывш|закрыт|авто.?школа|avto.?maktab', n, re.I): return None
     if f == 'edu': return 'uni' if a in ('university', 'research_institute') else a if a in ('college', 'school') else None
     if f == 'zags': return 'gov'
     return 'tech' if re.search(r'park|парк|hub|хаб|innov|иннов|техно|techno|cowork|ковор', n, re.I) or t.get('amenity') == 'coworking_space' or t.get('office') in ('coworking', 'research') else None
