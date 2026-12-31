@@ -1233,7 +1233,7 @@ async function onWorld(ws, msg) {
 // ---------- «Страна»: кто кого видит, кому что доходит ----------
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
-const UZ_CARS = ['lochin', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
+const UZ_CARS = ['lochin', 'uchqun', 'nafis', 'moychechak', 'arava', 'yukcha', 'tulpor', 'yulduz', 'bobo', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
 const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, bt: w.bt || '', ride: w.ride || null, ins: w.ins ? 1 : 0 });
 const UZ_BOATS = ['pedal', 'motor', 'jet', 'tour'], RACE_BOATS = ['motor', 'jet']; // лодки из public/big-boat-plan.mjs
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)

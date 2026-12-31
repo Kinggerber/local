@@ -8,6 +8,15 @@
 - **Daniel Zhabotinsky** (https://sketchfab.com/DanielZhabotinsky)
   - «Generic sedan 2010 - Low poly model» — https://sketchfab.com/3d-models/generic-sedan-2010-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6 → lochin
   - «Light Commercial Truck '07 - Low poly model» — https://sketchfab.com/3d-models/light-commercial-truck-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052 → yukchi
+  - «Ace '11 - Low Poly model» — https://sketchfab.com/3d-models/none-055ff8a21b8d4d279debca089e2fafcd → uchqun
+  - «Kiri '86 - Low poly model» — https://sketchfab.com/3d-models/none-5c17c582ef9549798f694b660feea42a → nafis
+  - «Urban '10 - Low poly model» — https://sketchfab.com/3d-models/none-2866efdfa943484391ef8313768e074d → tulpor
+  - «Milano '95 - Low poly model» — https://sketchfab.com/3d-models/none-122a22d210234596ad23623588d0d166 → moychechak
+  - «Ukrainer '79 - Low poly model» — https://sketchfab.com/3d-models/none-7129af29b710479ca62cd5376fbc4aa4 → bobo
+- **Antonis_zks** (https://sketchfab.com/Antonis_zks)
+  - «Generic Electric sedan vector» — https://sketchfab.com/3d-models/none-95f32d0d23bf4db48b1b28843385685f → yulduz
+- **chirag.swamy.1993** (https://sketchfab.com/chirag.swamy.1993)
+  - «Japanese Mini Truck» — https://sketchfab.com/3d-models/none-d5d938791b30473498507ade5ad92066 → yukcha, arava (кузов микровэна достроен для Local)
 
 **Что изменено:** наборы разделены на отдельные машины, развёрнуты носом вперёд и немного изменены в размере; краска отделена от остального, чтобы менять цвет;
-убраны надписи и наклейки; колёса отделены; сделан упрощённый вид издалека; данные сжаты (`tools/build-autos.py`). Названия настоящих машин в гараже — обычный текст, чтобы узнать похожий тип; это не точные копии, знаков и логотипов нет, Local не связан с автопроизводителями. Товарные знаки принадлежат их владельцам.
+убраны надписи и наклейки; колёса отделены; сделан упрощённый вид издалека; данные сжаты (`tools/build-autos.py`). Новые машины (`tools/build-autos-uz.py`) растянуты до настоящих размеров своего класса, убраны значки, номера и ржавчина. Имена машин придуманы для Local; знаков и логотипов автопроизводителей нет, Local с ними не связан.

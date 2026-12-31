@@ -9,6 +9,8 @@ const SPECS = {
     cab: [-2.31, 1.26, -1.92, 0.42], roofDrop: 0.06, clad: 1, rails: 1, lamp: 'split', tail: 'bar', grille: 'mesh', rim: 2, vmax: 50, acc: 0.95 },
   karvon: { name: 'Karvon', body: 'минивэн', L: 5.02, W: 1.93, H: 1.82, base: 3.06, R: 0.355, bot: 0.22, top: [[-2.51, 1.03], [-2.3, 1.09], [-0.6, 1.07], [0.9, 1.04], [1.6, 1.01], [2.1, 0.96], [2.51, 0.87]],
     cab: [-2.46, 1.72, -2.22, 0.62], roofDrop: 0.05, rails: 1, slide: 1, lamp: 'slim', tail: 'tall', grille: 'bars', rim: 1, vmax: 45, acc: 0.8 },
+  arava: { name: 'Arava', body: 'микровэн', L: 3.52, W: 1.4, H: 1.8, base: 2.02, R: 0.265, bot: 0.3, top: [[-1.75, 0.96], [-1.2, 1.0], [0.4, 1.0], [1.3, 0.98], [1.6, 0.94], [1.76, 0.86]],
+    cab: [-1.72, 1.56, -1.62, 0.82], roofDrop: 0.04, slide: 1, lamp: 'drop', tail: 'tall', grille: 'bars', rim: 0, vmax: 32, acc: 0.6 },
   shunqor: { name: 'Shunqor', body: 'купе', L: 4.62, W: 1.91, H: 1.31, base: 2.73, R: 0.358, bot: 0.15, top: [[-2.31, 0.9], [-2.15, 0.96], [-1.5, 0.95], [-0.5, 0.88], [0.5, 0.85], [1.0, 0.84], [1.7, 0.79], [2.31, 0.67]],
     cab: [-1.95, 1.0, -0.62, 0.05], roofDrop: 0.05, two: 1, notch: 1, lamp: 'blade', tail: 'bar', grille: 'wide', rim: 3, vmax: 68, acc: 1.45 },
   qoplon: { name: 'Qoplon', body: 'пикап', L: 5.3, W: 1.95, H: 1.83, base: 3.24, R: 0.395, bot: 0.34, top: [[-2.65, 1.13], [-2.3, 1.15], [-0.8, 1.15], [0.8, 1.15], [1.5, 1.13], [2.2, 1.08], [2.65, 0.98]],
@@ -44,5 +46,5 @@ function shape(S) { // функции поверхности: a — поперё
   return { top, roof, body, cabin, wz, h, z0, z1, r0, r1 };
 }
 // новые машины берут салон ближайшей по размеру
-const LIKE = { turna: 'lochin', laylak: 'lochin', chumchuq: 'chaqqon', qarchigay: 'shunqor', yolbars: 'burgut' };
+const LIKE = { uchqun: 'chaqqon', moychechak: 'chaqqon', nafis: 'lochin', bobo: 'chaqqon', yulduz: 'lochin', tulpor: 'burgut', yukcha: 'arava', turna: 'lochin', laylak: 'lochin', chumchuq: 'chaqqon', qarchigay: 'shunqor', yolbars: 'burgut' };
 export const cabinShape = (id) => { const S = SPECS[id] || SPECS[LIKE[id]] || SPECS.lochin; return { S, F: shape(S) }; };

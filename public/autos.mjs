@@ -1,4 +1,4 @@
-// Машины Local: настоящие по пропорциям, без чужих эмблем; названия похожих настоящих машин — простым текстом.
+// Машины Local: настоящие размеры классов, которые ездят по Узбекистану, имена свои, чужих эмблем нет.
 // Модели — открытые наборы без марок (CC BY 4.0, авторы и ссылки — public/autos/NOTICE.md), пересобраны tools/build-autos.py:
 // у каждой кузов с перекрашиваемой краской, стёкла, фары, отдельные колёса и упрощённый вид издалека. Перед — +z, метры.
 import * as THREE from './vendor/three/three.module.min.js';
@@ -7,17 +7,25 @@ import { cabinShape } from './auto-shape.mjs';
 // ---------- модели ----------
 // k — множитель размера; base, R, L, W, H — уже в метрах; py — высота номеров спереди и сзади; g — прозрачность стёкол
 const SPECS = {
-  lochin: { name: 'Honda Civic', nick: 'Lochin', body: 'седан', L: 4.46, W: 1.65, H: 1.47, base: 2.77, R: 0.305, k: 1, py: [0.44, 0.78], g: 0.42, vmax: 52, acc: 1 },
-  turna: { name: 'Audi 100', nick: 'Turna', body: 'седан', L: 4.53, W: 1.75, H: 1.4, base: 2.71, R: 0.317, k: 1.04, py: [0.36, 0.62], vmax: 45, acc: 0.85 },
-  laylak: { name: 'Audi 100 Avant', nick: 'Laylak', body: 'универсал', L: 4.6, W: 1.77, H: 1.45, base: 2.77, R: 0.32, k: 1.05, py: [0.36, 0.62], vmax: 47, acc: 0.88 },
-  chaqqon: { name: 'Toyota Matrix', nick: 'Chaqqon', body: 'хэтчбек', L: 4.07, W: 1.67, H: 1.39, base: 2.48, R: 0.309, k: 1.03, py: [0.42, 0.62], vmax: 46, acc: 0.95 },
-  chumchuq: { name: 'Toyota Yaris', nick: 'Chumchuq', body: 'малолитражка', L: 3.52, W: 1.42, H: 1.42, base: 2.25, R: 0.262, k: 1.08, py: [0.36, 0.6], vmax: 38, acc: 0.75 },
-  burgut: { name: 'Chevrolet Tahoe', nick: 'Burgut', body: 'внедорожник', L: 4.8, W: 1.84, H: 1.8, base: 2.84, R: 0.391, k: 1.04, py: [0.5, 0.95], vmax: 50, acc: 0.95 },
-  yolbars: { name: 'Jeep Wrangler', nick: 'Yolbars', body: 'внедорожник', L: 4.1, W: 1.84, H: 1.63, base: 2.41, R: 0.372, k: 1.04, py: [0.6, 0.55], vmax: 43, acc: 0.9 },
-  karvon: { name: 'Mercedes-Benz Vito', nick: 'Karvon', body: 'минивэн', L: 4.89, W: 1.79, H: 1.87, base: 3.01, R: 0.337, k: 1.06, py: [0.4, 0.8], vmax: 45, acc: 0.8 },
-  shunqor: { name: 'Audi Quattro', nick: 'Shunqor', body: 'купе', L: 4.41, W: 1.7, H: 1.33, base: 2.51, R: 0.312, k: 1.04, py: [0.34, 0.6], vmax: 60, acc: 1.3 },
-  qarchigay: { name: 'McLaren F1', nick: 'Qarchigʻay', body: 'спорткар', L: 4.3, W: 1.88, H: 1.14, base: 2.71, R: 0.339, k: 1.1, py: [0.28, 0.42], vmax: 74, acc: 1.6 },
-  qoplon: { name: 'Chevrolet Colorado', nick: 'Qoplon', body: 'пикап', L: 5.28, W: 1.81, H: 1.73, base: 3.26, R: 0.383, k: 1.02, py: [0.5, 0.62], vmax: 45, acc: 0.85 },
+  lochin: { name: 'Lochin', body: 'седан', about: 'самый частый седан в городе', L: 4.48, W: 1.735, H: 1.5, base: 2.62, R: 0.31, k: 1, py: [0.44, 0.78], g: 0.42, own: 1, vmax: 50, acc: 1 },
+  uchqun: { name: 'Uchqun', body: 'малолитражка', about: 'городской хэтчбек', L: 3.64, W: 1.6, H: 1.52, base: 2.29, R: 0.285, k: 1, py: [0.36, 0.72], g: 0.45, own: 1, vmax: 42, acc: 0.85 },
+  nafis: { name: 'Nafis', body: 'седан', about: 'неубиваемый седан девяностых', L: 4.48, W: 1.66, H: 1.39, base: 2.57, R: 0.285, k: 1, py: [0.4, 0.62], g: 0.45, own: 1, vmax: 47, acc: 0.88 },
+  moychechak: { name: 'Moychechak', body: 'малолитражка', about: 'маленькая и юркая', L: 3.5, W: 1.495, H: 1.485, base: 2.2, R: 0.265, k: 1, py: [0.36, 0.62], g: 0.45, own: 1, vmax: 39, acc: 0.78 },
+  arava: { name: 'Arava', body: 'микровэн', about: 'семь мест и вся улица помещается', L: 3.52, W: 1.4, H: 1.81, base: 2.02, R: 0.265, k: 1, py: [0.42, 0.56], g: 0.5, own: 1, vmax: 32, acc: 0.6 },
+  yukcha: { name: 'Yukcha', body: 'грузовичок', about: 'возит всё: от арбузов до дивана', L: 3.49, W: 1.4, H: 1.8, base: 2.02, R: 0.265, k: 1, py: [0.42, 0.66], g: 0.5, own: 1, vmax: 32, acc: 0.6 },
+  tulpor: { name: 'Tulpor', body: 'кроссовер', about: 'семейный кроссовер', L: 4.27, W: 1.79, H: 1.63, base: 2.65, R: 0.335, k: 1, py: [0.5, 0.86], g: 0.45, own: 1, vmax: 50, acc: 1 },
+  yulduz: { name: 'Yulduz', body: 'электроседан', about: 'тихий и очень быстрый', L: 4.98, W: 1.91, H: 1.495, base: 3.1, R: 0.355, k: 1, py: [0.5, 0.86], g: 0.6, own: 1, ev: 1, vmax: 56, acc: 1.5 },
+  bobo: { name: 'Bobo', body: 'классика', about: 'дедушкина машина, на ходу', L: 3.77, W: 1.57, H: 1.4, base: 2.14, R: 0.295, k: 1, py: [0.36, 0.56], g: 0.4, own: 1, vmax: 33, acc: 0.55 },
+  turna: { name: 'Turna', body: 'седан', about: 'большой седан', L: 4.53, W: 1.75, H: 1.4, base: 2.71, R: 0.317, k: 1.04, py: [0.36, 0.62], vmax: 45, acc: 0.85 },
+  laylak: { name: 'Laylak', body: 'универсал', about: 'длинный багажник', L: 4.6, W: 1.77, H: 1.45, base: 2.77, R: 0.32, k: 1.05, py: [0.36, 0.62], vmax: 47, acc: 0.88 },
+  chaqqon: { name: 'Chaqqon', body: 'хэтчбек', about: 'бодрый хэтчбек', L: 4.07, W: 1.67, H: 1.39, base: 2.48, R: 0.309, k: 1.03, py: [0.42, 0.62], vmax: 46, acc: 0.95 },
+  chumchuq: { name: 'Chumchuq', body: 'малолитражка', about: 'паркуется где угодно', L: 3.52, W: 1.42, H: 1.42, base: 2.25, R: 0.262, k: 1.08, py: [0.36, 0.6], vmax: 38, acc: 0.75 },
+  burgut: { name: 'Burgut', body: 'внедорожник', about: 'большой внедорожник', L: 4.8, W: 1.84, H: 1.8, base: 2.84, R: 0.391, k: 1.04, py: [0.5, 0.95], vmax: 50, acc: 0.95 },
+  yolbars: { name: 'Yolbars', body: 'внедорожник', about: 'для гор и пустыни', L: 4.1, W: 1.84, H: 1.63, base: 2.41, R: 0.372, k: 1.04, py: [0.6, 0.55], vmax: 43, acc: 0.9 },
+  karvon: { name: 'Karvon', body: 'минивэн', about: 'для дальней дороги', L: 4.89, W: 1.79, H: 1.87, base: 3.01, R: 0.337, k: 1.06, py: [0.4, 0.8], vmax: 45, acc: 0.8 },
+  shunqor: { name: 'Shunqor', body: 'купе', about: 'раллийный характер', L: 4.41, W: 1.7, H: 1.33, base: 2.51, R: 0.312, k: 1.04, py: [0.34, 0.6], vmax: 60, acc: 1.3 },
+  qarchigay: { name: 'Qarchigʻay', body: 'спорткар', about: 'самый быстрый', L: 4.3, W: 1.88, H: 1.14, base: 2.71, R: 0.339, k: 1.1, py: [0.28, 0.42], vmax: 74, acc: 1.6 },
+  qoplon: { name: 'Qoplon', body: 'пикап', about: 'рабочий пикап', L: 5.28, W: 1.81, H: 1.73, base: 3.26, R: 0.383, k: 1.02, py: [0.5, 0.62], vmax: 45, acc: 0.85 },
 };
 // служебные и рабочие машины: ездят по улицам, в гараже их нет
 const WORK = {
@@ -34,11 +42,11 @@ const ALL = { ...SPECS, ...WORK };
 const ALIAS = { sedan: 'lochin', police_car: 'police', hatchback: 'chaqqon', suv: 'burgut', hatchback_sports: 'shunqor', pickup: 'qoplon' };
 export const isAuto = (name) => name in ALIAS || name in ALL;
 export const isOwnCar = (id) => id in SPECS;
-export const CARS = Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, nick: s.nick, body: s.body, vmax: s.vmax, acc: s.acc, L: s.L, W: s.W, base: s.base }));
-// поток на улицах: чаще всего седаны и малолитражки, реже — грузовики и автобусы
-export const TRAFFIC = ['lochin', 'chumchuq', 'turna', 'lochin', 'taxi', 'chaqqon', 'van', 'lochin', 'burgut', 'laylak', 'chumchuq', 'karvon', 'turna', 'bus', 'yolbars', 'taxi', 'lochin', 'qoplon', 'yukchi', 'shunqor', 'van', 'chaqqon', 'police', 'truck', 'qarchigay'];
+export const CARS = Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, body: s.body, about: s.about, H: s.H, ev: !!s.ev, vmax: s.vmax, acc: s.acc, L: s.L, W: s.W, base: s.base }));
+// поток на улицах: как на настоящих улицах — белые седаны, малолитражки и микровэны, реже грузовики и автобусы
+export const TRAFFIC = ['lochin', 'uchqun', 'arava', 'nafis', 'lochin', 'taxi', 'tulpor', 'moychechak', 'lochin', 'yukcha', 'uchqun', 'turna', 'lochin', 'van', 'yulduz', 'nafis', 'arava', 'chaqqon', 'lochin', 'bus', 'uchqun', 'tulpor', 'taxi', 'moychechak', 'nafis', 'burgut', 'lochin', 'yulduz', 'karvon', 'yukchi', 'arava', 'bobo', 'uchqun', 'laylak', 'qoplon', 'police', 'lochin', 'yolbars', 'chumchuq', 'truck', 'shunqor', 'yukcha', 'qarchigay'];
 export const PAINTS = ['#e9eae8', '#131417', '#9da2a7', '#54585d', '#1f3a68', '#7c1519', '#23493b', '#c8a14a', '#5b3a29', '#2f6fb0'];
-const STREET = [['#e9eae8', 26], ['#131417', 18], ['#9da2a7', 15], ['#54585d', 12], ['#1f3a68', 7], ['#7c1519', 6], ['#d8d2c2', 5], ['#23493b', 3], ['#5b3a29', 3], ['#355a86', 4]];
+const STREET = [['#e9eae8', 52], ['#131417', 13], ['#9da2a7', 11], ['#54585d', 7], ['#1f3a68', 4], ['#7c1519', 4], ['#d8d2c2', 4], ['#23493b', 2], ['#5b3a29', 1], ['#355a86', 2]];
 let seq = 0;
 function pickPaint() { const total = STREET.reduce((a, [, w]) => a + w, 0); let x = ((seq++ * 0.618034) % 1) * total; for (const [c, w] of STREET) if ((x -= w) < 0) return c; return STREET[0][0]; }
 
@@ -92,7 +100,7 @@ const DIR = new URL('./autos/', import.meta.url).href, kits = new Map(), texs = 
 const tex = (name, srgb) => { if (!texs.has(name)) texs.set(name, new Promise((ok, no) => new THREE.TextureLoader().load(DIR + name + '.webp', (t) => { t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, no))); return texs.get(name); };
 const need = async (r) => { if (!r.ok) throw new Error('машина: ' + r.status); return r; };
 async function load(id) {
-  info ??= fetch(DIR + 'cars.json').then(need).then((r) => r.json()); const own = ['lochin', 'yukchi'].includes(id), pack = !own && !(id in WORK);
+  info ??= fetch(DIR + 'cars.json').then(need).then((r) => r.json()); const own = id === 'yukchi' || !!SPECS[id]?.own, pack = !own && !(id in WORK);
   const [D, buf, c, m, op, wc, wm] = await Promise.all([info, fetch(DIR + id + '.bin').then(need).then((r) => r.arrayBuffer()), tex(id + '-c', true), tex(id + '-m'), own ? null : tex('optics', true), pack ? tex(id + '-wc', true) : null, pack ? tex(id + '-wm') : null]);
   const I = D[id], P = {}; let o = 0; P.wheels = [];
   for (const q of I.mesh) { // точки и uv — 16 бит, нормали — 8 бит

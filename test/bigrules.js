@@ -16,8 +16,8 @@ const sfx = Date.now().toString(36);
   await page.goto(HTTP + '/#world'); await page.click('[data-wtab="big"]'); await ready();
 
   // гараж
-  assert((await page.locator('[data-car]').count()) === 11, 'одиннадцать машин в гараже'); const names = await page.locator('[data-car] b').allTextContents(); assert(new Set(names).size === 11 && names.includes('Chevrolet Tahoe') && names.includes('Jeep Wrangler'), 'названия машин: ' + names.join(', '));
-  for (const id of ['burgut', 'qoplon', 'karvon', 'chaqqon', 'shunqor']) { await page.click(`[data-car="${id}"]`); assert((await page.evaluate(() => pbGame.myCar().id)) === id, 'сел в ' + id); }
+  assert((await page.locator('[data-car]').count()) === 19, 'девятнадцать машин в гараже'); const names = await page.locator('[data-car] b').allTextContents(); assert(new Set(names).size === 19 && names.includes('Uchqun') && names.includes('Arava'), 'названия машин: ' + names.join(', '));
+  for (const id of ['uchqun', 'arava', 'yulduz', 'burgut', 'qoplon', 'karvon', 'chaqqon', 'shunqor']) { await page.click(`[data-car="${id}"]`); assert((await page.evaluate(() => pbGame.myCar().id)) === id, 'сел в ' + id); }
   await page.click('[data-paint="#7c1519"]'); assert((await page.evaluate(() => pbGame.myCar().color)) === '#7c1519' && (await page.locator('[data-paint].on').count()) === 1, 'цвет выбран'); await page.locator('#bigGarage').scrollIntoViewIfNeeded(); await shot('rules-garage');
 
   // поставить машину на улицу перед точкой: t метров до неё, скорость v
