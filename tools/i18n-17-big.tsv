@@ -750,3 +750,146 @@ W — вперёд, S — назад, A/D — руль. Вернуться — �
 самый быстрый	eng tezi	the fastest
 рабочий пикап	ishchi pikap	workhorse pickup
 Размеры — как у машин этих классов на улицах Узбекистана. Имена свои, знаков автопроизводителей нет	O'lchamlar O'zbekiston ko'chalaridagi shu sinf mashinalarinikidek. Nomlar o'zimizniki, avtomobil ishlab chiqaruvchilar belgilari yo'q	Dimensions match cars of these classes on the streets of Uzbekistan. The names are our own, with no carmaker badges
+лёгкий вертолёт	yengil vertolyot	light helicopter
+транспортный вертолёт	transport vertolyoti	transport helicopter
+учебный самолёт	o'quv samolyoti	training aircraft
+биплан для полей и посёлков	dala va qishloqlar uchun biplan	biplane for fields and villages
+самолёт местных линий, 19 мест	mahalliy yo'nalishlar samolyoti, 19 o'rin	regional aircraft, 19 seats
+авиалайнер, 140 мест	avialayner, 140 o'rin	airliner, 140 seats
+дальний авиалайнер, 246 мест	uzoq masofali avialayner, 246 o'rin	long-haul airliner, 246 seats
+Не получилось подготовить машину	Texnikani tayyorlab bo'lmadi	Could not prepare the aircraft
+Приятного полёта	Yaxshi parvoz tilaymiz	Have a nice flight
+Пробел или ↑ — вверх, ↓ — вниз, W/S — вперёд и назад, A/D — поворот, C — вид, F — выйти	Probel yoki ↑ — yuqoriga, ↓ — pastga, W/S — oldinga va orqaga, A/D — burilish, C — ko'rinish, F — chiqish	Space or ↑ — up, ↓ — down, W/S — forward and back, A/D — turn, C — view, F — exit
+W/S — тяга, ↓ — нос вверх, ↑ — нос вниз, A/D — крен, C — вид, F — выйти	W/S — tortish kuchi, ↓ — burun yuqoriga, ↑ — burun pastga, A/D — og'ish, C — ko'rinish, F — chiqish	W/S — thrust, ↓ — nose up, ↑ — nose down, A/D — roll, C — view, F — exit
+Сначала сядьте на землю	Avval yerga qo'ning	Land first
+Вы вышли. Машина ждёт вас здесь	Siz chiqdingiz. Texnika sizni shu yerda kutadi	You got out. The aircraft is waiting for you here
+Жёсткая посадка. Вы целы, машину увезли в ангар	Qattiq qo'nish. Siz omonsiz, texnika angarga olib ketildi	Hard landing. You are fine; the aircraft was taken to the hangar
+Полоса свободна. Взлёт разрешён	Uchish yo'lagi bo'sh. Uchishga ruxsat berildi	Runway is clear. Cleared for take-off
+Граница Узбекистана — разворачиваемся	O'zbekiston chegarasi — ortga burilamiz	Border of Uzbekistan — turning back
+Перелёт выполнен	Parvoz bajarildi	Flight completed
+Мягкая посадка	Yumshoq qo'nish	Soft landing
+Рейс задерживается — деньги вернули	Reys kechikmoqda — pul qaytarildi	The flight is delayed — your money was returned
+Вы у окна. C — вид снаружи, Enter — быстрее	Siz deraza yonidasiz. C — tashqi ko'rinish, Enter — tezroq	You have a window seat. C — outside view, Enter — faster
+Уважаемые пассажиры, наш самолёт готов к взлёту. Направление	Hurmatli yo'lovchilar, samolyotimiz uchishga tayyor. Yo'nalish	Dear passengers, our aircraft is ready for take-off. Destination
+Мы снижаемся. Пристегните ремни. Скоро посадка	Pastlayapmiz. Kamarlarni taqing. Tez orada qo'namiz	We are descending. Fasten your seat belts. Landing soon
+Добро пожаловать	Xush kelibsiz	Welcome
+Лететь	Uchish	Fly
+Аэропорт	Aeroport	Airport
+аэропорт	aeroport	airport
+Рейсы	Reyslar	Flights
+рейсы и полёты	reyslar va parvozlar	flights and flying
+Сам за штурвалом	O'zim boshqaraman	Fly it yourself
+После покупки вы сразу на борту. Расписание и перевозчик вымышленные, деньги игровые	Xariddan so'ng darhol bortda bo'lasiz. Jadval va tashuvchi to'qima, pul o'yin puli	You board right after buying. The timetable and airline are fictional; money is in-game
+Вертолёт садится на любую ровную площадку и на крыши, самолёту нужна полоса или ровное поле	Vertolyot har qanday tekis joyga va tomlarga qo'nadi, samolyotga yo'lak yoki tekis dala kerak	A helicopter lands on any flat spot and on roofs; a plane needs a runway or a flat field
+3D-модели	3D modellar	3D models
+Окраска, знаки и имена изменены	Bo'yoq, belgilar va nomlar o'zgartirilgan	Liveries, markings and names have been changed
+потолок	eng yuqori balandlik	ceiling
+До посадки	Qo'nishgacha	Until landing
+К посадке	Qo'nishga	To landing
+На высоту	Balandlikka	To cruising height
+Вид из кабины	Kabinadan ko'rinish	Cockpit view
+Больше тяги / вверх	Ko'proq tortish / yuqoriga	More thrust / up
+Меньше тяги / вниз	Kamroq tortish / pastga	Less thrust / down
+тяга	tortish	thrust
+Мало скорости	Tezlik kam	Low speed
+Выйти в аэропорт	Aeroportga chiqish	Exit to the airport
+быстрее	tezroq	faster
+Сразу на полосу	Darhol yo'lakka	Straight to the runway
+Вернуться за штурвал	Boshqaruvga qaytish	Return to the controls
+сесть за штурвал	boshqaruvga o'tirish	take the controls
+Я тут сорок лет живу, весь дом знаю	Qirq yildan beri shu yerda yashayman, butun uyni taniyman	I have lived here for forty years and know the whole building
+Во дворе урюк зацвёл, видели?	Hovlida o'rik gulladi, ko'rdingizmi?	The apricot tree in the yard is in bloom, have you seen it?
+Заходите, я утром лепёшки пекла	Kiring, ertalab non yopgan edim	Come in, I baked bread this morning
+Мы с соседями по вечерам в шахматы играем	Kechqurunlari qo'shnilar bilan shaxmat o'ynaymiz	The neighbours and I play chess in the evenings
+Раньше тут трамвай ходил, хорошо было	Ilgari bu yerdan tramvay yurardi, yaxshi edi	A tram used to run here, those were good days
+Чай надо пить зелёный, от жары помогает	Ko'k choy ichish kerak, issiqdan asraydi	Drink green tea, it helps with the heat
+студентка	talaba	student
+К экзаменам готовлюсь, ночами не сплю	Imtihonlarga tayyorlanyapman, kechalari uxlamayman	I am studying for exams and barely sleep
+Вы не подскажете, где тут кофе вкусный?	Bu atrofda mazali qahva qayerda bor, aytolmaysizmi?	Do you know where to get good coffee around here?
+Если музыка мешает — скажите, я тише сделаю	Musiqa xalaqit bersa, ayting, ovozini pasaytiraman	If my music bothers you, tell me and I will turn it down
+врач	shifokor	doctor
+Только с дежурства. День был долгий	Navbatchilikdan endi keldim. Kun uzoq bo'ldi	Just off my shift. It was a long day
+Больше ходите пешком — это лучшее лекарство	Ko'proq piyoda yuring — bu eng yaxshi dori	Walk more — it is the best medicine
+В жару пейте воду, даже если не хочется	Issiqda ichgingiz kelmasa ham suv iching	Drink water in the heat even if you are not thirsty
+учительница	o'qituvchi	teacher
+Проверяю тетради, гора целая	Daftarlarni tekshiryapman, bir uyum	I am marking notebooks, a whole mountain of them
+Мои ученики на олимпиаде победили	O'quvchilarim olimpiadada g'olib bo'lishdi	My pupils won the olympiad
+Приятно, когда соседи здороваются	Qo'shnilar salomlashsa, ko'ngil quvonadi	It is nice when neighbours say hello
+таксист	taksichi	taxi driver
+Сегодня в центре пробки, лучше на метро	Bugun markazda tirbandlik, metro yaxshiroq	The centre is jammed today, take the metro
+Весь город объехал, а дома всё равно лучше	Butun shaharni aylandim, baribir uy yaxshi	I drove all over the city, but home is still best
+Машину под окном поставил, не мешает?	Mashinani deraza tagiga qo'ydim, xalaqit bermaydimi?	I parked under your window, is that all right?
+повар	oshpaz	cook
+Секрет плова — не мешать рис	Oshning siri — guruchni aralashtirmaslik	The secret of plov is not stirring the rice
+Зиру берите на базаре, в магазине не та	Zirani bozordan oling, do'kondagisi boshqacha	Buy cumin at the bazaar, the shop one is not the same
+Приготовите что-нибудь — угощайте, оценю	Biror narsa pishirsangiz, mehmon qiling, baholayman	If you cook something, let me taste it
+программист	dasturchi	programmer
+Работаю из дома, поэтому почти всегда здесь	Uydan ishlayman, shuning uchun deyarli doim shu yerdaman	I work from home, so I am almost always here
+Интернет сегодня у вас тоже медленный?	Bugun sizda ham internet sekinmi?	Is your internet slow today too?
+Балкон — моё лучшее рабочее место	Balkon — eng yaxshi ish joyim	The balcony is my best workplace
+Вскипятить воду	Suvni qaynatish	Boil the water
+Разбить яйца	Tuxumlarni chaqish	Crack the eggs
+Пожарить	Qovurish	Fry
+Нарезать мясо и морковь	Go'sht va sabzini to'g'rash	Cut the meat and carrots
+Обжарить в казане	Qozonda qovurish	Fry in the kazan
+Засыпать рис	Guruchni solish	Add the rice
+Потомить под крышкой	Qopqoq ostida dimlash	Simmer under the lid
+Лагман	Lag'mon	Lagman
+Растянуть тесто	Xamirni cho'zish	Pull the dough
+Обжарить овощи	Sabzavotlarni qovurish	Fry the vegetables
+Сварить лапшу	Ugrani qaynatish	Boil the noodles
+Манты	Manti	Manti
+Нарубить начинку	Qiymani to'g'rash	Chop the filling
+Слепить манты	Manti tugish	Fold the manti
+Варить на пару	Bug'da pishirish	Steam
+кв	xon.	apt.
+лестничная площадка	zina maydonchasi	landing
+уже поздно, соседи спят	kech bo'ldi, qo'shnilar uxlayapti	it is late, the neighbours are asleep
+никто не открывает — видимо, на работе	hech kim ochmayapti — ishda bo'lsa kerak	no answer — probably at work
+О, это вы! Рады видеть	O, bu sizmisiz! Ko'rganimdan xursandman	Oh, it's you! Good to see you
+Ассалому алайкум, сосед	Assalomu alaykum, qo'shni	Assalomu alaykum, neighbour
+Здравствуйте! Вы по какому вопросу?	Salom! Qanday ish bilan keldingiz?	Hello! How can I help you?
+Приятно познакомиться! Будем дружить по-соседски	Tanishganimdan xursandman! Qo'shnichilik qilamiz	Nice to meet you! Let's be good neighbours
+Сосед угощает вас свежей самсой: сил больше	Qo'shni sizni yangi somsa bilan mehmon qildi: kuchingiz ko'paydi	Your neighbour treats you to fresh samsa: more energy
+Ой, как вкусно пахнет! Рахмат, сосед	Voy, hidi biram yoqimli! Rahmat, qo'shni	Oh, that smells delicious! Rahmat, neighbour
+Вы сегодня уже угощали, спасибо большое	Bugun mehmon qilgan edingiz, katta rahmat	You already treated us today, thank you very much
+Вы угостили соседей	Qo'shnilarni mehmon qildingiz	You treated your neighbours
+С удовольствием! Сейчас приду	Jonim bilan! Hozir boraman	With pleasure! I'll be right there
+В гостях у соседей	Qo'shnilarnikida mehmonda	Visiting the neighbours
+Проходите, садитесь! Чай уже готов	Kiring, o'tiring! Choy tayyor	Come in, sit down! Tea is ready
+Балкон	Balkon	Balcony
+Мы плов сделали, это вам	Osh damladik, bu sizga	We made plov, this is for you
+Извините, соли не одолжите? У нас закончилась	Kechirasiz, tuz berib turolmaysizmi? Bizda tugab qoldi	Sorry, could I borrow some salt? We have run out
+Соседи угостили пловом: сил больше	Qo'shnilar osh bilan mehmon qilishdi: kuchingiz ko'paydi	The neighbours treated you to plov: more energy
+Вы выручили соседей	Qo'shnilarga yordam berdingiz	You helped your neighbours out
+Рахмат, сосед! До встречи	Rahmat, qo'shni! Ko'rishguncha	Rahmat, neighbour! See you
+Ничего, в другой раз	Hechqisi yo'q, boshqa safar	Never mind, another time
+Осталось две порции: можно угостить соседей	Ikki porsiya qoldi: qo'shnilarni mehmon qilish mumkin	Two portions left: you can treat the neighbours
+Нажмите, когда метка в зелёной зоне. Не успеете — дойдёт само	Belgi yashil hududda bo'lganda bosing. Ulgurmasangiz, o'zi pishadi	Press when the marker is in the green zone. If you miss it, it will finish by itself
+Дружба	Do'stlik	Friendship
+Поговорить	Gaplashish	Talk
+Познакомиться	Tanishish	Get acquainted
+Угостить	Mehmon qilish	Treat
+Позвать на чай	Choyga chaqirish	Invite for tea
+Зайти в гости	Mehmonga kirish	Go in for a visit
+Подружитесь — позовут в гости. Помогает угощение: его можно приготовить на своей кухне	Do'stlashsangiz, mehmonga chaqirishadi. Taom yordam beradi: uni o'z oshxonangizda pishirish mumkin	Make friends and they will invite you in. A treat helps: cook it in your own kitchen
+Взять, спасибо	Olaman, rahmat	Take it, thank you
+Дать соль	Tuz berish	Give salt
+Продолжить готовить	Pishirishda davom etish	Keep cooking
+Выйти на балкон	Balkonga chiqish	Go out to the balcony
+Посидеть с чаем	Choy bilan o'tirish	Sit with some tea
+Чай на балконе — лучший отдых	Balkonda choy — eng yaxshi dam	Tea on the balcony is the best rest
+Полить цветы	Gullarni sug'orish	Water the flowers
+Цветы политы и распустились	Gullar sug'orildi va ochildi	The flowers are watered and in bloom
+Вернуться в комнату	Xonaga qaytish	Back to the room
+Вниз на лифте	Liftda pastga	Take the lift down
+Свободная квартира: посмотреть	Bo'sh xonadon: ko'rish	Vacant flat: take a look
+открыть	ochish	open
+Выпить чай с соседями	Qo'shnilar bilan choy ichish	Have tea with the neighbours
+Соседи угощают чаем: сил больше	Qo'shnilar choy bilan mehmon qilishdi: kuchingiz ko'paydi	The neighbours treat you to tea: more energy
+Друг сошёл на берег	Do'stingiz qirg'oqqa tushdi	Your friend went ashore
+Вы летите с	Siz birga uchyapsiz:	You are flying with
+Вы в лодке у	Siz qayig'idasiz:	You are in the boat of
+Дождитесь посадки	Qo'nishni kuting	Wait for landing
+Вы на берегу	Siz qirg'oqdasiz	You are ashore
+Причал не загрузился — выйдите из заезда и попробуйте ещё раз	Pristan yuklanmadi — poygadan chiqib, qayta urinib ko'ring	The pier did not load — leave the race and try again
