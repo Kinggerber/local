@@ -41,7 +41,7 @@ export function createPeople(w) {
   const place = (q) => { w.pointOn(q.e, q.s, tp); const c = q.e.cls, o = q.e.hw + (c <= 3 ? 1.2 + q.off * 0.6 : c === 4 ? 0.55 + q.off * 0.3 : 0.3) + (q.shift || 0); q.gx = tp.x - tp.dz * o * q.side; q.gz = tp.z + tp.dx * o * q.side; q.gy = Math.atan2(tp.dx * q.dir, tp.dz * q.dir); };
   const near = (x, z, r) => list.some((q) => hyp(q.x - x, q.z - z) < r);
   async function put(q, sex) {
-    making++; try { const c = await (q.job ? workerPerson(q.job) : randomPerson(sex, '', w.high?.() ? 'resort' : 'street')); if (!w.running()) { c.dispose(); return; } q.c = c; q.x = q.gx; q.z = q.gz; q.yaw = q.gy; q.acc = 0; q.k = tick++; if (q.stay) c.play(q.stay, 0); else { q.clip = q.gait || q.mate?.clip || pick(WALK); q.rest = 12 + rnd() * 50; c.play(q.clip, 0); q.sp = (q.mate ? q.mate.sp : c.speed(q.clip)) * (q.pace && !q.mate ? q.pace : 1); }
+    making++; try { const c = await (q.job ? workerPerson(q.job) : randomPerson(sex, '', w.beach?.(q.gx, q.gz) ? 'beach' : w.high?.() ? 'resort' : 'street')); if (!w.running()) { c.dispose(); return; } q.c = c; q.x = q.gx; q.z = q.gz; q.yaw = q.gy; q.acc = 0; q.k = tick++; if (q.stay) c.play(q.stay, 0); else { q.clip = q.gait || q.mate?.clip || pick(WALK); q.rest = 12 + rnd() * 50; c.play(q.clip, 0); q.sp = (q.mate ? q.mate.sp : c.speed(q.clip)) * (q.pace && !q.mate ? q.pace : 1); }
       if (q.stay === 'phone' || q.stay === 'text') hold(c);
       w.scene.add(c.group); list.push(q); return q; } catch { return null; } finally { making--; }
   }
