@@ -4,6 +4,7 @@ import { inRing, Heights, detailGeo, regionGeo, skyGeo, terrainGeo, wildTrees, m
 import { zones, hidden, cleared } from './big-places.mjs';
 import { decodeRail } from './big-rail-plan.mjs';
 import { decodeResorts, nearOn } from './big-resort-plan.mjs';
+import { planYards, yardGeo } from './big-yard-plan.mjs';
 
 const H = new Heights(); let mk = {}, det = new Set(), reg = new Set(), towns = [], ver = '';
 const raw = new Map(); // ключ → обещание с данными куска
@@ -80,7 +81,7 @@ const JOBS = {
   height(m) { H.add(m.i, m.j, m.h, m.m); return {}; },
   terrain: (m) => ({ geo: terrainGeo(H, mk, m.x, m.z, m.n, m.step, m.lower || 0, m.step > 200 ? () => 0 : urban) }),
   async wild(m) { await railOn(); if (H.fineAt((m.i + 0.5) * DT, (m.j + 0.5) * DT)) return { trees: await alpine(m.i, m.j, null) }; return { trees: wildTrees(H, mk, m.i, m.j, await segsNear(m.i * DT, m.j * DT, (m.i + 1) * DT, (m.j + 1) * DT), urban) }; },
-  async detail(m) { await Promise.all([railOn(), newOn()]); const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT), geo = detailGeo(T, m.i, m.j, H, m.fine !== false); if (H.fineAt((m.i + 0.5) * DT, (m.j + 0.5) * DT)) { const b = await alpine(m.i, m.j, T, geo.trees), a = b.kept; for (let q = 0; q < a.length; q += 4) if (a[q + 1] > 1250) a[q + 3] = 10.36 + Math.abs(Math.sin(a[q] * 12.9 + a[q + 2] * 7.7)) * 0.55; /* в горах — арча */ geo.trees = new Float32Array(a.length + b.length); geo.trees.set(a); geo.trees.set(b, a.length); } return { geo, raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
+  async detail(m) { await Promise.all([railOn(), newOn()]); const T = tidy(await json(`/big/d/${m.i}_${m.j}.json`), m.i * DT, m.j * DT); T.yd ||= planYards(T, m.i * DT, m.j * DT, H, (x, z) => !cleared(Z, x, z) && !(onTrack && onTrack(x, z)) && !(RL && onRail(x, z))); const geo = detailGeo(T, m.i, m.j, H, m.fine !== false); geo.yard = yardGeo(T.yd, m.i * DT, m.j * DT, H); if (T.yd.lamps.length) { const a = geo.lamps; geo.lamps = new Float32Array(a.length + T.yd.lamps.length); geo.lamps.set(a); geo.lamps.set(T.yd.lamps, a.length); } if (H.fineAt((m.i + 0.5) * DT, (m.j + 0.5) * DT)) { const b = await alpine(m.i, m.j, T, geo.trees), a = b.kept; for (let q = 0; q < a.length; q += 4) if (a[q + 1] > 1250) a[q + 3] = 10.36 + Math.abs(Math.sin(a[q] * 12.9 + a[q + 2] * 7.7)) * 0.55; /* в горах — арча */ geo.trees = new Float32Array(a.length + b.length); geo.trees.set(a); geo.trees.set(b, a.length); } return { geo, yard: T.yd.pads.length ? { pads: T.yd.pads, items: T.yd.items, cars: T.yd.cars } : null, raw: { r: T.r || [], b: (T.b || []).filter((b) => !b.hid), n: T.n || [], f: (T.f || []).filter((f) => f[0] !== 1) } }; },
   async region(m) { const T = await json(`/big/r/${m.i}_${m.j}.json`); return { geo: regionGeo(T, m.i, m.j, H), raw: { r: T.r || [], b: [], n: T.n || [] } }; },
   async sky(m) { const L = (await Promise.all([json(`/big/sky-${m.area.id}.json`), newOn()]))[0]; if (!L.nw) { L.nw = 1; renew(L, m.area.x0, m.area.z0); } for (const b of L) { const P = undelta(b[6], m.area.x0, m.area.z0); if (hidden(Z, P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length, b[2])) b.hid = 1; } return { geo: skyGeo(L, m.area, H) }; },
 };

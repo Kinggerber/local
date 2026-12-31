@@ -105,6 +105,8 @@ node test/bigvisit.js
 node test/bigrail.js
 node test/bignew.js
 node test/bigresort.js
+node test/bigyard.js
+node test/bigboat.js
 node test/bigtogether.js
 node test/bigstory.js
 node test/bigstory2.js
