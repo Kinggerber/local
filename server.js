@@ -1138,7 +1138,7 @@ async function onWorld(ws, msg) {
   // «Страна»: общая карта Узбекистана; комнаты по 60 человек; «только друзья» — видят и видны только друзьям
   // «Большая карта» (place: 'big') — те же правила, но свои комнаты и координаты 1:1
   if (msg.type === 'world_join' && (msg.place === 'uz' || msg.place === 'big')) {
-    const big = msg.place === 'big', lim = big ? BIG_LIM : UZ_LIM, hl = big ? 5000 : 400;
+    const big = msg.place === 'big', lim = big ? BIG_LIM : UZ_LIM, hl = big ? 13500 : 400;
     const mode = msg.mode === 'friends' ? 'friends' : 'all';
     // всё, что ждёт базу, — до выбора комнаты: иначе два одновременных входа создают по своей комнате и один теряется
     const friends = new Set(await communityRepo.friendIds(user.id)), look = await plotLook(user);
@@ -1234,7 +1234,8 @@ async function onWorld(ws, msg) {
 const UZ_LIM = 12000, BIG_LIM = 1e6;
 const uzSee = (a, b, aid, bid) => (a.mode === 'all' && b.mode === 'all') || (a.friends.has(bid) && b.friends.has(aid));
 const UZ_CARS = ['lochin', 'uchqun', 'nafis', 'moychechak', 'arava', 'yukcha', 'tulpor', 'yulduz', 'bobo', 'turna', 'laylak', 'chaqqon', 'chumchuq', 'burgut', 'yolbars', 'karvon', 'shunqor', 'qarchigay', 'qoplon', 'formula']; // модели из public/autos.mjs
-const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, bt: w.bt || '', ride: w.ride || null, ins: w.ins ? 1 : 0 });
+const uzPeer = (w) => ({ ...w.look, x: w.x, y: w.y, z: w.z, yaw: w.yaw, anim: w.anim, car: w.car, v: w.v, cc: w.cc, ck: w.ck, bt: w.bt || '', ak: w.ak || '', ap: w.ap || 0, ar: w.ar || 0, ride: w.ride || null, ins: w.ins ? 1 : 0 });
+const UZ_AIR = ['kaptar', 'bahodir', 'qaldirgoch', 'polvon', 'torgay', 'semurg', 'alpomish']; // вертолёты и самолёты из public/big-air-plan.mjs
 const UZ_BOATS = ['pedal', 'motor', 'jet', 'tour'], RACE_BOATS = ['motor', 'jet']; // лодки из public/big-boat-plan.mjs
 // near — только тем, кто ближе этого расстояния (null — всем, кто видит)
 function uzBroadcast(ws, msg, near = null, self = false) {
@@ -1252,10 +1253,10 @@ function onUzWorld(ws, msg, st) {
     const now = Date.now();
     const busy = now - st.t < 60; // рассылаем не чаще ~16 раз в секунду, но последнее положение запоминаем всегда
     if (!busy) st.t = now;
-    const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = (ridden?.car || ridden?.bt) && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
-    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0, bt: st.big && !msg.car && !st.ride && UZ_BOATS.includes(msg.bt) ? msg.bt : '' });
+    const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = (ridden?.car || ridden?.bt || ridden?.ak) && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
+    Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, st.big && UZ_AIR.includes(msg.ak) ? 320 : 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0, bt: st.big && !msg.car && !st.ride && UZ_BOATS.includes(msg.bt) ? msg.bt : '', ak: st.big && !msg.car && !msg.bt && !st.ride && UZ_AIR.includes(msg.ak) ? msg.ak : '', ap: num(msg.ap, 2), ar: num(msg.ar, 2) });
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins, bt: st.bt } : {}) };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins, bt: st.bt, ...(st.ak ? { ak: st.ak, ap: st.ap, ar: st.ar } : {}) } : {}) };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);

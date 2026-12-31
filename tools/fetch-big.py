@@ -122,6 +122,7 @@ elif cmd == 'terrain': terrain()
 elif cmd == 'poi': [poi(n) for n in sys.argv[2:] or json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))]
 elif cmd == 'transit': [transit(n) for n in sys.argv[2:] or json.load(open(f'{HERE}/big-areas.json', encoding='utf8'))]
 elif cmd == 'rail': rail()
+elif cmd == 'air': overpass('[out:json][timeout:250];(way["aeroway"~"^(runway|taxiway|apron|terminal|helipad|hangar|aerodrome)$"](37.1,55.9,45.7,73.3);relation["aeroway"~"^(apron|terminal|aerodrome)$"](37.1,55.9,45.7,73.3);node["aeroway"="helipad"](37.1,55.9,45.7,73.3););out tags geom;', f'{SRC}/airports.json')
 elif cmd == 'resort': [resort(n) for n in sys.argv[2:]]
 elif cmd == 'detail': [detail(n) for n in sys.argv[2:]]
 else: sys.exit(__doc__)
