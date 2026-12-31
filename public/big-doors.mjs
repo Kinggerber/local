@@ -1,7 +1,7 @@
 // Куда можно зайти на «Большой карте»: настоящие банки, магазины, рынки, парки, мечети, церкви, кино, музеи (tools/build-big-doors.py, OSM).
 // Места открыты и закрыты по настоящим часам. Деньги игровые, а курс валют в банках — настоящий, Центробанка (cbu.uz). У мечетей и церквей — только сведения и тишина: никаких игр и денег.
 import { fasting } from './big-days.mjs';
-import { SHOPS, EATS } from './big-wear.mjs';
+import { SHOPS, EATS, menuOf } from './big-wear.mjs';
 import { som, group, CUR, quote, loadRates, rates } from './money.mjs';
 const hyp = Math.hypot, DAY = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 // вид → [значок, название, обычные часы, если в карте они не указаны]
@@ -73,7 +73,7 @@ export function createDoors(w) {
   function inside(p) {
     const k = p.k, C = S.coins, out = [], menu = (id) => (EATS[id] || MENU[id] || []).map(([ic, n, c], i) => `<button type="button" class="secondary" data-door="eat:${id}:${i}"${C < c ? ' disabled' : ''}>${ic} ${esc(t(n))} · ${som(c, t)}</button>`).join('');
     if ((k === 'bank' || k === 'atm') && (k === 'atm' || !w.bank || w.bank.tab === 'acc')) { const B = save(), n = (x) => som(x, t); out.push(`<p>${esc(t('На вкладе'))}: <b data-m="bank">${n(B.sum)}</b><br>${esc(t('с собой'))}: <b data-m="cash">${n(C)}</b></p><div class="chipset">${[100, 500].map((q) => `<button type="button" class="secondary" data-door="put:${q}"${C < q ? ' disabled' : ''}>⬇ ${n(q)}</button>`).join('')}<button type="button" class="secondary" data-door="put:all"${C < 1 ? ' disabled' : ''}>⬇ ${esc(t('Всё'))}</button>${[100, 500].map((q) => `<button type="button" class="secondary" data-door="get:${q}"${B.sum < q ? ' disabled' : ''}>⬆ ${n(q)}</button>`).join('')}<button type="button" class="secondary" data-door="get:all"${B.sum < 1 ? ' disabled' : ''}>⬆ ${esc(t('Всё'))}</button></div><small>⬇ ${esc(t('положить'))} · ⬆ ${esc(t('снять'))} · ${esc(t('0,3 % в день, деньги игровые'))}</small>`); if (k === 'bank') { if (w.bank) out.push(w.bank.html(bankBtn, true)); out.push(exchange(p)); } } else if (k === 'bank') out.push(w.bank.html(bankBtn, true));
-    if (MENU[k]) out.push(`<div class="chipset">${menu(EATS[p.d] ? p.d : k)}</div>${k === 'food' || k === 'cafe' ? `<small>${esc(t(fed() ? 'Вы сыты: бегаете быстрее' : 'Поешьте — будете бегать быстрее'))}</small>` : ''}`);
+    if (MENU[k]) out.push(`<div class="chipset">${menu(EATS[menuOf(p)] ? menuOf(p) : k)}</div>${k === 'food' || k === 'cafe' ? `<small>${esc(t(fed() ? 'Вы сыты: бегаете быстрее' : 'Поешьте — будете бегать быстрее'))}</small>` : ''}`);
     if (['mall', 'bazaar', 'shop'].includes(k)) out.push(`<div class="chipset">${act('open:bazaar', '🚀', 'Торговые ряды Rocket')}</div>`);
     if (['mall', 'bazaar', 'museum'].includes(k) || p.d === 'gift') { const has = (S.gifts ||= []).includes(p.city); out.push(`<div class="chipset"><button type="button" class="secondary" data-door="gift"${has || C < 40 ? ' disabled' : ''}>🎁 ${esc(t('Сувенир из города'))} · ${has ? '✓' : som(40, t)}</button></div><small>${esc(t('Собрано сувениров'))}: ${S.gifts.length} / 15</small>`); }
     if (k === 'mall') out.push(`<div class="chipset">${menu('cafe')}</div>`);

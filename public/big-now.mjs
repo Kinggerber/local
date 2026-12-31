@@ -19,7 +19,7 @@ export function lookAt(alt, az, moon, wx) {
 
 // w: { place(): [lat, lon] героя, apply(look), weather(kind), say, t, running() }
 export function createNow(w) {
-  const Sky = () => globalThis.Sky; let on = false, hold = false, given = '', shift = 0, last = '', tick = 0, askAt = -1e9, askPos = null, asking = 0, now = null, force = 0;
+  const Sky = () => globalThis.Sky; let on = false, hold = false, given = '', shift = 0, last = '', tick = 0, askAt = -1e9, askPos = null, asking = 0, now = null, days = [], force = 0;
   const time = () => (force || Date.now() + shift), local = (t = time()) => new Date(t + 5 * 3600e3); // Узбекистан живёт по UTC+5 круглый год
   function sun() { const [lat, lon] = w.place(), d = new Date(time()); return { lat, lon, s: Sky().sunPosition(d, lat, lon), m: Sky().moonPosition(d, lat, lon) }; }
   function draw(must) { if (!on || hold || !Sky()) return; const { s, m } = sun(), key = [w.kind(), Math.round(s.altitude * (Math.abs(s.altitude) < 14 ? 1.4 : 0.5)), Math.round(s.azimuth / 4), s.altitude < -6 ? Math.round(m.altitude / 4) : 0].join(); if (!must && key === last) return; last = key; w.apply(lookAt(s.altitude, s.azimuth, m, w.kind())); }
@@ -30,12 +30,12 @@ export function createNow(w) {
   async function weather(loud) { // раз в 10 минут и после переезда дальше 25 км
     const id = ++asking, [lat, lon] = w.place(); askAt = Date.now(); askPos = [lat, lon]; const r = await fetch(`/api/weather?lat=${lat.toFixed(1)}&lon=${lon.toFixed(1)}`).catch(() => null); if (!w.running() || id !== asking) return null;
     const at = Date.parse(r?.headers.get('date') || ''); if (at) { const s = at + 500 - Date.now(); shift = Math.abs(s) > 60000 ? s : 0; } if (!r?.ok) { now = null; if (loud) w.say(w.t('Погода сейчас недоступна')); w.changed(); return null; }
-    const q = (await r.json().catch(() => ({}))).now; if (!q || !w.running() || id !== asking) return null; now = q; if (on && !hold) { give(); draw(true); } if (loud) w.say(line(here(q))); w.changed(); return here(q);
+    const j = await r.json().catch(() => ({})), q = j.now; if (!q || !w.running() || id !== asking) return null; now = q; days = Array.isArray(j.days) ? j.days : []; if (on && !hold) { give(); draw(true); } if (loud) w.say(line(here(q))); w.changed(); return here(q);
   }
   const line = (q) => `${q.icon} ${w.t(q.text)}, ${q.temp > 0 ? '+' : ''}${Math.round(q.temp)}°`;
   const api = {
     get on() { return on; }, get winter() { if (!on) return false; const d = local(), m = d.getUTCMonth(); return m === 11 || m < 2 || (m === 2 && d.getUTCDate() < 12); }, // зимой листвы нет
-    get weatherNow() { return on ? here(now) : null; }, time, local, sun, refresh: weather, draw,
+    get forecast() { return on && now ? { now: here(now), days } : null; }, get weatherNow() { return on ? here(now) : null; }, time, local, sun, refresh: weather, draw,
     start(loud) { on = true; hold = false; last = ''; draw(true); return weather(loud); }, stop() { on = false; asking++; w.changed(); },
     hold(v) { hold = v; last = ''; if (!v && on) { if (now) give(); draw(true); } }, // сюжет временно ставит своё время
     force(t) { force = t || 0; last = ''; draw(true); }, // для проверок и снимков

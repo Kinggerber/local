@@ -1,5 +1,6 @@
 // Внешний вид смартфона на «Большой карте»: значки, обои, строка состояния и сам аппарат в руке. Марка вымышленная, знаки свои.
 import * as THREE from './vendor/three/three.module.min.js';
+import { PHONES, backOf } from './big-phone-apps.mjs';
 import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
 const P = (d, x = '') => `<path d="${d}"${x}/>`, F = ' fill="#fff" stroke="none"';
 // приложение → [верх и низ значка, рисунок на поле 24×24]
@@ -19,6 +20,12 @@ export const ICON = {
   closet: ['#8f7bff', '#4a35b8', P('M12 4.200a2 2 0 0 1 1 3.700v1.300l8 5.300c1 .7.600 2-.600 2H3.600c-1.200 0-1.600-1.300-.6-2l8-5.300V7.300a1 1 0 1 0-1-1.300', '') ],
   family: ['#ff7fa5', '#c2305f', P('M12 20C5 15 3.500 11.500 3.500 8.700A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8.500 1.500C20.500 11.500 19 15 12 20z', F)],
   story: ['#ff8a65', '#c62f4b', P('M4 9.500h16V19H4z', F) + P('M4 9l15.300-4 .6 2.300L4.600 11z', F) + P('M8 8l2 2m3-3.300l2 2', ' stroke="#c62f4b" stroke-width="1.600"')],
+  weather: ['#6cc4ff', '#1d6fd6', '<circle cx="9" cy="9" r="3.600" fill="#ffd84a" stroke="none"/>' + P('M8.500 18.500a3.600 3.600 0 0 1 .3-7.200 5 5 0 0 1 9.300 1.200 3.100 3.100 0 0 1-.3 6z', F)],
+  calc: ['#5a5f68', '#1f2228', P('M7 4h10v16H7z', F) + P('M8.800 6h6.400v3H8.800z', ' fill="#1f2228" stroke="none"') + '<g fill="#ff9f0a" stroke="none"><circle cx="9.700" cy="12" r="1.100"/><circle cx="14.300" cy="12" r="1.100"/><circle cx="9.700" cy="16.500" r="1.100"/><circle cx="14.300" cy="16.500" r="1.100"/></g>'],
+  calendar: ['#ffffff', '#e9ebef', P('M4.500 6h15v4h-15z', ' fill="#ff3b30" stroke="none"') + P('M4.500 10h15v9h-15z', ' fill="#fff" stroke="#c7ccd4" stroke-width=".8"') + P('M9 13h1v4m4-4h1v4', ' stroke="#1b2027"')],
+  clock: ['#2b2f36', '#0b0d11', '<circle cx="12" cy="12" r="8" fill="#fff" stroke="none"/>' + P('M12 7.500V12l3.200 2', ' stroke="#1b1d22"') + '<circle cx="12" cy="12" r=".9" fill="#ff3b30" stroke="none"/>'],
+  notes: ['#ffe27a', '#f5b70a', P('M6 4h12v16H6z', F) + P('M8.500 8.500h7M8.500 12h7M8.500 15.500h4', ' stroke="#b98a08" stroke-width="1.300"')],
+  health: ['#ffffff', '#f0f1f4', P('M12 18.500C7 14.500 5.500 12 5.500 9.700A3.300 3.300 0 0 1 12 8.600a3.300 3.300 0 0 1 6.500 1.100c0 2.300-1.500 4.800-6.500 8.800z', ' fill="#ff2d55" stroke="none"')],
   setup: ['#c3c8cf', '#6d7580', P('M12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z', ' stroke="#fff" stroke-width="2.200"') + P('M12 3.500v3m0 11v3M3.500 12h3m11 0h3M6 6l2.100 2.100m7.800 7.800L18 18M18 6l-2.100 2.100M8.100 15.900L6 18', ' stroke="#fff" stroke-width="2.400"')],
 };
 export const icon = (a) => { const [c, d, x] = ICON[a]; return `<i style="background:linear-gradient(${c},${d})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}</svg></i>`; };
@@ -34,17 +41,25 @@ export const WALLS = {
 export const signalIcon = (n) => `<svg class="phsig" viewBox="0 0 18 12" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<rect x="${i * 4.6}" y="${8 - i * 2.6}" width="3.200" height="${4 + i * 2.6}" rx="1" fill="currentColor" opacity="${i < n ? 1 : 0.3}"/>`).join('')}</svg>`;
 export const batteryIcon = (v, on) => `<svg class="phbat" viewBox="0 0 27 12" aria-hidden="true"><rect x=".6" y=".6" width="22.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" opacity=".55" stroke-width="1.200"/><rect x="2.200" y="2.200" width="${(19.6 * v) / 100}" height="7.600" rx="1.800" fill="${on ? '#34d058' : v <= 20 ? '#ff453a' : 'currentColor'}"/><path d="M25 4v4c.9-.3 1.500-1.100 1.500-2S25.900 4.300 25 4z" fill="currentColor" opacity=".55"/></svg>`;
 
-// ---------- аппарат в руке: скруглённый корпус, экран со значками, три объектива ----------
-let G = null, Ms = null;
-const slab = (w, h, d, r, b) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return new THREE.ExtrudeGeometry(s, { depth: d - b * 2, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 5 }).translate(0, 0, -d / 2 + b); };
-function build() {
+// ---------- аппарат в руке: у каждой модели свои размеры, скругление и камеры ----------
+const Gs = new Map(), Bs = new Map(); let Scr = null, Glass = null;
+const round = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
+const slab = (w, h, d, r, b) => new THREE.ExtrudeGeometry(round(w, h, r), { depth: d - b * 2, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 5 }).translate(0, 0, -d / 2 + b);
+// плоская накладка со скруглением; картинка экрана не растягивается на широком складном аппарате
+const pane = (w, h, r, z) => { const g = new THREE.ShapeGeometry(round(w, h, r), 5), p = g.attributes.position, u = g.attributes.uv, k = Math.min(1, (h / w) / 2.125); for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + 0.5, 1 - k * (0.5 - p.getY(i) / h)); return g.translate(0, 0, z); };
+const clean = (q) => { const n = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
+function screen() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 272; const g = c.getContext('2d'), s = g.createLinearGradient(0, 0, 0, 272); s.addColorStop(0, '#2f6fc0'); s.addColorStop(0.6, '#c98a86'); s.addColorStop(1, '#3a2c58'); g.fillStyle = s; g.fillRect(0, 0, 128, 272);
-  g.fillStyle = '#fff'; g.font = '300 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('10:24', 64, 52); let i = 0; for (const [a, b] of Object.values(ICON)) { g.fillStyle = i % 2 ? a : b; const x = 12 + (i % 4) * 28, y = 92 + Math.floor(i / 4) * 34; g.beginPath(); g.roundRect(x, y, 21, 21, 6); g.fill(); i++; } g.fillStyle = '#ffffff38'; g.beginPath(); g.roundRect(8, 232, 112, 30, 11); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const W = 0.0745, H = 0.157, ring = (x, y) => new THREE.CylinderGeometry(0.0088, 0.0088, 0.003, 14).rotateX(Math.PI / 2).translate(x, y, -0.0068), lens = (x, y) => new THREE.CircleGeometry(0.0062, 12).rotateY(Math.PI).translate(x, y, -0.0084);
-  const L = [[0.021, 0.057], [0.021, 0.034], [0.002, 0.0455]], clean = (q) => { const n = q.index ? q.toNonIndexed() : q; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
-  G = mergeGeometries([mergeGeometries([slab(W, H, 0.0084, 0.011, 0.0012), slab(0.046, 0.05, 0.002, 0.009, 0).translate(0.0125, 0.0455, -0.0048), new THREE.BoxGeometry(0.0012, 0.017, 0.003).translate(W / 2, 0.022, 0), ...L.map((q) => ring(...q))].map(clean)), clean(new THREE.PlaneGeometry(W - 0.005, H - 0.006).translate(0, 0, 0.00435)), mergeGeometries(L.map((q) => clean(lens(...q))))], true);
-  Ms = [new THREE.MeshStandardMaterial({ color: '#4a4d55', roughness: 0.32, metalness: 0.75 }), new THREE.MeshStandardMaterial({ color: '#101215', map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.12 }), new THREE.MeshStandardMaterial({ color: '#05070c', roughness: 0.05, metalness: 0.6 })];
+  g.fillStyle = '#fff'; g.font = '300 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('10:24', 64, 52); let i = 0; for (const [a, b] of Object.values(ICON).slice(0, 16)) { g.fillStyle = i % 2 ? a : b; const x = 12 + (i % 4) * 28, y = 92 + Math.floor(i / 4) * 34; g.beginPath(); g.roundRect(x, y, 21, 21, 6); g.fill(); i++; } g.fillStyle = '#ffffff38'; g.beginPath(); g.roundRect(8, 232, 112, 30, 11); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; Scr = new THREE.MeshStandardMaterial({ color: '#101215', map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.12 }); Glass = new THREE.MeshStandardMaterial({ color: '#05070c', roughness: 0.05, metalness: 0.6 });
 }
-export const handset = () => { if (!G) build(); const m = new THREE.Mesh(G, Ms); m.castShadow = true; return m; };
+function build(id) {
+  if (Gs.has(id)) return Gs.get(id); const q = PHONES[id], K = backOf(q), m = 0.001, W = q.w * m, H = q.h * m, D = q.d * m, z = -D / 2, r = K.r * m, body = [slab(W, H, D, q.r * m, 0.0012), new THREE.BoxGeometry(0.0012, 0.017, 0.003).translate(W / 2, H * 0.14, 0)];
+  if (K.plate) body.push(slab(K.plate[0] * m, K.plate[1] * m, 0.002, K.plate[4] * m, 0).translate(K.plate[2] * m, K.plate[3] * m, z - 0.0006)); for (const [x, y] of K.L) body.push(new THREE.CylinderGeometry(r * 1.25, r * 1.25, 0.003, 14).rotateX(Math.PI / 2).translate(x * m, y * m, z - 0.0014));
+  const g = mergeGeometries([mergeGeometries(body.map(clean)), clean(pane(W - 0.0055, H - 0.0055, Math.max(0.002, (q.r - 2.8) * m), D / 2 + 0.0003)), mergeGeometries([clean(pane(W - 0.0016, H - 0.0016, (q.r - 0.8) * m, D / 2 + 0.00012)), ...K.L.map(([x, y]) => clean(new THREE.CircleGeometry(r * 0.88, 12).rotateY(Math.PI).translate(x * m, y * m, z - 0.003)))])], true); Gs.set(id, g); return g;
+}
+const paint = (c) => { if (!Bs.has(c)) Bs.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0.55 })); return Bs.get(c); };
+/** look: { id, col }; без него — случайная модель, как у прохожих (складной аппарат редкость) */
+export function handset(look) { if (!Scr) screen(); const ids = Object.keys(PHONES), id = PHONES[look?.id] ? look.id : ids[Math.floor(Math.random() * (ids.length - 1))], C = PHONES[id].cols, m = new THREE.Mesh(build(id), [paint(look?.col || C[Math.floor(Math.random() * C.length)]), Scr, Glass]); m.castShadow = true; m.name = 'phone-' + id; return m; }
 // в правой кисти: так же держат телефон прохожие
-export function hold(c) { const m = handset(); c.attach(m, 13, 0, 0, 0, 0); m.position.set(0.1, 0.035, 0); m.rotation.set(0, 0, 1.45); return m; }
+export function hold(c, look) { const m = handset(look); c.attach(m, 13, 0, 0, 0, 0); m.position.set(0.1, 0.035, 0); m.rotation.set(0, 0, 1.45); return m; }

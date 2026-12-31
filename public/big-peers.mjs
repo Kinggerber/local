@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter, tagSprite } from './world.mjs';
 import { heroPerson } from './big-people.mjs';
+import { readWear } from './big-wear.mjs';
 import { som } from './money.mjs';
 import { makeAuto } from './autos.mjs';
 import { makeBolid } from './formula-car.mjs';
@@ -19,13 +20,15 @@ export function createPeers(w) {
   const free = (o) => { o.material?.map?.dispose(); o.material?.dispose(); };
   function leave(id) { const s = peers.get(id); if (!s) return; if (ride?.id === id) out(t('Друг уехал — вы вышли')); if (follow === id) follow = null; scene.remove(s.g); if (s.car) scene.remove(s.car); w.air?.()?.guest({ id: s.id }, 0, false); w.boats?.()?.sink(s); free(s.tag); if (s.bubble) free(s.bubble); s.char?.mixer.stopAllAction(); peers.delete(id); }
   async function join(p) {
-    leave(p.id); const s = { id: p.id, handle: p.handle, g: new THREE.Group(), x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, tyaw: p.yaw || 0, anim: p.anim || 'idle', inCar: !!p.car, v: p.v || 0, cc: p.cc, ck: p.ck, bt: p.bt || '', ak: p.ak || '', ap: p.ap || 0, ar: p.ar || 0, ride: p.ride || null, ins: !!p.ins, at: simT }; peers.set(p.id, s); scene.add(s.g);
+    leave(p.id); const s = { id: p.id, handle: p.handle, g: new THREE.Group(), x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, tyaw: p.yaw || 0, anim: p.anim || 'idle', inCar: !!p.car, v: p.v || 0, cc: p.cc, ck: p.ck, bt: p.bt || '', ak: p.ak || '', ap: p.ap || 0, ar: p.ar || 0, ride: p.ride || null, ins: !!p.ins, wr: p.wr || '', at: simT }; peers.set(p.id, s); scene.add(s.g);
     s.tag = tagSprite(p.handle); s.tag.scale.multiplyScalar(1.9); s.g.add(s.tag);
-    try { const c = await heroPerson(p.body, p.cfg || {}).catch(() => createCharacter(p.body, p.cfg || {})); if (peers.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.char = c; s.g.add(c.group); c.play('idle', 0); } catch {}
+    try { const c = await heroPerson(p.body, p.cfg || {}).catch(() => createCharacter(p.body, p.cfg || {})); if (peers.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.char = c; s.g.add(c.group); c.play('idle', 0); clothe(s); } catch {}
   }
+  // купленная одежда друга; пляжное видно только на самом пляже
+  function clothe(s) { const c = s.char, sea = !!w.beach?.(s.tx, s.tz), key = `${s.wr}|${sea}`; if (!c?.dress || s.wk === key || (!s.wr && !s.wk)) return; s.wk = key; c.dress(readWear(s.wr, c, sea)); c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   function moved(id, d) {
     const s = peers.get(id); if (!s) return; if (hyp(d.x - s.tx, d.z - s.tz) > 150) { if (ride === s) out(t('Друг перенёсся — вы вышли')); s.x = d.x; s.y = d.y; s.z = d.z; }
-    Object.assign(s, { tx: d.x, ty: d.y, tz: d.z, tyaw: d.yaw, anim: d.anim, inCar: !!d.car, bt: d.bt || '', ak: d.ak || '', ap: d.ap || 0, ar: d.ar || 0, ins: !!d.ins, v: d.v || 0, at: simT }); if (d.ride !== s.ride) { if (d.ride === meId && d.ride) w.say(`🚗 ${s.handle} ${t('едет с вами')}`); s.ride = d.ride || null; }
+    Object.assign(s, { tx: d.x, ty: d.y, tz: d.z, tyaw: d.yaw, anim: d.anim, inCar: !!d.car, bt: d.bt || '', ak: d.ak || '', ap: d.ap || 0, ar: d.ar || 0, ins: !!d.ins, v: d.v || 0, wr: d.wr ?? s.wr, at: simT }); clothe(s); if (d.ride !== s.ride) { if (d.ride === meId && d.ride) w.say(`🚗 ${s.handle} ${t('едет с вами')}`); s.ride = d.ride || null; }
     if ((d.cc && d.cc !== s.cc) || (d.ck && d.ck !== s.ck)) { s.cc = d.cc || s.cc; s.ck = d.ck || s.ck; if (s.car) { scene.remove(s.car); s.car = null; } }
     if (ride === s && !s.inCar && !s.bt && !s.ak) out(t(s.wasBoat ? 'Друг сошёл на берег' : 'Друг вышел из машины')); s.wasBoat = !!s.bt;
   }
@@ -53,7 +56,7 @@ export function createPeers(w) {
     }
     if (mine.bubble) { const h = player.inCar ? car : player; mine.bubble.position.set(h.x - O.x, h.y + 2.5, h.z - O.z); if (simT > mine.until) { scene.remove(mine.bubble); free(mine.bubble); mine.bubble = null; } }
     if (ride?.bt) { const p = w.boats().sitIn(w.me.group, ride, riders(ride.id).indexOf(meId || '')); if (p) Object.assign(player, p); player.vy = 0; player.anim = 'sit'; w.me.play('sit', 0.2); w.me.mixer.update(dt); } else if (ride) { player.x = ride.x; player.y = ride.g.position.y; player.z = ride.z; player.yaw = ride.yaw; player.vy = 0; }
-    if (move) { const on = w.boats?.()?.on, bt = on && !player.inCar ? on.B.id : '', ac = !player.inCar && w.air?.()?.me() || null, P = player.inCar ? car : ac ? ac.q : bt ? { ...on.q, y: on.Q.lv } : player, a = bt ? 'sit' : player.inCar || ride ? 'idle' : player.anim || 'idle', key = `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.yaw.toFixed(2)},${a},${player.inCar},${ride?.id},${w.inside?.()},${bt},${ac ? ac.ak + ac.ap.toFixed(2) + ac.ar.toFixed(2) + P.y.toFixed(1) : ''}`; if ((key !== last.key && simT - last.t > 0.1) || simT - last.t > 2) { last = { t: simT, key }; const ud = w.carG().userData; move({ x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), yaw: +angDiff(P.yaw, 0).toFixed(2), anim: a, car: player.inCar ? 1 : 0, v: +(player.inCar ? car.v : bt || ac ? P.v : 0).toFixed(1), bt, ak: ac?.ak || '', ap: +(ac?.ap || 0).toFixed(2), ar: +(ac?.ar || 0).toFixed(2), cc: ud.paint, ck: ud.auto, ride: ride?.id || null, ins: w.inside?.() ? 1 : 0 }); } }
+    if (move) { const on = w.boats?.()?.on, bt = on && !player.inCar ? on.B.id : '', ac = !player.inCar && w.air?.()?.me() || null, P = player.inCar ? car : ac ? ac.q : bt ? { ...on.q, y: on.Q.lv } : player, a = bt ? 'sit' : player.inCar || ride ? 'idle' : player.anim || 'idle', key = `${P.x.toFixed(1)},${P.z.toFixed(1)},${P.yaw.toFixed(2)},${a},${player.inCar},${ride?.id},${w.inside?.()},${w.wear?.()},${bt},${ac ? ac.ak + ac.ap.toFixed(2) + ac.ar.toFixed(2) + P.y.toFixed(1) : ''}`; if ((key !== last.key && simT - last.t > 0.1) || simT - last.t > 2) { last = { t: simT, key }; const ud = w.carG().userData; move({ x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), yaw: +angDiff(P.yaw, 0).toFixed(2), anim: a, car: player.inCar ? 1 : 0, v: +(player.inCar ? car.v : bt || ac ? P.v : 0).toFixed(1), bt, ak: ac?.ak || '', ap: +(ac?.ap || 0).toFixed(2), ar: +(ac?.ar || 0).toFixed(2), cc: ud.paint, ck: ud.auto, ride: ride?.id || null, ins: w.inside?.() ? 1 : 0, wr: w.wear?.() || '' }); } }
     if (follow && (followT -= dt) < 0) { followT = 6; const s = peers.get(follow); if (s && s.d > 60 && hyp(s.x - s.fx, s.z - s.fz) > 90) { s.fx = s.x; s.fz = s.z; w.route(s.x, s.z, s.handle); } }
     tickRace(dt);
   }
@@ -85,7 +88,7 @@ export function createPeers(w) {
     onMove(cb) { move = cb; last.t = -9; }, onEmote(cb) { emote = cb; }, sendEmote(k) { emote?.(k); },
     say(id, text) { if (id === 'me') { if (mine.bubble) { scene.remove(mine.bubble); free(mine.bubble); } mine.bubble = showSay(null, text); mine.until = simT + 6; scene.add(mine.bubble); return; } const s = peers.get(id); if (!s) return; if (s.bubble) { s.g.remove(s.bubble); free(s.bubble); } s.bubble = showSay(s, text); s.bubble.position.y = s.inCar ? 2.3 : 2.2; s.bubbleT = simT + 6; s.g.add(s.bubble); },
     emote(id, k) { const s = peers.get(id); if (!s) return; if (k === 'horn') { if (s.d < 250) w.beep(0.35 * Math.max(0.1, 1 - s.d / 250), 380); return; } if (k === 'punch' || k === 'kick') { s.char?.strike?.(k === 'kick' ? 'kick' : ['jab', 'cross', 'hook'][Math.floor(Math.random() * 3)]); s.guardT = simT + 3; return; } if (k === 'greet') k = 'wave'; s.emote = k; s.until = simT + 2.5; },
-    list: () => [...peers.values()].map((s) => ({ id: s.id, handle: s.handle, x: s.x, z: s.z, car: s.inCar, bt: s.bt, ak: s.ak, y: s.y, ride: s.ride, ins: s.ins, yaw: s.yaw, dist: Math.round(hyp(s.x - (player.inCar ? car.x : player.x), s.z - (player.inCar ? car.z : player.z))) })),
+    list: () => [...peers.values()].map((s) => ({ id: s.id, wr: s.wr, handle: s.handle, x: s.x, z: s.z, car: s.inCar, bt: s.bt, ak: s.ak, y: s.y, ride: s.ride, ins: s.ins, yaw: s.yaw, dist: Math.round(hyp(s.x - (player.inCar ? car.x : player.x), s.z - (player.inCar ? car.z : player.z))) })),
     follow(id) { const s = peers.get(id); if (!s) return false; follow = id; s.fx = s.x; s.fz = s.z; followT = 6; w.route(s.x, s.z, s.handle); return true; }, unfollow() { follow = null; }, get following() { return follow; },
     async meet(id) { const s = peers.get(id); if (!s) return false; if (ride) out(); const ok = await w.teleport(s.tx, s.tz, 30000); if (ok) w.say(`🤝 ${t('Вы рядом с')} ${s.handle}`); return ok; },
     dispose() { for (const id of [...peers.keys()]) leave(id); bg.dispose(); bm.forEach((m) => m.dispose()); if (mine.bubble) free(mine.bubble); },

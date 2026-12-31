@@ -1255,8 +1255,9 @@ function onUzWorld(ws, msg, st) {
     if (!busy) st.t = now;
     const ridden = st.big && !msg.car && typeof msg.ride === 'string' ? plotRooms.get(st.owner)?.get(msg.ride)?.world : null; st.ride = (ridden?.car || ridden?.bt || ridden?.ak) && uzSee(st, ridden, user.id, msg.ride) ? msg.ride : null; // пассажир: только в машине того, кого видит
     Object.assign(st, { x: num(msg.x, st.lim), y: num(msg.y, st.hl), z: num(msg.z, st.lim), yaw: num(msg.yaw, 10), anim: ['idle', 'walk', 'run', 'jump', 'sit', 'wave'].includes(msg.anim) ? msg.anim : 'idle', car: msg.car ? 1 : 0, v: num(msg.v, st.big && UZ_AIR.includes(msg.ak) ? 320 : 80), cc: /^#[0-9a-f]{6}$/i.test(msg.cc || '') ? msg.cc : '', ck: UZ_CARS.includes(msg.ck) ? msg.ck : '', ins: st.big && msg.ins && !msg.car ? 1 : 0, bt: st.big && !msg.car && !st.ride && UZ_BOATS.includes(msg.bt) ? msg.bt : '', ak: st.big && !msg.car && !msg.bt && !st.ride && UZ_AIR.includes(msg.ak) ? msg.ak : '', ap: num(msg.ap, 2), ar: num(msg.ar, 2) });
+    if (st.big) st.look.wr = /^(?:[a-z]{2,5}:[a-z]{2,10}:\d(?:,|$)){1,5}$/.test(msg.wr || '') ? msg.wr : ''; // купленная одежда: только номера вещей (public/big-wear.mjs)
     if (busy) return;
-    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins, bt: st.bt, ...(st.ak ? { ak: st.ak, ap: st.ap, ar: st.ar } : {}) } : {}) };
+    const m = { type: 'world_peer_move', id: user.id, x: st.x, y: st.y, z: st.z, yaw: st.yaw, anim: st.anim, car: st.car, v: st.v, cc: st.cc, ck: st.ck, ...(st.big ? { ride: st.ride, ins: st.ins, bt: st.bt, wr: st.look.wr, ...(st.ak ? { ak: st.ak, ap: st.ap, ar: st.ar } : {}) } : {}) };
     // рядом — каждое движение; дальние видят точку на карте раз в 2 секунды
     if (now - st.farT > 2000) { st.farT = now; return uzBroadcast(ws, m); }
     return uzBroadcast(ws, m, UZ_NEAR);

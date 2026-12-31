@@ -4,7 +4,7 @@
   SHOP_SRC=/папка python3 tools/build-big-shops.py
 
 Настоящие места OpenStreetMap (ODbL): shop.json — магазины страны, fast.json и cafe.json — фастфуд и кафе (Overpass, `out tags center`). Чем торгует место, пишется в седьмое поле,
-у молла восьмое поле — его магазины [[вид, название], …], девятое — откуда список. Списки трёх моллов — из опубликованных статей (tools/malls.json, там источник и дата).
+у молла восьмое поле — его магазины [[вид, название], …], девятое — откуда список. Списки шести моллов — из опубликованных статей (tools/malls.json, там источник и дата).
 Запускать после build-big-doors.py и build-big-life.py; повторный запуск ничего не портит.
 """
 import collections, glob, gzip, json, math, os, re, sys

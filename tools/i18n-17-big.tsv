@@ -1366,7 +1366,7 @@ W/S — тяга, ↓ — нос вверх, ↑ — нос вниз, A/D — к
 Мои вещи	Mening kiyimlarim	My clothes
 Пока пусто. Зайдите в магазин одежды, молл или на базар: вещи можно примерить.	Hozircha bo'sh. Kiyim do'koni, savdo markazi yoki bozorga kiring: kiyib ko'rish mumkin.	Nothing yet. Visit a clothes shop, a mall or the bazaar: you can try things on.
 Покупки	Xaridlar	Purchases
-Друзья пока видят вас в обычной одежде.	Do'stlaringiz hozircha sizni odatdagi kiyimda ko'radi.	For now friends see you in your usual clothes.
+Друзья на карте видят вас в этой одежде.	Xaritadagi do'stlaringiz sizni shu kiyimda ko'radi.	Friends on the map see you in these clothes.
 Бутик	Butik	Boutique
 Майка и шорты	Mayka va shorti	Tank top and shorts
 Спортивный купальник	Sport cho'milish kiyimi	Sports swimsuit
@@ -1374,3 +1374,34 @@ W/S — тяга, ↓ — нос вверх, ↑ — нос вниз, A/D — к
 Домашний халат	Uy xalati	Dressing gown
 Надевается только на пляже	Faqat plyajda kiyiladi	Worn only at the beach
 Топ без рукавов	Yengsiz top	Sleeveless top
+Лаваш с говядиной	Mol go'shtli lavash	Beef lavash
+Лаваш с курицей	Tovuqli lavash	Chicken lavash
+Острый лаваш	Achchiq lavash	Spicy lavash
+Мачо лаваш	Macho lavash	Macho lavash
+Шаурма с говядиной	Mol go'shtli shaurma	Beef shawarma
+Гамбургер	Gamburger	Hamburger
+Чизбургер	Chizburger	Cheeseburger
+Даблбургер	Dablburger	Double burger
+Донар с говядиной	Mol go'shtli donar	Beef doner
+Большой лаваш	Katta lavash	Large lavash
+Куриный большой лаваш	Tovuqli katta lavash	Large chicken lavash
+Шаурма	Shaurma	Shawarma
+Биг Бургер	Big Burger	Big Burger
+Пицца Пепперони	Pepperoni pitsa	Pepperoni pizza
+Большая картошка фри	Katta kartoshka fri	Large fries
+Медовик	Asalli tort	Honey cake
+Мангал-лаваш	Mangal lavash	Mangal lavash
+Клаб-сэндвич	Klab-sendvich	Club sandwich
+Комбо «Андижанча»	«Andijoncha» kombo	“Andijoncha” combo
+Комбо «Ферганача»	«Farg'onacha» kombo	“Fargonacha” combo
+Комбо «Коканд»	«Qo'qon» kombo	“Kokand” combo
+Мангал-донарчи	Mangal donarchi	Mangal donarchi
+Ведёрко курицы	Bir chelak tovuq	Bucket of chicken
+Бургер с курицей	Tovuqli burger	Chicken burger
+Ролл с курицей	Tovuqli roll	Chicken wrap
+Наггетсы	Naggetslar	Nuggets
+Молочный коктейль	Sutli kokteyl	Milkshake
+Смартфоны	Smartfonlar	Smartphones
+Взять в руку	Qo'lga olish	Take in hand
+Марки вымышленные. Размеры, экран, камера и цена — как у настоящих телефонов такого класса.	Markalar o'ylab topilgan. O'lchami, ekrani, kamerasi va narxi shu toifadagi haqiqiy telefonlarnikidek.	The brands are fictional. Size, screen, camera and price match real phones of this class.
+теперь в руке	endi qo'lda	now in hand

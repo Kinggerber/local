@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createCharacter, tagSprite } from './world.mjs';
 import { heroPerson } from './big-people.mjs';
+import { readWear } from './big-wear.mjs';
 import { itemOf, SIZES, WALLS, FLOORS } from './big-home-plan.mjs';
 const hyp = Math.hypot, turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 /** вид чужого дома: берём только то, что есть в каталоге */
@@ -16,8 +17,9 @@ export function createVisits(w) {
   function gone(id) { const s = people.get(id); if (!s) return; s.g.removeFromParent(); free(s.tag); if (s.b) free(s.b); s.c?.mixer.stopAllAction(); people.delete(id); }
   async function come(p) {
     gone(p.id); const s = { id: p.id, handle: p.handle, g: new THREE.Group(), x: p.x, z: p.z, tx: p.x, tz: p.z, yaw: p.yaw, ty: p.yaw, anim: p.anim, until: 0 }; people.set(p.id, s); s.tag = tagSprite(p.handle); s.tag.position.y = 2.02; s.tag.scale.multiplyScalar(0.62); s.g.add(s.tag);
-    try { const c = await heroPerson(p.body, p.cfg || {}).catch(() => createCharacter(p.body, p.cfg || {})); if (people.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.c = c; s.g.add(c.group); c.play('idle', 0); } catch { /* останется имя */ }
+    try { const c = await heroPerson(p.body, p.cfg || {}).catch(() => createCharacter(p.body, p.cfg || {})); if (people.get(p.id) !== s) return; c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.c = c; s.g.add(c.group); c.play('idle', 0); s.wr = ''; wear(p.id, p.wr); } catch { /* останется имя */ }
   }
+  function wear(id, wr = '') { const s = people.get(id); if (!s?.c?.dress || s.wr === wr) return; s.wr = wr; s.c.dress(readWear(wr, s.c)); s.c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
   function clear() { for (const id of [...people.keys()]) gone(id); }
   async function goIn(m) { // нас впустили: к двери друга, потом внутрь
     if (busy) return; busy = true; try { const q = { ...m.host }, far = hyp(w.player.x - q.x, w.player.z - q.z) > 12; if (rooms.on) w.goOut(); if (far || !w.ready()) await w.place(q.x, q.z, q.yaw); if (!alive) return; at = m.host; home = m.home; clear(); if (!w.goHome({ ...q, kind: m.home.kind, fl: m.home.fl }, lookOf(m.home), `${t('В гостях у')} ${q.handle}`)) { at = null; put({ op: 'leave' }); return; } posT = 0; last = ''; m.people.forEach(come); w.beep(0.3, 880); } finally { busy = false; }
@@ -53,7 +55,7 @@ export function createVisits(w) {
       }
       if (people.size && (posT -= dt) < 0) { posT = 0.1; const d = { x: +A.x.toFixed(2), z: +A.z.toFixed(2), yaw: +turn(A.yaw, 0).toFixed(2), anim: w.anim() }, k = JSON.stringify(d); if (k !== last || (api.beat = (api.beat || 0) + 1) > 20) { api.beat = 0; last = k; put({ op: 'pos', ...d }); } }
     },
-    list: () => [...people.values()].map((s) => ({ id: s.id, handle: s.handle, x: s.x, z: s.z, anim: s.anim })),
+    wear, list: () => [...people.values()].map((s) => ({ id: s.id, wr: s.wr || '', handle: s.handle, x: s.x, z: s.z, anim: s.anim })),
     dispose() { alive = false; clear(); for (const s of signs.values()) { w.scene.remove(s); free(s); } signs.clear(); },
   }; return api;
 }
