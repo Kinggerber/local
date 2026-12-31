@@ -34,7 +34,7 @@ export const dollWear = (job, i, f) => (job === 'dollwed' ? (f ? { over: { kind:
 // у кого своя летняя одежда: в холод этих людей на улице нет
 const SUMMER = new Set(['male01', 'femaleparty02', 'sportsmale01']);
 const SHORT = new Set(['female03', 'female13', 'female17', 'male01', 'male12', 'femaleparty02', 'female01', 'female08', 'female05', 'female11', 'female15', 'male08', 'male09', 'male11', 'male16', 'male02', 'male06']);
-export const fits = (id, m = mood) => (m.temp < 20 ? !SUMMER.has(id) : m.temp < 24) || SHORT.has(id) || /business|06$/.test(id) || hit(0.35);
+export const fits = (id, m = mood) => !(m.temp < 20 && SUMMER.has(id)) && (m.temp < 24 || SHORT.has(id) || /business|06$/.test(id) || hit(0.35));
 /** какая одежда в комнате: вид места → обстановка */
 export const PLACE = { mosque: 'mosque', church: 'church', club: 'club', bar: 'club', sport: 'sport', office: 'work', bank: 'work', gov: 'work', tech: 'work', uni: 'uni', college: 'uni', school: 'uni', edu: 'uni', wedding: 'wedding' };
 
