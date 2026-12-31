@@ -22,7 +22,7 @@ const HELLO = ['Ассалому алайкум!', 'Здравствуйте!', 
 const PARTY = ['femaleparty02', 'femaleparty02', ...F.filter((x) => x !== 'female06'), ...M.filter((x) => !ELDER.has(x))]; export const partyPerson = () => { const id = pick(PARTY); return randomPerson(/female/.test(id) ? 'f' : 'm', id, 'club'); }; // клуб и бар
 /** прохожий, одетый по месту и погоде (big-wear.mjs) */
 export async function randomPerson(sex = rnd() < 0.48 ? 'f' : 'm', want = '', place = 'street') {
-  let id = want || (place === 'beach' && sex === 'm' && rnd() < 0.6 && mood.temp > 22 ? 'sportsmale01' : ''); want = id; for (let i = 0; i < 5 && !want; i++) { id = pick(sex === 'f' ? F : M); if (fits(id)) break; } const c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 }), o = outfit(id, place) || {};
+  let id = want || (place === 'beach' && sex === 'm' && rnd() < 0.3 && mood.temp > 22 ? 'sportsmale01' : ''); want = id; for (let i = 0; i < 5 && !want; i++) { id = pick(sex === 'f' ? F : M); if (fits(id) && !(place === 'beach' && /business|female(02|06)/.test(id))) break; } const c = await makePerson(id, { height: (sex === 'f' ? 1.55 : 1.67) + rnd() * 0.17 }), o = outfit(id, place) || {};
   if (ELDER.has(id) && !o.hat && (want || rnd() < 0.6)) o.hat = { kind: 'doppi' }; if (/party|^male01$/.test(id)) delete o.low; /* открытые ноги не красим */ c.dress(o); return c;
 }
 // герои истории и заказчики: прежний образ → человек
