@@ -4,7 +4,7 @@ import { ITEMS, GOODS, SHOPS, SPORTY, slot, wearing, cleanWear } from './big-wea
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // w: { rules, t, say, beep, me() → человек, rooms }
 export function createShops(w) {
-  const { t, rules } = w, S = rules.data, W = (S.wear = cleanWear(S.wear)), T = (s) => esc(t(s)), m = (n) => som(n, t), save = () => rules.save(), sex = () => w.me()?.sex || 'm'; let sel = null, wait = 0, seaside = false;
+  const { t, rules } = w, S = rules.data, W = (S.wear = cleanWear(S.wear)), T = (s) => esc(t(s)), m = (n) => som(n, t), save = () => rules.save(), sex = () => w.me()?.sex || 'm'; let sel = null, wait = 0, seaside = false, worn = false;
   const show = (on = W.on) => { const c = w.me(); if (!c?.dress) return; seaside = !!w.beach?.(); c.dress(wearing(on, seaside || !!sel)); c.group.traverse((o) => { if (o.isMesh) o.castShadow = true; }); };
   const put = (on, id, col) => { const o = { ...on }, k = slot(id); if (k === 'suit') { delete o.top; delete o.low; } if (k === 'top' || k === 'low') delete o.suit; o[k] = [id, col || ITEMS[id].cols?.[0] || '']; return o; };
   const colors = (b, id, col) => (ITEMS[id].cols ? `<div class="chipset" role="group" aria-label="${T('Цвет')}">${ITEMS[id].cols.map((c, i) => b(`col:${id}:${i}`, `<i style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${c};border:2px solid ${c === col ? '#7ee0a6' : '#ffffff66'};vertical-align:middle"></i>`, c === col ? 'on' : '', false, `${t('Цвет')} ${i + 1}`)).join('')}</div>` : '');
@@ -29,6 +29,6 @@ export function createShops(w) {
     html, act, show, data: W, get hero() { return w.me(); }, get trying() { return sel; }, undo() { if (sel) { sel = null; show(); } },
     /** экран «Гардероб» в телефоне */
     closet(B) { const b = (c, x, k, off, l) => B('s:' + c, x, k, off, l), K = Object.entries(W.things); return `<h4>${T('Мои вещи')}</h4>${W.own.length ? W.own.map((id) => { const q = ITEMS[id], on = W.on[slot(id)]?.[0] === id; return `<div class="bankbox">${q.i} <b>${T(q.n)}</b>${q.beach ? `<br><small>${T('Надевается только на пляже')}</small>` : ''}<div class="chipset">${b('wear:' + id, on ? '✓ ' + T('Снять') : T('Надеть'), on ? 'on' : '')}</div>${on ? colors(b, id, W.on[slot(id)][1]) : ''}</div>`; }).join('') : `<p>${T('Пока пусто. Зайдите в магазин одежды, молл или на базар: вещи можно примерить.')}</p>`}${K.length ? `<h4>${T('Покупки')}</h4>${K.map(([n, k]) => `<div class="bankrow"><span>${T(n)}</span><b>${k}</b></div>`).join('')}` : ''}<small>${T('Друзья пока видят вас в обычной одежде.')}</small>`; },
-    tick(dt) { if ((wait -= dt) > 0) return; wait = 1; if (ITEMS[W.on.suit?.[0]]?.beach && !sel && !!w.beach?.() !== seaside) show(); if (sel && !w.rooms?.on && !w.card()) this.undo(); },
+    tick(dt) { if (!worn) { worn = true; show(); } if ((wait -= dt) > 0) return; wait = 1; if (ITEMS[W.on.suit?.[0]]?.beach && !sel && !!w.beach?.() !== seaside) show(); if (sel && !w.rooms?.on && !w.card()) this.undo(); },
   };
 }
